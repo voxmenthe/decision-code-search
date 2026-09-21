@@ -1,0 +1,243 @@
+{
+  "note": "Untouched final validation: source-verified after runtime freeze, before the tool was run on these queries. No tuning after observing results. Includes dflash-mlx, a repository not used in development. Small related examples are not an independent broad generalization benchmark.",
+  "queries": [
+    {
+      "id": "audit01",
+      "repo": "verifiers",
+      "query": "reconstructing a typed task from wire data without reloading the dataset on each server worker",
+      "gt": [
+        "verifiers/v1/serve/server.py"
+      ],
+      "regions": [
+        {
+          "path": "verifiers/v1/serve/server.py",
+          "line": 86
+        }
+      ],
+      "sourceHashes": {
+        "verifiers/v1/serve/server.py": "8ba5eb63f3cc01aa64acfe78b585fcf8aea21a63a6ad1ec16d0fb74219f7c38b"
+      }
+    },
+    {
+      "id": "audit02",
+      "repo": "verifiers",
+      "query": "polling server health until a monotonic startup deadline expires",
+      "gt": [
+        "verifiers/v1/serve/client.py"
+      ],
+      "regions": [
+        {
+          "path": "verifiers/v1/serve/client.py",
+          "line": 179
+        }
+      ],
+      "sourceHashes": {
+        "verifiers/v1/serve/client.py": "136cb6c78aaa62f7964560bd55961012ed7d68c12bc8f5937579d8cdbab9b930"
+      }
+    },
+    {
+      "id": "audit03",
+      "repo": "verifiers",
+      "query": "keeping a request-specific model endpoint in context without caching a client between rollouts",
+      "gt": [
+        "verifiers/v1/serve/server.py"
+      ],
+      "regions": [
+        {
+          "path": "verifiers/v1/serve/server.py",
+          "line": 95
+        }
+      ],
+      "sourceHashes": {
+        "verifiers/v1/serve/server.py": "8ba5eb63f3cc01aa64acfe78b585fcf8aea21a63a6ad1ec16d0fb74219f7c38b"
+      }
+    },
+    {
+      "id": "audit04",
+      "repo": "dflash-mlx",
+      "query": "ignoring unknown model configuration keys when constructing draft-model arguments",
+      "gt": [
+        "dflash_mlx/draft.py"
+      ],
+      "regions": [
+        {
+          "path": "dflash_mlx/draft.py",
+          "line": 66
+        }
+      ],
+      "sourceHashes": {
+        "dflash_mlx/draft.py": "bdbfdd2f58e0d2ae9856dbe80b2df8483a3f54b350a29e23e49b1f9b2513de9b"
+      }
+    },
+    {
+      "id": "audit05",
+      "repo": "dflash-mlx",
+      "query": "preserving existing benchmark CSV rows when a new result introduces additional columns",
+      "gt": [
+        "dflash_mlx/history.py"
+      ],
+      "regions": [
+        {
+          "path": "dflash_mlx/history.py",
+          "line": 96
+        }
+      ],
+      "sourceHashes": {
+        "dflash_mlx/history.py": "10ed4dcb803a919805c1dd44afc4cf85306fd5f5509c8dd29ead88b10c784893"
+      }
+    },
+    {
+      "id": "audit06",
+      "repo": "dflash-mlx",
+      "query": "skipping draft weight quantization when no bit width is supplied",
+      "gt": [
+        "dflash_mlx/draft.py"
+      ],
+      "regions": [
+        {
+          "path": "dflash_mlx/draft.py",
+          "line": 247
+        }
+      ],
+      "sourceHashes": {
+        "dflash_mlx/draft.py": "bdbfdd2f58e0d2ae9856dbe80b2df8483a3f54b350a29e23e49b1f9b2513de9b"
+      }
+    },
+    {
+      "id": "audit07",
+      "repo": "mlx-lm",
+      "query": "masking all but the K most probable vocabulary tokens using a partial partition",
+      "gt": [
+        "mlx_lm/sample_utils.py"
+      ],
+      "regions": [
+        {
+          "path": "mlx_lm/sample_utils.py",
+          "line": 155
+        }
+      ],
+      "sourceHashes": {
+        "mlx_lm/sample_utils.py": "c93c1eef794725f9f7ce77b6212f61eb6d0fe17b9cd87c06cec6470ee12b07f2"
+      }
+    },
+    {
+      "id": "audit08",
+      "repo": "mlx-lm",
+      "query": "protecting special tokens from exclusion during XTC sampling",
+      "gt": [
+        "mlx_lm/sample_utils.py"
+      ],
+      "regions": [
+        {
+          "path": "mlx_lm/sample_utils.py",
+          "line": 269
+        }
+      ],
+      "sourceHashes": {
+        "mlx_lm/sample_utils.py": "c93c1eef794725f9f7ce77b6212f61eb6d0fe17b9cd87c06cec6470ee12b07f2"
+      }
+    },
+    {
+      "id": "audit09",
+      "repo": "mlx",
+      "query": "a loss that uses a squared error near zero and absolute error beyond beta",
+      "gt": [
+        "python/mlx/nn/losses.py"
+      ],
+      "regions": [
+        {
+          "path": "python/mlx/nn/losses.py",
+          "line": 406
+        }
+      ],
+      "sourceHashes": {
+        "python/mlx/nn/losses.py": "10b5439bf1a9ebbb6e5f0dc115efc01a17bf1edac0e746ba564a09ada15be849"
+      }
+    },
+    {
+      "id": "audit10",
+      "repo": "mlx",
+      "query": "mixing the mean of the logits into cross entropy for label smoothing",
+      "gt": [
+        "python/mlx/nn/losses.py"
+      ],
+      "regions": [
+        {
+          "path": "python/mlx/nn/losses.py",
+          "line": 125
+        }
+      ],
+      "sourceHashes": {
+        "python/mlx/nn/losses.py": "10b5439bf1a9ebbb6e5f0dc115efc01a17bf1edac0e746ba564a09ada15be849"
+      }
+    },
+    {
+      "id": "audit11",
+      "repo": "dspy",
+      "query": "dropping the oldest thought, tool name, arguments and observation when a ReAct trajectory is too long",
+      "gt": [
+        "dspy/predict/react.py"
+      ],
+      "regions": [
+        {
+          "path": "dspy/predict/react.py",
+          "line": 197
+        }
+      ],
+      "sourceHashes": {
+        "dspy/predict/react.py": "2930d251b2ca32b813fad9c5bb47d0f27a138a43a9929afe42bf3e483b243c84"
+      }
+    },
+    {
+      "id": "audit12",
+      "repo": "dspy",
+      "query": "recording failed parallel item indices and their exception objects instead of storing them as successful results",
+      "gt": [
+        "dspy/utils/parallelizer.py"
+      ],
+      "regions": [
+        {
+          "path": "dspy/utils/parallelizer.py",
+          "line": 245
+        }
+      ],
+      "sourceHashes": {
+        "dspy/utils/parallelizer.py": "44b6d619ddb6b8b1e2305733426b55c329862e4facbc67a9c4ea85194eda7443"
+      }
+    },
+    {
+      "id": "audit13",
+      "repo": "mlx",
+      "query": "changing the Metal wired-memory limit and resizing residency sets while returning the previous limit",
+      "gt": [
+        "mlx/backend/metal/allocator.cpp"
+      ],
+      "regions": [
+        {
+          "path": "mlx/backend/metal/allocator.cpp",
+          "line": 103
+        }
+      ],
+      "sourceHashes": {
+        "mlx/backend/metal/allocator.cpp": "b317edbeda67afbafe63a4abe685c810b1fb0fd7d94f5f5ee17a7773bf97c65f"
+      }
+    },
+    {
+      "id": "audit14",
+      "repo": "verifiers",
+      "query": "streaming trace deltas back to a remote caller while an episode is still running",
+      "gt": [
+        "verifiers/v1/serve/server.py"
+      ],
+      "regions": [
+        {
+          "path": "verifiers/v1/serve/server.py",
+          "line": 104
+        }
+      ],
+      "sourceHashes": {
+        "verifiers/v1/serve/server.py": "8ba5eb63f3cc01aa64acfe78b585fcf8aea21a63a6ad1ec16d0fb74219f7c38b"
+      }
+    }
+  ]
+}

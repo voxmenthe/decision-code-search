@@ -1,0 +1,103 @@
+{
+  "note": "Hard query set. Each query targets a documented failure mode of lexical code search: head-of-file starvation, framework-core-vs-instances, cross-backend distractors, distractor-directory capture, and purely behavioural queries with no identifier overlap. Ground truth was read off disk, never taken from any tool's output. GT entries: exact repo-relative paths; entries ending in '/' are directory prefixes; entries starting with 're:' are regexes.",
+  "queries": [
+    {
+      "id": "hq1",
+      "repo": "mlx-lm",
+      "stress": "head-of-file starvation (2100-line generate.py)",
+      "query": "continuous batching of multiple prompts during generation",
+      "gt": ["mlx_lm/generate.py"]
+    },
+    {
+      "id": "hq2",
+      "repo": "mlx-lm",
+      "stress": "lexical distractors: many model files mention cache and window",
+      "query": "rotating the KV cache with a sliding window to bound memory",
+      "gt": ["mlx_lm/models/cache.py"]
+    },
+    {
+      "id": "hq3",
+      "repo": "mlx-lm",
+      "stress": "purely behavioural, no identifier overlap",
+      "query": "the mechanism that stops fine-tuning from destroying what the base model already knows",
+      "gt": ["mlx_lm/tuner/lora.py", "mlx_lm/tuner/dora.py"]
+    },
+    {
+      "id": "hq4",
+      "repo": "verifiers",
+      "stress": "framework core buried under 25 concrete instances",
+      "query": "the framework base class for a collection of typed tasks",
+      "gt": ["verifiers/v1/taskset.py"]
+    },
+    {
+      "id": "hq5",
+      "repo": "verifiers",
+      "stress": "distractor-directory capture (assets/templates servers)",
+      "query": "serving environments to remote clients over a socket",
+      "gt": ["verifiers/v1/serve/"]
+    },
+    {
+      "id": "hq6",
+      "repo": "verifiers",
+      "stress": "behavioural phrasing for a sandboxed network shim",
+      "query": "intercepting localhost network traffic from a sandboxed process",
+      "gt": ["verifiers/v1/interception/"]
+    },
+    {
+      "id": "hq7",
+      "repo": "dspy",
+      "stress": "core optimizer class buried under its own helper modules",
+      "query": "optimizer that evolves prompts by reflecting on failures",
+      "gt": ["dspy/teleprompt/gepa/gepa.py"]
+    },
+    {
+      "id": "hq8",
+      "repo": "dspy",
+      "stress": "module composition semantics",
+      "query": "adding a reasoning field to a signature before predicting",
+      "gt": ["dspy/predict/chain_of_thought.py"]
+    },
+    {
+      "id": "hq9",
+      "repo": "mlx",
+      "stress": "cross-backend distractors: CUDA equivalents outrank Metal",
+      "query": "Metal GPU kernels for reduction operations",
+      "gt": ["mlx/backend/metal/reduce.cpp", "mlx/backend/metal/kernels/reduce.h", "mlx/backend/metal/kernels/reduction/", "re:^mlx/backend/metal/kernels/reduce.*\\.metal$"]
+    },
+    {
+      "id": "hq10",
+      "repo": "mlx",
+      "stress": "runtime shader compilation vs graph compilation",
+      "query": "compiling Metal shader source into a library at runtime",
+      "gt": ["mlx/backend/metal/jit_kernels.cpp", "mlx/backend/metal/device.cpp", "mlx/backend/metal/make_compiled_preamble.sh"]
+    },
+    {
+      "id": "hq11",
+      "repo": "mlx",
+      "stress": "documented funnel miss: implicit GEMM convolution",
+      "query": "implicit GEMM convolution",
+      "gt": ["mlx/backend/metal/conv.cpp", "mlx/backend/metal/kernels/steel/conv/", "mlx/backend/cuda/conv/"]
+    },
+    {
+      "id": "hq12",
+      "repo": "mlx",
+      "stress": "documented funnel miss: quantized matmul",
+      "query": "quantized matrix multiplication with grouped scales",
+      "gt": ["mlx/backend/metal/quantized.cpp", "mlx/backend/metal/kernels/quantized.h", "mlx/backend/metal/kernels/quantized.metal", "mlx/quantized.cpp", "mlx/backend/cuda/quantized/"]
+    },
+    {
+      "id": "hq13",
+      "repo": "mlx-lm",
+      "stress": "entry-point vs library split",
+      "query": "converting a model to a quantized format and saving it",
+      "gt": ["mlx_lm/convert.py", "mlx_lm/utils.py", "mlx_lm/quant/"]
+    },
+    {
+      "id": "hq14",
+      "repo": "verifiers",
+      "stress": "behavioural phrasing across judge subsystem",
+      "query": "deciding whether a model response satisfies each grading criterion",
+      "gt": ["verifiers/v1/judges/rubric.py", "verifiers/v1/judge.py", "verifiers/v1/judges/"]
+    }
+  ]
+}

@@ -1,0 +1,101 @@
+{
+  "note": "Development query set. GT entries: exact repo-relative paths; entries ending in '/' are directory prefixes; entries starting with 're:' are regexes.",
+  "queries": [
+    {
+      "id": "ml1",
+      "repo": "mlx-lm",
+      "query": "prompt cache persistence to disk",
+      "gt": ["mlx_lm/models/cache.py", "mlx_lm/cache_prompt.py"]
+    },
+    {
+      "id": "ml2",
+      "repo": "mlx-lm",
+      "query": "yarn rope scaling for long context windows",
+      "gt": ["mlx_lm/models/rope_utils.py"]
+    },
+    {
+      "id": "ml3",
+      "repo": "mlx-lm",
+      "query": "speculative decoding with a draft model",
+      "gt": ["mlx_lm/generate.py"]
+    },
+    {
+      "id": "ml4",
+      "repo": "mlx-lm",
+      "query": "parsing tool calls from model output",
+      "gt": ["mlx_lm/tool_parsers/"]
+    },
+    {
+      "id": "vf1",
+      "repo": "verifiers",
+      "query": "multi-turn agent rollout loop",
+      "gt": ["verifiers/v1/rollout.py", "verifiers/v1/agent.py", "verifiers/v1/env.py"]
+    },
+    {
+      "id": "vf2",
+      "repo": "verifiers",
+      "query": "scoring an episode against a rubric with an LLM judge",
+      "gt": ["verifiers/v1/judges/rubric.py", "verifiers/v1/judges/reference.py", "verifiers/v1/judge.py"]
+    },
+    {
+      "id": "vf3",
+      "repo": "verifiers",
+      "query": "exposing environment tools over an MCP server",
+      "gt": ["verifiers/v1/mcp/"]
+    },
+    {
+      "id": "vf4",
+      "repo": "verifiers",
+      "query": "running sandboxed code in docker containers",
+      "gt": ["verifiers/v1/runtimes/docker/", "verifiers/v1/runtimes/container.py"]
+    },
+    {
+      "id": "vl1",
+      "repo": "mlx-vlm",
+      "query": "quantizing the KV cache to save memory",
+      "gt": ["mlx_vlm/kv_quant.py"]
+    },
+    {
+      "id": "vl2",
+      "repo": "mlx-vlm",
+      "query": "offloading MoE expert weights to disk",
+      "gt": ["mlx_vlm/moe_offload.py"]
+    },
+    {
+      "id": "vl3",
+      "repo": "mlx-vlm",
+      "query": "automatic prompt caching for repeated prefixes",
+      "gt": ["mlx_vlm/apc.py", "mlx_vlm/apc_storage.py", "mlx_vlm/apc_coordinator.py", "mlx_vlm/apc_adapters.py"]
+    },
+    {
+      "id": "vl4",
+      "repo": "mlx-vlm",
+      "query": "encoding images with a vision tower",
+      "gt": ["re:^mlx_vlm/models/[^/]+/vision\\.py$"]
+    },
+    {
+      "id": "mx1",
+      "repo": "mlx",
+      "query": "fast fourier transform",
+      "gt": ["mlx/fft.cpp", "mlx/fft.h", "mlx/backend/cpu/fft.cpp", "mlx/backend/metal/fft.cpp", "mlx/backend/cuda/fft.cu", "mlx/backend/metal/kernels/fft.h", "mlx/backend/metal/kernels/fft.metal", "mlx/backend/metal/kernels/fft/"]
+    },
+    {
+      "id": "mx2",
+      "repo": "mlx",
+      "query": "all-reduce across distributed processes",
+      "gt": ["mlx/distributed/ops.cpp", "mlx/distributed/ops.h", "mlx/distributed/reduction_ops.h", "mlx/distributed/primitives.cpp", "mlx/distributed/primitives.h", "mlx/distributed/ring/", "mlx/distributed/mpi/", "mlx/distributed/nccl/", "mlx/distributed/jaccl/"]
+    },
+    {
+      "id": "mx3",
+      "repo": "mlx",
+      "query": "fusing operations into compiled kernels",
+      "gt": ["mlx/compile.cpp", "mlx/compile.h", "mlx/compile_impl.h", "mlx/backend/common/compiled.cpp", "mlx/backend/common/compiled.h", "mlx/backend/metal/compiled.cpp", "mlx/transforms.cpp"]
+    },
+    {
+      "id": "mx4",
+      "repo": "mlx",
+      "query": "caching memory allocator with buffer reuse",
+      "gt": ["mlx/allocator.h", "mlx/backend/metal/allocator.cpp", "mlx/backend/metal/allocator.h", "mlx/backend/cuda/allocator.cpp", "mlx/backend/cuda/allocator.h", "mlx/backend/no_gpu/allocator.cpp"]
+    }
+  ]
+}

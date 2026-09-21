@@ -1,0 +1,110 @@
+{
+  "note": "Plausible absent-feature probes, three per repository. Absence was verified by case-insensitive repository-wide search before any search was run; the recorded command and outcome is in each probe's `absence` field. Weak candidate evidence is not repository-wide absence proof: these probes measure whether the tool declines to claim a match, not whether it proves absence.",
+  "queries": [
+    {
+      "id": "neg1",
+      "repo": "mlx",
+      "query": "Vulkan compute shader backend dispatch",
+      "gt": [],
+      "absence": "rg -i vulkan: no match"
+    },
+    {
+      "id": "neg2",
+      "repo": "mlx",
+      "query": "exporting a compiled graph to ONNX for another runtime",
+      "gt": [],
+      "absence": "rg -i onnx: no match"
+    },
+    {
+      "id": "neg3",
+      "repo": "mlx",
+      "query": "autotuning Triton kernels for the attention operation",
+      "gt": [],
+      "absence": "rg -i triton: no match"
+    },
+    {
+      "id": "neg4",
+      "repo": "verifiers",
+      "query": "PostgreSQL advisory locks electing the leader of a distributed scheduler",
+      "gt": [],
+      "absence": "rg -i 'advisory lock|postgres': no match"
+    },
+    {
+      "id": "neg5",
+      "repo": "verifiers",
+      "query": "a gRPC streaming transport carrying environment observations",
+      "gt": [],
+      "absence": "rg -i grpc: only uv.lock (transitive dependency), no source"
+    },
+    {
+      "id": "neg6",
+      "repo": "verifiers",
+      "query": "a Kubernetes operator reconciling rollout jobs onto a cluster",
+      "gt": [],
+      "absence": "rg -i 'kubernetes|CustomResourceDefinition': no match"
+    },
+    {
+      "id": "neg7",
+      "repo": "mlx-lm",
+      "query": "JPEG image segmentation using a U-Net convolutional decoder",
+      "gt": [],
+      "absence": "rg -i 'u-net|unet': no match"
+    },
+    {
+      "id": "neg8",
+      "repo": "mlx-lm",
+      "query": "beam search decoding that keeps several partial hypotheses alive",
+      "gt": [],
+      "absence": "rg -i '\\bbeam\\b': no match"
+    },
+    {
+      "id": "neg9",
+      "repo": "mlx-lm",
+      "query": "clipping and adding gaussian noise to gradients for differential privacy",
+      "gt": [],
+      "absence": "rg -i 'differential privacy': no match"
+    },
+    {
+      "id": "neg10",
+      "repo": "mlx-vlm",
+      "query": "federated learning that averages weight updates from many clients",
+      "gt": [],
+      "absence": "rg -i federated: no match"
+    },
+    {
+      "id": "neg11",
+      "repo": "mlx-vlm",
+      "query": "optical flow estimation between consecutive video frames",
+      "gt": [],
+      "absence": "rg -i 'optical flow|frame interpolation': no match"
+    },
+    {
+      "id": "neg12",
+      "repo": "mlx-vlm",
+      "query": "CTC alignment loss for sequence labelling",
+      "gt": [],
+      "absence": "rg -i '\\bctc\\b': no match"
+    },
+    {
+      "id": "neg13",
+      "repo": "dspy",
+      "query": "Bayesian hyperparameter search with a Gaussian process surrogate",
+      "gt": [],
+      "absence": "rg -i 'gaussian process': no match"
+    },
+    {
+      "id": "neg14",
+      "repo": "dspy",
+      "query": "a Prometheus metrics endpoint scraped by a monitoring server",
+      "gt": [],
+      "absence": "rg -i prometheus: no match"
+    },
+    {
+      "id": "neg15",
+      "repo": "dspy",
+      "query": "clipping and adding gaussian noise to gradients for differential privacy",
+      "gt": [],
+      "absence": "rg -i 'differential privacy': no match"
+    }
+  ]
+}

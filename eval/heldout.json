@@ -1,0 +1,383 @@
+{
+  "note": "Source-verified and frozen before the first candidate run, then used as a diagnostic challenge set: nested-function and qualified-C++ localization defects discovered here were fixed before final evaluation. Do not describe results on this set as untouched held-out evidence.",
+  "queries": [
+    {
+      "id": "new01",
+      "repo": "verifiers",
+      "query": "recognizing IPv4-mapped IPv6 loopback addresses and names ending in localhost",
+      "gt": [
+        "verifiers/v1/runtimes/docker/egress.py"
+      ],
+      "regions": [
+        {
+          "path": "verifiers/v1/runtimes/docker/egress.py",
+          "line": 32
+        }
+      ],
+      "stress": "network policy",
+      "sourceHashes": {
+        "verifiers/v1/runtimes/docker/egress.py": "c2d2964cbdbfcc589dc4c47b9434667debd094eb25d88ca4f3c79b74ee0aaaac"
+      }
+    },
+    {
+      "id": "new02",
+      "repo": "verifiers",
+      "query": "extracting the TLS server name without decrypting application traffic",
+      "gt": [
+        "verifiers/v1/runtimes/docker/egress.py"
+      ],
+      "regions": [
+        {
+          "path": "verifiers/v1/runtimes/docker/egress.py",
+          "line": 90
+        }
+      ],
+      "stress": "nested callback",
+      "sourceHashes": {
+        "verifiers/v1/runtimes/docker/egress.py": "c2d2964cbdbfcc589dc4c47b9434667debd094eb25d88ca4f3c79b74ee0aaaac"
+      }
+    },
+    {
+      "id": "new03",
+      "repo": "verifiers",
+      "query": "rejecting CONNECT tunnels to non-443 ports unless a route explicitly allows them",
+      "gt": [
+        "verifiers/v1/runtimes/docker/egress.py"
+      ],
+      "regions": [
+        {
+          "path": "verifiers/v1/runtimes/docker/egress.py",
+          "line": 56
+        }
+      ],
+      "stress": "contrast: allow versus deny",
+      "sourceHashes": {
+        "verifiers/v1/runtimes/docker/egress.py": "c2d2964cbdbfcc589dc4c47b9434667debd094eb25d88ca4f3c79b74ee0aaaac"
+      }
+    },
+    {
+      "id": "new04",
+      "repo": "verifiers",
+      "query": "cancelling a remote rollout by its request id and replying even when the task is aborted",
+      "gt": [
+        "verifiers/v1/serve/server.py"
+      ],
+      "regions": [
+        {
+          "path": "verifiers/v1/serve/server.py",
+          "line": 145
+        }
+      ],
+      "stress": "owner versus client",
+      "sourceHashes": {
+        "verifiers/v1/serve/server.py": "8ba5eb63f3cc01aa64acfe78b585fcf8aea21a63a6ad1ec16d0fb74219f7c38b"
+      }
+    },
+    {
+      "id": "new05",
+      "repo": "verifiers",
+      "query": "preventing simultaneous sessions from claiming the same interception server capacity",
+      "gt": [
+        "verifiers/v1/interception/pool.py"
+      ],
+      "regions": [
+        {
+          "path": "verifiers/v1/interception/pool.py",
+          "line": 147
+        }
+      ],
+      "stress": "concurrency",
+      "sourceHashes": {
+        "verifiers/v1/interception/pool.py": "b24ff371d4d5f04551bb3aa560c5f1a27ff8dad48302516fc1cc8e3b6105ee1c"
+      }
+    },
+    {
+      "id": "new06",
+      "repo": "verifiers",
+      "query": "cutting off container egress with iptables while leaving the authenticated proxy reachable",
+      "gt": [
+        "verifiers/v1/runtimes/docker/__init__.py"
+      ],
+      "regions": [
+        {
+          "path": "verifiers/v1/runtimes/docker/__init__.py",
+          "line": 383
+        }
+      ],
+      "stress": "late function body",
+      "sourceHashes": {
+        "verifiers/v1/runtimes/docker/__init__.py": "db071e3fef15fb0d1d40111e2eda0915f099d77e43c4fdab71d71406649688d5"
+      }
+    },
+    {
+      "id": "new07",
+      "repo": "mlx",
+      "query": "returning freed Metal buffers to a reusable pool until the cache size limit is reached",
+      "gt": [
+        "mlx/backend/metal/allocator.cpp"
+      ],
+      "regions": [
+        {
+          "path": "mlx/backend/metal/allocator.cpp",
+          "line": 191
+        }
+      ],
+      "stress": "backend-specific release",
+      "sourceHashes": {
+        "mlx/backend/metal/allocator.cpp": "b317edbeda67afbafe63a4abe685c810b1fb0fd7d94f5f5ee17a7773bf97c65f"
+      }
+    },
+    {
+      "id": "new08",
+      "repo": "mlx",
+      "query": "releasing a Metal buffer immediately without recycling it in the cache",
+      "gt": [
+        "mlx/backend/metal/allocator.cpp"
+      ],
+      "regions": [
+        {
+          "path": "mlx/backend/metal/allocator.cpp",
+          "line": 231
+        }
+      ],
+      "stress": "contrast: free versus release",
+      "sourceHashes": {
+        "mlx/backend/metal/allocator.cpp": "b317edbeda67afbafe63a4abe685c810b1fb0fd7d94f5f5ee17a7773bf97c65f"
+      }
+    },
+    {
+      "id": "new09",
+      "repo": "mlx",
+      "query": "combining small gradient arrays into one distributed reduction and splitting the result back",
+      "gt": [
+        "python/mlx/nn/utils.py"
+      ],
+      "regions": [
+        {
+          "path": "python/mlx/nn/utils.py",
+          "line": 162
+        }
+      ],
+      "stress": "cross-layer helper",
+      "sourceHashes": {
+        "python/mlx/nn/utils.py": "55aab8b6d6cad221f7f6f4c400b65e9f82cb84fe5cb17b82fff0219718dd6247"
+      }
+    },
+    {
+      "id": "new10",
+      "repo": "mlx",
+      "query": "CPU softmax dispatch promoting half precision accumulation to float",
+      "gt": [
+        "mlx/backend/cpu/softmax.cpp"
+      ],
+      "regions": [
+        {
+          "path": "mlx/backend/cpu/softmax.cpp",
+          "line": 148
+        }
+      ],
+      "stress": "dispatch not math kernel",
+      "sourceHashes": {
+        "mlx/backend/cpu/softmax.cpp": "8801325cdc6ff75aa47b9a6c863776e569e01dc041f4aa85066ad1ef0dc14aa3"
+      }
+    },
+    {
+      "id": "new11",
+      "repo": "mlx-lm",
+      "query": "penalizing a repeated token once regardless of how many times it appeared",
+      "gt": [
+        "mlx_lm/sample_utils.py"
+      ],
+      "regions": [
+        {
+          "path": "mlx_lm/sample_utils.py",
+          "line": 336
+        }
+      ],
+      "stress": "presence versus frequency",
+      "sourceHashes": {
+        "mlx_lm/sample_utils.py": "c93c1eef794725f9f7ce77b6212f61eb6d0fe17b9cd87c06cec6470ee12b07f2"
+      }
+    },
+    {
+      "id": "new12",
+      "repo": "mlx-lm",
+      "query": "subtracting a logit penalty once per occurrence of a recent token",
+      "gt": [
+        "mlx_lm/sample_utils.py"
+      ],
+      "regions": [
+        {
+          "path": "mlx_lm/sample_utils.py",
+          "line": 365
+        }
+      ],
+      "stress": "frequency versus presence",
+      "sourceHashes": {
+        "mlx_lm/sample_utils.py": "c93c1eef794725f9f7ce77b6212f61eb6d0fe17b9cd87c06cec6470ee12b07f2"
+      }
+    },
+    {
+      "id": "new13",
+      "repo": "mlx-lm",
+      "query": "waiting for a complete multibyte UTF-8 character before emitting streamed text",
+      "gt": [
+        "mlx_lm/tokenizer_utils.py"
+      ],
+      "regions": [
+        {
+          "path": "mlx_lm/tokenizer_utils.py",
+          "line": 249
+        }
+      ],
+      "stress": "behavior without function name",
+      "sourceHashes": {
+        "mlx_lm/tokenizer_utils.py": "ecb52655e86ff6d6db6a657601ece11f195e85971482eb2d0f40c20de17eb4c5"
+      }
+    },
+    {
+      "id": "new14",
+      "repo": "mlx-lm",
+      "query": "evicting prompt cache entries until both the sequence and byte limits are satisfied",
+      "gt": [
+        "mlx_lm/models/cache.py"
+      ],
+      "regions": [
+        {
+          "path": "mlx_lm/models/cache.py",
+          "line": 1729
+        }
+      ],
+      "stress": "late method",
+      "sourceHashes": {
+        "mlx_lm/models/cache.py": "8053a353e5e2e5b2beda4b6d3c5fdd1e90c49b27a145c9ad5707eeb5edf06b33"
+      }
+    },
+    {
+      "id": "new15",
+      "repo": "dspy",
+      "query": "resubmitting slow parallel jobs only when the remaining straggler count is small",
+      "gt": [
+        "dspy/utils/parallelizer.py"
+      ],
+      "regions": [
+        {
+          "path": "dspy/utils/parallelizer.py",
+          "line": 217
+        }
+      ],
+      "stress": "late nested worker",
+      "sourceHashes": {
+        "dspy/utils/parallelizer.py": "44b6d619ddb6b8b1e2305733426b55c329862e4facbc67a9c4ea85194eda7443"
+      }
+    },
+    {
+      "id": "new16",
+      "repo": "dspy",
+      "query": "cancelling all parallel jobs once too many user function calls fail",
+      "gt": [
+        "dspy/utils/parallelizer.py"
+      ],
+      "regions": [
+        {
+          "path": "dspy/utils/parallelizer.py",
+          "line": 67
+        }
+      ],
+      "stress": "nested error wrapper",
+      "sourceHashes": {
+        "dspy/utils/parallelizer.py": "44b6d619ddb6b8b1e2305733426b55c329862e4facbc67a9c4ea85194eda7443"
+      }
+    },
+    {
+      "id": "new17",
+      "repo": "mlx-vlm",
+      "query": "rejecting fractional bit widths for uniform KV quantization",
+      "gt": [
+        "mlx_vlm/kv_quant.py"
+      ],
+      "regions": [
+        {
+          "path": "mlx_vlm/kv_quant.py",
+          "line": 171
+        }
+      ],
+      "stress": "validation",
+      "sourceHashes": {
+        "mlx_vlm/kv_quant.py": "2936878096435dd2540e7a029b986259e5b7101c972a5be7168495a58e7fbfa3"
+      }
+    },
+    {
+      "id": "new18",
+      "repo": "mlx-vlm",
+      "query": "including separate key and value bit settings in a prompt cache fingerprint",
+      "gt": [
+        "mlx_vlm/kv_quant.py"
+      ],
+      "regions": [
+        {
+          "path": "mlx_vlm/kv_quant.py",
+          "line": 101
+        }
+      ],
+      "stress": "identity",
+      "sourceHashes": {
+        "mlx_vlm/kv_quant.py": "2936878096435dd2540e7a029b986259e5b7101c972a5be7168495a58e7fbfa3"
+      }
+    },
+    {
+      "id": "new19",
+      "repo": "mlx-lm",
+      "query": "tests comparing presence penalties with penalties proportional to token frequency",
+      "gt": [
+        "tests/test_sample_utils.py"
+      ],
+      "regions": [
+        {
+          "path": "tests/test_sample_utils.py",
+          "line": 175
+        }
+      ],
+      "stress": "test intent",
+      "sourceHashes": {
+        "tests/test_sample_utils.py": "94e6bb206f20e17a75f5faacbdeb2ac1e1193d8fde1f1ebae6e87dff2640aa61"
+      }
+    },
+    {
+      "id": "new20",
+      "repo": "verifiers",
+      "query": "test that closing an environment client drains completed cancellation requests",
+      "gt": [
+        "tests/v1/test_e2e.py"
+      ],
+      "regions": [
+        {
+          "path": "tests/v1/test_e2e.py",
+          "line": 817
+        }
+      ],
+      "stress": "test intent",
+      "sourceHashes": {
+        "tests/v1/test_e2e.py": "5c1902de068fd02039d1cc688cf6e30016e1688c8b7d0969c8eec11437af53e3"
+      }
+    },
+    {
+      "id": "new21",
+      "repo": "mlx",
+      "query": "documentation showing how to write and launch a custom Metal kernel from Python",
+      "gt": [
+        "docs/src/dev/custom_metal_kernels.rst"
+      ],
+      "regions": [
+        {
+          "path": "docs/src/dev/custom_metal_kernels.rst",
+          "line": 31
+        }
+      ],
+      "stress": "documentation intent",
+      "sourceHashes": {
+        "docs/src/dev/custom_metal_kernels.rst": "a20ff84987b8b0c4c49644510f39ac39bc4b14b382496a6fd8cde1d87daf53b1"
+      }
+    }
+  ]
+}

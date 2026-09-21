@@ -1,0 +1,153 @@
+{
+  "note": "Additional queries and exact implementation lines chosen by reading source before running this set. Region hits require the result to contain an implementation line, not merely the right file. Fixed evaluation, not a broad generalization guarantee. r1 implementation line corrected from blank line 449 to runtime.stop at line 448 after source-line audit.",
+  "queries": [
+    {
+      "id": "r1",
+      "repo": "verifiers",
+      "query": "freeing servers and an owned runtime when a rollout is cancelled without scoring it",
+      "gt": [
+        "verifiers/v1/rollout.py"
+      ],
+      "regions": [
+        {
+          "path": "verifiers/v1/rollout.py",
+          "line": 448
+        }
+      ]
+    },
+    {
+      "id": "r2",
+      "repo": "verifiers",
+      "query": "charging judge token usage even if parsing its response throws an error",
+      "gt": [
+        "verifiers/v1/judge.py"
+      ],
+      "regions": [
+        {
+          "path": "verifiers/v1/judge.py",
+          "line": 213
+        }
+      ]
+    },
+    {
+      "id": "r3",
+      "repo": "verifiers",
+      "query": "randomizing task iteration reproducibly while rejecting an infinite task collection",
+      "gt": [
+        "verifiers/v1/taskset.py"
+      ],
+      "regions": [
+        {
+          "path": "verifiers/v1/taskset.py",
+          "line": 93
+        }
+      ]
+    },
+    {
+      "id": "r4",
+      "repo": "verifiers",
+      "query": "applying a configured system prompt lazily as each task is yielded",
+      "gt": [
+        "verifiers/v1/taskset.py"
+      ],
+      "regions": [
+        {
+          "path": "verifiers/v1/taskset.py",
+          "line": 59
+        }
+      ]
+    },
+    {
+      "id": "r5",
+      "repo": "mlx-lm",
+      "query": "restricting next token choices to a cumulative probability mass nucleus",
+      "gt": [
+        "mlx_lm/sample_utils.py"
+      ],
+      "regions": [
+        {
+          "path": "mlx_lm/sample_utils.py",
+          "line": 232
+        }
+      ]
+    },
+    {
+      "id": "r6",
+      "repo": "mlx-lm",
+      "query": "penalizing previously generated tokens differently for positive and negative logits",
+      "gt": [
+        "mlx_lm/sample_utils.py"
+      ],
+      "regions": [
+        {
+          "path": "mlx_lm/sample_utils.py",
+          "line": 307
+        }
+      ]
+    },
+    {
+      "id": "r7",
+      "repo": "mlx-lm",
+      "query": "discarding tokens whose probability is too small relative to the most likely token",
+      "gt": [
+        "mlx_lm/sample_utils.py"
+      ],
+      "regions": [
+        {
+          "path": "mlx_lm/sample_utils.py",
+          "line": 194
+        }
+      ]
+    },
+    {
+      "id": "r8",
+      "repo": "mlx",
+      "query": "recomputing a neural module's intermediate activations during backpropagation to save memory",
+      "gt": [
+        "python/mlx/nn/utils.py"
+      ],
+      "regions": [
+        {
+          "path": "python/mlx/nn/utils.py",
+          "line": 65
+        },
+        {
+          "path": "python/mlx/nn/utils.py",
+          "line": 69
+        }
+      ]
+    },
+    {
+      "id": "r9",
+      "repo": "mlx",
+      "query": "CPU softmax implementation subtracting the row maximum before exponentiation",
+      "gt": [
+        "mlx/backend/cpu/softmax.cpp"
+      ],
+      "regions": [
+        {
+          "path": "mlx/backend/cpu/softmax.cpp",
+          "line": 66
+        }
+      ]
+    },
+    {
+      "id": "r10",
+      "repo": "mlx-lm",
+      "query": "finding cached model state for the longest already processed prefix of a new prompt",
+      "gt": [
+        "mlx_lm/models/cache.py"
+      ],
+      "regions": [
+        {
+          "path": "mlx_lm/models/cache.py",
+          "line": 1554
+        },
+        {
+          "path": "mlx_lm/models/cache.py",
+          "line": 1652
+        }
+      ]
+    }
+  ]
+}

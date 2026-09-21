@@ -1,0 +1,296 @@
+{
+  "note": "Untouched validation set on gepa, a repository absent from every development, challenge and validation set. Ground truth was read off disk before any search was run. Region labels name every source line an answer must contain to count as an exact region hit; several owners are allowed per query. sourceHashes fail loudly if the labeled source changes.",
+  "queries": [
+    {
+      "id": "v2q1",
+      "repo": "gepa",
+      "query": "filling out the last minibatch of a shuffled epoch by repeating the least used training examples",
+      "gt": [
+        "src/gepa/strategies/batch_sampler.py"
+      ],
+      "regions": [
+        {
+          "path": "src/gepa/strategies/batch_sampler.py",
+          "line": 65
+        }
+      ],
+      "sourceHashes": {
+        "src/gepa/strategies/batch_sampler.py": "9d009fb88a65663bf22681accfd198261d6689bf4a88931b74bbb76b6d1e2278"
+      }
+    },
+    {
+      "id": "v2q2",
+      "repo": "gepa",
+      "query": "choosing which program to mutate from the pareto front while ignoring all but the strongest few programs",
+      "gt": [
+        "src/gepa/strategies/candidate_selector.py"
+      ],
+      "regions": [
+        {
+          "path": "src/gepa/strategies/candidate_selector.py",
+          "line": 68
+        }
+      ],
+      "sourceHashes": {
+        "src/gepa/strategies/candidate_selector.py": "c2565e251d0cdc00d7548dde7fd0316190c97a64bc130ea86ea6e2fc8a232cfd"
+      }
+    },
+    {
+      "id": "v2q3",
+      "repo": "gepa",
+      "query": "ending the search cleanly when the process is interrupted from the keyboard",
+      "gt": [
+        "src/gepa/utils/stop_condition.py"
+      ],
+      "regions": [
+        {
+          "path": "src/gepa/utils/stop_condition.py",
+          "line": 132
+        },
+        {
+          "path": "src/gepa/utils/stop_condition.py",
+          "line": 139
+        }
+      ],
+      "sourceHashes": {
+        "src/gepa/utils/stop_condition.py": "d33475e411a38353f34272b12b0b2a7af24bbbeca2c2e4fe6c204fa476e87fdb"
+      }
+    },
+    {
+      "id": "v2q4",
+      "repo": "gepa",
+      "query": "sending one thread's printed output to a private buffer while other threads still reach the real console",
+      "gt": [
+        "src/gepa/utils/stdio_capture.py"
+      ],
+      "regions": [
+        {
+          "path": "src/gepa/utils/stdio_capture.py",
+          "line": 39
+        },
+        {
+          "path": "src/gepa/utils/stdio_capture.py",
+          "line": 83
+        }
+      ],
+      "sourceHashes": {
+        "src/gepa/utils/stdio_capture.py": "e2a24d14eb8dd79644554d32ff453ad83f13ffd937f0d97979c99f0d91dd778c"
+      }
+    },
+    {
+      "id": "v2q5",
+      "repo": "gepa",
+      "query": "cleaning up processes that generated code left running after it returned",
+      "gt": [
+        "src/gepa/utils/code_execution.py"
+      ],
+      "regions": [
+        {
+          "path": "src/gepa/utils/code_execution.py",
+          "line": 258
+        },
+        {
+          "path": "src/gepa/utils/code_execution.py",
+          "line": 588
+        }
+      ],
+      "sourceHashes": {
+        "src/gepa/utils/code_execution.py": "ce61f2c140d59351049bbe44206db5034d4d061471cd7caaed3c28eaa7a57373"
+      }
+    },
+    {
+      "id": "v2q6",
+      "repo": "gepa",
+      "query": "raising an error instead of continuing once the allowance of scored rollouts is spent",
+      "gt": [
+        "src/gepa/oa/budget.py"
+      ],
+      "regions": [
+        {
+          "path": "src/gepa/oa/budget.py",
+          "line": 58
+        },
+        {
+          "path": "src/gepa/oa/budget.py",
+          "line": 65
+        }
+      ],
+      "sourceHashes": {
+        "src/gepa/oa/budget.py": "c5db70c3c4fe8cc80e98f0e7f41f5356b7393a608d07f921c6bac0cf7ec17838"
+      }
+    },
+    {
+      "id": "v2q7",
+      "repo": "gepa",
+      "query": "jailing an agent so only its working directory stays writable on Linux",
+      "gt": [
+        "src/gepa/oa/sandbox.py"
+      ],
+      "regions": [
+        {
+          "path": "src/gepa/oa/sandbox.py",
+          "line": 122
+        },
+        {
+          "path": "src/gepa/oa/sandbox.py",
+          "line": 101
+        }
+      ],
+      "sourceHashes": {
+        "src/gepa/oa/sandbox.py": "9b81b65268094e64a3985899102545fc6c4dbac5ef757a10a88d12ebd440c3a4"
+      }
+    },
+    {
+      "id": "v2q8",
+      "repo": "gepa",
+      "query": "locating the most recent shared parent of two evolved variants before combining them",
+      "gt": [
+        "src/gepa/proposer/merge.py"
+      ],
+      "regions": [
+        {
+          "path": "src/gepa/proposer/merge.py",
+          "line": 104
+        }
+      ],
+      "sourceHashes": {
+        "src/gepa/proposer/merge.py": "ba56d98b12fe90f7bde681177b020166788c6b26e0c8864c47f15e088f75687d"
+      }
+    },
+    {
+      "id": "v2q9",
+      "repo": "gepa",
+      "query": "charting metrics against the optimizer's own iteration counter instead of the global step counter",
+      "gt": [
+        "src/gepa/logging/experiment_tracker.py"
+      ],
+      "regions": [
+        {
+          "path": "src/gepa/logging/experiment_tracker.py",
+          "line": 125
+        }
+      ],
+      "sourceHashes": {
+        "src/gepa/logging/experiment_tracker.py": "e6b6e54d18c9ced038c9c7d2f776183db7c9d928ba032673172504370b6d1dd2"
+      }
+    },
+    {
+      "id": "v2q10",
+      "repo": "gepa",
+      "query": "keeping a variant whose score merely ties the previous one instead of demanding an improvement",
+      "gt": [
+        "src/gepa/strategies/acceptance.py"
+      ],
+      "regions": [
+        {
+          "path": "src/gepa/strategies/acceptance.py",
+          "line": 66
+        }
+      ],
+      "sourceHashes": {
+        "src/gepa/strategies/acceptance.py": "a6234c188fdeab0f7181dd1f01d767fc91779512773ed4ad952df68855c1d3a4"
+      }
+    },
+    {
+      "id": "v2q11",
+      "repo": "gepa",
+      "query": "writing run files so an interrupted save cannot leave a half-written file behind",
+      "gt": [
+        "src/gepa/core/state.py"
+      ],
+      "regions": [
+        {
+          "path": "src/gepa/core/state.py",
+          "line": 393
+        },
+        {
+          "path": "src/gepa/core/state.py",
+          "line": 403
+        }
+      ],
+      "sourceHashes": {
+        "src/gepa/core/state.py": "6872c4645cd448597f9937061fb46c9f21c1866839ac509afb7373f2f1ebedcd"
+      }
+    },
+    {
+      "id": "v2q12",
+      "repo": "gepa",
+      "query": "stopping a validation rollout from being served to a training lookup in the evaluation cache",
+      "gt": [
+        "src/gepa/core/state.py"
+      ],
+      "regions": [
+        {
+          "path": "src/gepa/core/state.py",
+          "line": 94
+        },
+        {
+          "path": "src/gepa/core/state.py",
+          "line": 101
+        }
+      ],
+      "sourceHashes": {
+        "src/gepa/core/state.py": "6872c4645cd448597f9937061fb46c9f21c1866839ac509afb7373f2f1ebedcd"
+      }
+    },
+    {
+      "id": "v2q13",
+      "repo": "gepa",
+      "query": "harmonic mean of token overlap between a generated answer and the reference answer",
+      "gt": [
+        "src/gepa/adapters/generic_rag_adapter/evaluation_metrics.py"
+      ],
+      "regions": [
+        {
+          "path": "src/gepa/adapters/generic_rag_adapter/evaluation_metrics.py",
+          "line": 154
+        }
+      ],
+      "sourceHashes": {
+        "src/gepa/adapters/generic_rag_adapter/evaluation_metrics.py": "7fb9d73b48e9ed897ab52e9f03e1120c8b0eea23f5a489ca9a69d81721f06c34"
+      }
+    },
+    {
+      "id": "v2q14",
+      "repo": "gepa",
+      "query": "embedding the query text before searching a Qdrant collection with a metadata filter",
+      "gt": [
+        "src/gepa/adapters/generic_rag_adapter/vector_stores/qdrant_store.py"
+      ],
+      "regions": [
+        {
+          "path": "src/gepa/adapters/generic_rag_adapter/vector_stores/qdrant_store.py",
+          "line": 61
+        },
+        {
+          "path": "src/gepa/adapters/generic_rag_adapter/vector_stores/qdrant_store.py",
+          "line": 68
+        }
+      ],
+      "sourceHashes": {
+        "src/gepa/adapters/generic_rag_adapter/vector_stores/qdrant_store.py": "4bd98e1973f44cfb011f1ae0d5d6693516a0f7521285fec5ee68cd75a0c85f8e"
+      }
+    },
+    {
+      "id": "v2q15",
+      "repo": "gepa",
+      "query": "explaining why a proposed candidate was discarded without being adopted",
+      "gt": [
+        "src/gepa/core/engine.py"
+      ],
+      "regions": [
+        {
+          "path": "src/gepa/core/engine.py",
+          "line": 554
+        },
+        {
+          "path": "src/gepa/core/engine.py",
+          "line": 558
+        }
+      ],
+      "sourceHashes": {
+        "src/gepa/core/engine.py": "96779c98be8568eeb3899044cb37b0fb87d07a91af2979403dff2a7b6eeba365"
+      }
+    }
+  ]
+}
