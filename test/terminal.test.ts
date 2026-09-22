@@ -136,6 +136,40 @@ it("keeps multiline docstring contents as strings and preserves internal blank l
   expect(stripVTControlCharacters(colored)).toMatch(/3 \|[ \t]*\n/);
 });
 
+it("renders a bare listing without reading source or styling and omits an empty headline", async () => {
+  const output = {
+    root: "/nowhere",
+    results: [
+      {
+        path: "pkg/a.py",
+        start: 4,
+        end: 9,
+        headline: "Find a stored contact.",
+        score: 2.5,
+        relevance: 3,
+        confidence: 1,
+        sources: [],
+      },
+      {
+        path: "pkg/b.py",
+        start: 1,
+        end: 2,
+        headline: "",
+        score: 0.75,
+        relevance: 1,
+        confidence: 1,
+        sources: [],
+      },
+    ],
+  };
+  expect(
+    await renderResults(output, { cwd: "/nowhere", color: true, bare: true }),
+  ).toEqual([
+    " 1  2.50  pkg/a.py:4-9\n    Find a stored contact.",
+    " 2  0.75  pkg/b.py:1-2",
+  ]);
+});
+
 function terminal() {
   vi.stubEnv("TERM", "xterm-256color");
   const input = Object.assign(new PassThrough(), {

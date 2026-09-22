@@ -1,16 +1,38 @@
 {
   "name": "code-search-jev",
   "version": "1.0.0",
-  "private": true,
   "type": "module",
   "description": "Budgeted semantic code search: four-channel lexical retrieval, compact Jev routing and verdicts, and an index-time definition-ness signal",
+  "license": "Apache-2.0",
+  "author": "Jeff Coggshall",
+  "keywords": [
+    "code-search",
+    "semantic-search",
+    "cli",
+    "jev",
+    "typesafe",
+    "developer-tools",
+    "agents"
+  ],
   "bin": {
     "csj": "bin/csj.mjs"
   },
+  "files": [
+    "bin",
+    "dist",
+    "docs/DESIGN.md",
+    "eval/RESULTS.md",
+    "LICENSE",
+    "NOTICE",
+    "README.md"
+  ],
   "engines": {
     "node": ">=22.18.0"
   },
   "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "prepack": "npm run build",
+    "pretest": "npm run build",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
     "lint": "oxlint --deny-warnings src test bin",

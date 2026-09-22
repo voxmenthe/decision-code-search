@@ -2,7 +2,7 @@
  * Print the top region of every query in a set, with the surrounding source,
  * so region hits and misses can be read by hand.
  *
- *   node eval/inspect.mjs --reference-root ../REFERENCE-REPOS --run challenge --set heldout
+ *   node eval/inspect.mjs --reference-root /path/to/your/repos --run challenge --set heldout
  */
 import fs from "node:fs";
 import path from "node:path";

@@ -7,8 +7,8 @@
  * deliberately NOT in any labeled set, so nothing observed can leak into a
  * tuned constant.
  *
- *   node eval/qualitative.mjs --reference-root ../REFERENCE-REPOS
- *   node eval/qualitative.mjs --reference-root ../REFERENCE-REPOS --only tests,absent
+ *   node eval/qualitative.mjs --reference-root /path/to/your/repos
+ *   node eval/qualitative.mjs --reference-root /path/to/your/repos --only tests,absent
  */
 import { execFile } from "node:child_process";
 import path from "node:path";

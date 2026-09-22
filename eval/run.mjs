@@ -6,9 +6,9 @@
  * answer never stands in for a measurement. Rows are saved incrementally under
  * `eval/runs/<out>/`, one JSON file per answer plus `summary.json`.
  *
- *   node eval/run.mjs --reference-root ../REFERENCE-REPOS --sets queries,hard-queries,regions --repeats 3 --out runs/dev
- *   node eval/run.mjs --reference-root ../REFERENCE-REPOS --sets validation --out runs/validation
- *   node eval/run.mjs --reference-root ../REFERENCE-REPOS --tools csj,lexical --sets queries --out runs/ablation
+ *   node eval/run.mjs --reference-root /path/to/your/repos --sets queries,hard-queries,regions --repeats 3 --out runs/dev
+ *   node eval/run.mjs --reference-root /path/to/your/repos --sets validation --out runs/validation
+ *   node eval/run.mjs --reference-root /path/to/your/repos --tools csj,lexical --sets queries --out runs/ablation
  */
 import { readFileSync, writeFileSync, mkdirSync, readdirSync } from "node:fs";
 import { createHash } from "node:crypto";

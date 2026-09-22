@@ -1,10 +1,10 @@
 /**
  * Cold and warm index timing on the reference repositories, using the
- * installed `csj` command (run `npm link` first). Three fresh processes per
+ * installed `csj` command (run `npm run build && npm link` first). Three fresh processes per
  * condition; the median is printed and every sample is written to
  * `eval/index-timings.json`.
  *
- *   node eval/index-bench.mjs --reference-root ../REFERENCE-REPOS
+ *   node eval/index-bench.mjs --reference-root /path/to/your/repos
  */
 import fs from "node:fs";
 import path from "node:path";

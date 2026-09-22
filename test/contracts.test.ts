@@ -708,6 +708,37 @@ describe("output for agents", () => {
       );
   });
 
+  it("prints a bare listing with a header and no source, styling or paging", async () => {
+    const dir = await smartFixture();
+    stubJev();
+    const outcome = await run([
+      "lookup email address",
+      "-d",
+      dir,
+      "--bare",
+      "--fresh",
+    ]);
+    expect(outcome.code, outcome.stderr).toBe(0);
+    expect(outcome.blocks).toBeUndefined();
+    expect(outcome.stdout).not.toContain("\u001b");
+    expect(outcome.stdout).not.toContain(" |");
+    const [header, blank, ...lines] = outcome.stdout.trimEnd().split("\n");
+    expect(header).toBe(
+      `query: "lookup email address"   root: ${dir}   mode: smart`,
+    );
+    expect(blank).toBe("");
+    let rank = 0;
+    for (const line of lines) {
+      if (line.startsWith("    ")) continue;
+      rank += 1;
+      expect(line).toMatch(
+        new RegExp(`^ ?${rank}  -?\\d+\\.\\d\\d  [\\w./]+:\\d+-\\d+$`),
+      );
+    }
+    expect(rank).toBeGreaterThan(1);
+    expect((await run(["q", "-d", dir, "--bare", "--compact"])).code).toBe(2);
+  });
+
   it("prints exactly the judged region for --bodies N and nothing beyond it", async () => {
     const dir = await smartFixture();
     stubJev();
@@ -730,7 +761,6 @@ describe("output for agents", () => {
       "--bodies",
       "1",
       "--fresh",
-      "--no-pager",
     ]);
     expect(printed.code, printed.stderr).toBe(0);
     const source = (
@@ -911,6 +941,27 @@ describe("CLI and request boundaries", () => {
       );
     }
   });
+  it("prints five results at once by default and pages only on request", async () => {
+    const dir = await directory();
+    vi.stubEnv("CSJ_CACHE_DIR", await directory());
+    for (let i = 0; i < 8; i++)
+      await writeFile(
+        path.join(dir, `module${i}.py`),
+        `def lookup_email_${i}(address):\n    return database.find(address)\n`,
+      );
+    vi.stubEnv("TYPESAFE_API_KEY", "");
+    const args = ["lookup email", "-d", dir, "--mode", "lexical"];
+    const byDefault = await run(args);
+    expect(byDefault.code, byDefault.stderr).toBe(0);
+    expect(byDefault.blocks).toBeUndefined();
+    expect(byDefault.stdout.split(/\n\n(?=\s*\d+  )/)).toHaveLength(5);
+    const paged = await run([...args, "-n", "8", "--pager"]);
+    expect(paged.blocks).toHaveLength(8);
+    expect(paged.stdout).toBe(paged.blocks!.join("\n\n") + "\n");
+    for (const flag of ["--bare", "--compact"])
+      expect((await run([...args, "--pager", flag])).blocks).toBeUndefined();
+  });
+
   it("searches offline with no key and rejects malformed flags", async () => {
     const dir = await fixture();
     vi.stubEnv("TYPESAFE_API_KEY", "");

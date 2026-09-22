@@ -88,6 +88,8 @@ export async function renderResults(
     bodies?: number;
     /** One line per result, for a calling agent rather than a reader. */
     compact?: boolean;
+    /** Rank, score and location on one line, the headline beneath; no source, no styling. */
+    bare?: boolean;
   },
 ): Promise<string[]> {
   const files = new Map<string, { lines: string[]; highlighted: string[] }>();
@@ -98,6 +100,11 @@ export async function renderResults(
       (r, i) =>
         `${i + 1} ${r.score.toFixed(2)} ${r.path}:${r.start}-${r.end} ${r.headline ?? ""}`.trimEnd(),
     );
+  if (options.bare)
+    return output.results.map((r, i) => {
+      const line = `${String(i + 1).padStart(2)}  ${r.score.toFixed(2)}  ${r.path}:${r.start}-${r.end}`;
+      return r.headline ? `${line}\n    ${r.headline}` : line;
+    });
   for (const [i, result] of output.results.entries()) {
     const file = path.resolve(output.root, result.path);
     let source = files.get(file);

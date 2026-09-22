@@ -2,10 +2,10 @@
 
 Semantic code search for agents and people. Ask about a behavior in plain
 English; get ranked source files with exact line ranges, chosen by a judgment
-model that reads your code rather than a generative model that guesses at it.
+model that reads your code (jev).
 
 ```sh
-npm ci && npm link
+npm install -g code-search-jev
 csj "charging judge usage even when response parsing fails" -d /path/to/repo
 ```
 
@@ -46,7 +46,7 @@ is served from a local cache.
 - **It judges instead of generating.** Jev answers structured questions with
   calibrated probabilities: which of these files, which definition in this
   file, how directly this region answers the query. Every result is a real
-  location in your tree, never an invented path or a paraphrase.
+  location in your tree.
 - **Small, bounded requests.** Mean cost on the development set is about
   17,900 input tokens and 2.5 requests per query, with warm search around
   750 ms. Every request is packed under a 48,000-byte envelope before it is
@@ -87,11 +87,11 @@ is served from a local cache.
   `--bodies N` prints the full judged region for the top N results, and
   `--json` includes every judged candidate, routing states and measured token
   usage, so a wrapper needs no second round trip to open the file.
-- **Fails loudly and spends nothing silently.** A failed semantic request is a
+- **Missed semantic requests fail loudly.** A failed semantic request is a
   failure, never a silent lexical fallback. There are no automatic paid
   retries, malformed provider answers throw, and Ctrl-C cancels and settles
   active requests.
-- **Measured, and honest about it.** Development, challenge and two untouched
+- **Measured.** Development, challenge and two untouched
   validation sets with source-verified labels; labels never read at runtime;
   nothing tuned after observing validation; every rejected change recorded.
   See [eval/RESULTS.md](eval/RESULTS.md) for the numbers and
@@ -112,9 +112,10 @@ Measured on the release build, warm index, pinned to `jev-1.13.0`:
 csj "recycling freed Metal buffers" -d /path/to/mlx
 csj "how are remote rollouts cancelled" --json
 csj "tests for presence penalties" -d /path/to/mlx-lm -f
-csj "encoding images with a vision tower" --compact -n 5
+csj "encoding images with a vision tower" --compact
 csj "yarn rope scaling" --bodies 2
-csj "lookup email" --mode lexical
+csj "attention masks" -n 20 --pager
+csj "lookup email" --bare --mode lexical
 ```
 
 The default root is the current directory, including when invoked inside a
@@ -127,27 +128,30 @@ while keeping these relative labels; hyperlinks remain active with
 Results are separated by a blank line and show the start line (marked `>`) plus
 up to two source lines above and below. Blank lines at the preview edges are
 removed; internal blank lines and source line numbers are preserved. JSON paths
-are relative to the search root.
+are relative to the search root. `--bare` drops the previews, styling and
+hyperlinks: a header naming the query, root and mode, then one line per result
+with rank, score and `path:start-end`, and the headline beneath it.
 
-Interactive terminals show **five results first**. **Space** reveals five more;
-**Enter** or **↓** reveals one more; **Esc**, **q** or **Ctrl-C** quits. Paging
-only reveals already-ranked results and never calls Jev again. The default
-total limit is 10; use `-n 20` for more or `--no-pager` to print everything
-immediately. Pipes, JSON, `--compact` and noninteractive terminals never wait
-for keys.
+Every ranked result prints at once. The default limit is 5; use `-n 20` for
+more. With `--pager`, interactive terminals show **five results first**.
+**Space** reveals five more; **Enter** or **↓** reveals one more; **Esc**, **q**
+or **Ctrl-C** quits. Paging only reveals already-ranked results and never calls
+Jev again. Pipes, JSON, `--bare`, `--compact` and noninteractive terminals never
+wait for keys.
 
 | Option | Meaning |
 |---|---|
 | `-d, --dir PATH` | Search-root override |
-| `-n, --top N` | Total result limit, default 10; interactive pages start with 5 |
+| `-n, --top N` | Result limit, default 5 |
 | `-f, --files` | Unique files with their best judged region |
 | `--bodies N` | Also print full source of the top N regions (0 ≤ N ≤ `--top`) |
+| `--bare` | Plain listing: header, then `rank score path:start-end` with the headline beneath |
 | `--compact` | One line per result: `rank score path:start-end headline` |
 | `--fresh` | Recompute instead of reusing a stored answer |
 | `--mode smart\|lexical` | Jev-assisted or offline search |
 | `--candidates N` | Final region budget, 10–100; default 24 |
 | `--no-cache` | Rebuild without cache reads or writes; also bypasses the answer cache |
-| `--no-pager` | Print all results without waiting for keys |
+| `--pager` | Reveal results five at a time in an interactive terminal |
 | `--no-color` | Disable styling and syntax highlighting |
 | `--json` | Results, timing and provider usage |
 | `-v, --verbose` | Additional timing detail |
@@ -195,10 +199,17 @@ but recall is not guaranteed.
 ## Development
 
 ```sh
-npm test            # 90 tests, provider stubbed; no network
+npm ci
+npm test            # builds dist/, then 93 tests with the provider stubbed; no network
 npm run typecheck   # tsc --noEmit, strict
 npm run lint        # oxlint --deny-warnings
+npm link            # a global `csj` that runs this checkout's dist/
 ```
+
+The command runs compiled JavaScript: `npm run build` emits `dist/` from
+`src/`, and `bin/csj.mjs` imports it. `npm test` and `npm pack` build first.
+After editing `src/`, run `npm run build` so a linked `csj` and the evaluation
+scripts see the change.
 
 Runtime dependencies are pinned exactly. The Lezer grammars decide chunk
 boundaries, so bumping one changes which regions are judged and invalidates the
@@ -208,30 +219,30 @@ the installed runtime.
 
 ### Evaluation
 
-The labeled query sets live in `eval/*.json`. Each query names a `repo`, which
-is resolved under a directory you pass as `--reference-root`; the reference
-repositories are public projects (`mlx`, `mlx-lm`, `mlx-vlm`, `dspy`,
-`verifiers`, `dflash-mlx`, `gepa`) checked out at the commits recorded in each
-run's `metadata.json`. Queries that carry `sourceHashes` refuse to run if the
-labeled source has changed.
+The labeled query sets in `eval/*.json` name public reference repositories,
+such as `mlx`, by their clone directory name. Clone the ones a set names side
+by side under one directory, pass it as `--reference-root`, and run a set:
 
 ```sh
 export CSJ_MODEL=jev-1.13.0
-node eval/run.mjs --reference-root ../REFERENCE-REPOS --sets queries,hard-queries,regions --repeats 3 --out runs/dev
-node eval/run.mjs --reference-root ../REFERENCE-REPOS --sets heldout --repeats 3 --out runs/challenge
-node eval/run.mjs --reference-root ../REFERENCE-REPOS --sets validation --repeats 2 --out runs/validation
-node eval/run.mjs --reference-root ../REFERENCE-REPOS --sets negatives --repeats 2 --out runs/negatives
-node eval/report.mjs --runs dev,challenge,validation
-node eval/index-bench.mjs --reference-root ../REFERENCE-REPOS
-node eval/qualitative.mjs --reference-root ../REFERENCE-REPOS
+node eval/run.mjs --reference-root /path/to/your/repos --sets queries --repeats 3 --out runs/dev
+node eval/report.mjs --runs dev
 ```
 
-Runs are saved incrementally under the ignored `eval/runs/`. `--tools
-csj,lexical` runs the offline retrieval beside the full pipeline to measure what
-the judgment buys. `eval/defrank.mjs` replays recorded verdicts offline to sweep
-the definition-ness weight without spending a request.
+Each run records the commit of every checkout it used in its `metadata.json`,
+and queries that carry `sourceHashes` refuse to run if the labeled source has
+changed. Runs are saved incrementally under the ignored `eval/runs/`; the other
+`eval/*.mjs` scripts describe their usage in their headers. See
+[eval/RESULTS.md](eval/RESULTS.md) for every repository and the full procedure
+behind the numbers above.
 
 Jev follows the official [Choice](https://docs.typesafe.ai/primitives/choice)
 and [multiple-question](https://docs.typesafe.ai/primitives) contracts. Python
 syntax is parsed locally with
 [Lezer Python](https://github.com/lezer-parser/python).
+
+## License
+
+Apache-2.0; see [LICENSE](LICENSE). The [NOTICE](NOTICE) file carries the
+attribution that Section 4(d) of the license requires copies and derivative
+works to preserve.

@@ -291,9 +291,10 @@ resolved model.
 Previews show the judged start line with two lines of context either side,
 syntax-highlighted through the same Lezer grammars used for parsing, with OSC 8
 hyperlinks to absolute file URLs. `--bodies N` prints the judged region itself,
-not a re-chunking around it. `--compact` prints one line per result for
-wrappers. Interactive paging reveals already-ranked results and never calls the
-provider again.
+not a re-chunking around it. `--bare` prints an unstyled listing without
+previews; `--compact` prints one line per result for wrappers. Every ranked
+result prints at once unless `--pager` is given; paging reveals already-ranked
+results and never calls the provider again.
 
 ## Rejected after measurement
 

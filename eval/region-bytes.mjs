@@ -2,7 +2,7 @@
 // without compaction, and report the byte ratio. Costs nothing and touches no
 // provider.
 //
-//   node eval/region-bytes.mjs --reference-root ../REFERENCE-REPOS runs/dev
+//   node eval/region-bytes.mjs --reference-root /path/to/your/repos runs/dev
 import { readFileSync, readdirSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";

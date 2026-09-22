@@ -16,7 +16,7 @@
  * requests. Sweep on dev only; challenge is diagnostic; validation is not
  * touched here.
  *
- *   node eval/defrank.mjs --reference-root ../REFERENCE-REPOS --runs dev --norm log --weights 0,0.15,0.25,0.4
+ *   node eval/defrank.mjs --reference-root /path/to/your/repos --runs dev --norm log --weights 0,0.15,0.25,0.4
  */
 import { readFileSync, existsSync, readdirSync } from "node:fs";
 import path from "node:path";

@@ -1,0 +1,35 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: npm run typecheck
+      - run: npm run lint
+
+  install-from-tarball:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm pack --pack-destination "$RUNNER_TEMP"
+      - run: npm install -g --prefix "$RUNNER_TEMP/prefix" "$RUNNER_TEMP"/code-search-jev-*.tgz
+      - run: |
+          "$RUNNER_TEMP/prefix/bin/csj" --version
+          "$RUNNER_TEMP/prefix/bin/csj" "render results" --mode lexical --bare -d src

@@ -247,24 +247,26 @@ the judgments.
 ## Reproduce
 
 ```sh
-npm ci && npm link
+npm ci && npm run build && npm link
 export CSJ_MODEL=jev-1.13.0
-node eval/run.mjs --reference-root ../REFERENCE-REPOS --sets queries,hard-queries,regions --repeats 3 --out runs/dev
-node eval/run.mjs --reference-root ../REFERENCE-REPOS --sets heldout --repeats 3 --out runs/challenge
-node eval/run.mjs --reference-root ../REFERENCE-REPOS --sets validation --repeats 2 --out runs/validation
-node eval/run.mjs --reference-root ../REFERENCE-REPOS --sets validation2 --repeats 2 --out runs/validation2
-node eval/run.mjs --reference-root ../REFERENCE-REPOS --sets negatives --repeats 2 --out runs/negatives
+node eval/run.mjs --reference-root /path/to/your/repos --sets queries,hard-queries,regions --repeats 3 --out runs/dev
+node eval/run.mjs --reference-root /path/to/your/repos --sets heldout --repeats 3 --out runs/challenge
+node eval/run.mjs --reference-root /path/to/your/repos --sets validation --repeats 2 --out runs/validation
+node eval/run.mjs --reference-root /path/to/your/repos --sets validation2 --repeats 2 --out runs/validation2
+node eval/run.mjs --reference-root /path/to/your/repos --sets negatives --repeats 2 --out runs/negatives
 node eval/report.mjs --runs dev,challenge,validation,validation2
-node eval/index-bench.mjs --reference-root ../REFERENCE-REPOS
-node eval/defrank.mjs --reference-root ../REFERENCE-REPOS --runs dev --norm log --weights 0,0.15,0.25,0.4
-node eval/qualitative.mjs --reference-root ../REFERENCE-REPOS
+node eval/index-bench.mjs --reference-root /path/to/your/repos
+node eval/defrank.mjs --reference-root /path/to/your/repos --runs dev --norm log --weights 0,0.15,0.25,0.4
+node eval/qualitative.mjs --reference-root /path/to/your/repos
 ```
 
-The reference repositories are public: `mlx`, `mlx-lm`, `mlx-vlm`, `dspy`,
-`verifiers`, `dflash-mlx` and `gepa`, checked out under one directory at the
-commits each run records in `metadata.json`. Judgments are not deterministic
-across runs, so expect the tables above to be reproduced within noise, not
-byte for byte.
+The reference repositories are public: `ml-explore/mlx`, `ml-explore/mlx-lm`,
+`Blaizzy/mlx-vlm`, `stanfordnlp/dspy`, `PrimeIntellect-ai/verifiers`,
+`Aryagm/dflash-mlx` and `gepa-ai/gepa` on GitHub, cloned side by side under one
+directory with their default names. Each run records the commit of every
+checkout it used in its `metadata.json`. Judgments are not deterministic across
+runs, so expect the tables above to be reproduced within noise, not byte for
+byte.
 
 ## Delivery checks
 
