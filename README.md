@@ -8,6 +8,8 @@ model that reads your code (jev).
 npm install -g code-search-jev
 csj "charging judge usage even when response parsing fails" -d /path/to/repo
 ```
+(the `-d` flag isto optionally specify a directory to search in - 
+the default is the current directory)
 
 Requires **Node 22.18+**, Git for Git-aware discovery, and an exported
 `TYPESAFE_API_KEY`. Smart search sends selected source excerpts and file

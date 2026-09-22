@@ -5,6 +5,14 @@
   "description": "Budgeted semantic code search: four-channel lexical retrieval, compact Jev routing and verdicts, and an index-time definition-ness signal",
   "license": "Apache-2.0",
   "author": "Jeff Coggshall",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/voxmenthe/code-search-jev.git"
+  },
+  "homepage": "https://github.com/voxmenthe/code-search-jev#readme",
+  "bugs": {
+    "url": "https://github.com/voxmenthe/code-search-jev/issues"
+  },
   "keywords": [
     "code-search",
     "semantic-search",

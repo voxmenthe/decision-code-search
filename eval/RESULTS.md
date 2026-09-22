@@ -276,7 +276,7 @@ and Vitest 5.0.1:
 - `tsc --noEmit`: clean (strict, `noUncheckedIndexedAccess`,
   `verbatimModuleSyntax`).
 - `oxlint --deny-warnings src test bin`: 0 warnings, 0 errors.
-- `vitest run`: 90 tests in 8 files, all passing.
+- `vitest run`: 93 tests in 8 files, all passing.
 - `csj --version` prints `1.0.0`; a lexical search runs with no key; a live
   smart search against `verifiers` used 2 requests, and the identical repeat
   was served from the answer cache with 0 requests and identical ranking.
