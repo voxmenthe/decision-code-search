@@ -96,6 +96,53 @@ export function rubricFor(kind: ArtifactKind): {
   return { direct: row.direct, adjacent: row.adjacent };
 }
 
+/**
+ * One-word label for what a result is, printed beside non-implementation hits.
+ * The path gives the first five; `--wide` also asks the judge, which adds the
+ * last three.
+ */
+export type Role =
+  | "impl"
+  | "test"
+  | "example"
+  | "doc"
+  | "config"
+  | "caller"
+  | "helper"
+  | "unrelated";
+const ROLES: Record<ArtifactKind, Role> = {
+  implementation: "impl",
+  tests: "test",
+  examples: "example",
+  documentation: "doc",
+  configuration: "config",
+};
+
+/** The role of a path, read off the same rows that shape the ranking. */
+export function roleOf(relPath: string): Role {
+  const row = ARTIFACTS.find((r) => r.kind && r.path.test(relPath));
+  return ROLES[row?.kind ?? "implementation"];
+}
+
+/**
+ * Queries that ask where a behavior is used rather than where it lives. Read
+ * off the query's own words, not asked of the judge: adding a choice to the
+ * kind question would move its probabilities on every query, and a caller
+ * query always says so ("who calls", "call sites of", "where is X used?").
+ * A bare "used" or "called" is not enough: "the function called when a
+ * request times out" asks for an implementation.
+ */
+const USAGE_CUE =
+  /\bcallers?\b|\bcall[- ]sites?\b|\b(?:who|what) calls\b|\busages?\b|\bused by\b|\buses of\b|\bwhere (?:is|are) .{1,80} (?:used|called|invoked)\??\s*$/i;
+
+export const wantsUsages = (query: string): boolean => USAGE_CUE.test(query);
+
+export const USAGES = {
+  direct: "is a place that calls or uses the requested behavior",
+  adjacent:
+    "Only mentions the topic, or is the behavior's own definition rather than a use of it",
+} as const;
+
 export const KIND_CHOICES: Record<ArtifactKind, string> = {
   implementation: "Code that performs the behavior.",
   tests: "A test that checks the behavior.",

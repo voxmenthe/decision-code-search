@@ -24,6 +24,7 @@ export interface AnswerKey {
   mode: string;
   top: number;
   candidates: number;
+  wide: boolean;
 }
 
 function answerPath(key: AnswerKey): string {
@@ -37,6 +38,7 @@ function answerPath(key: AnswerKey): string {
         key.mode,
         key.top,
         key.candidates,
+        key.wide,
       ]),
     )
     .digest("hex");
@@ -60,6 +62,7 @@ export async function readAnswer(
       route: emptyStats(),
       outline: emptyStats(),
       verdict: emptyStats(),
+      recall: emptyStats(),
     };
     output.answerCacheHit = true;
     return output;

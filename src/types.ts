@@ -1,4 +1,7 @@
-import type { ArtifactKind } from "./artifacts.ts";
+import type { ArtifactKind, Role } from "./artifacts.ts";
+import type { SkippedFile } from "./walk.ts";
+import type { Lens } from "./propose.ts";
+import type { UsedBy } from "./usage.ts";
 
 export interface Chunk {
   path: string;
@@ -38,6 +41,9 @@ export interface Corpus {
   chunks: Chunk[];
   skippedLarge: number;
   skippedBudget: number;
+  /** Largest unindexed files, source first; see `listFiles`. */
+  skipped: SkippedFile[];
+  skippedSource: number;
 }
 export interface Scored {
   id: string;
@@ -70,6 +76,22 @@ export const emptyStats = (): Stats => ({
   outputTokens: 0,
   stateBytes: {},
 });
+/** Two stages' usage as one, for a stage that asks more than once. */
+export function addStats(a: Stats, b: Stats): Stats {
+  const stateBytes = { ...a.stateBytes };
+  for (const [group, bytes] of Object.entries(b.stateBytes))
+    stateBytes[group] = (stateBytes[group] ?? 0) + bytes;
+  const models = [...new Set([...(a.models ?? []), ...(b.models ?? [])])];
+  return {
+    ms: a.ms + b.ms,
+    requests: a.requests + b.requests,
+    questions: a.questions + b.questions,
+    inputTokens: a.inputTokens + b.inputTokens,
+    outputTokens: a.outputTokens + b.outputTokens,
+    stateBytes,
+    ...(models.length ? { models } : {}),
+  };
+}
 export interface RankedFile {
   path: string;
   score: number;
@@ -93,6 +115,7 @@ export interface Result {
   relevance: number;
   confidence: number;
   sources: string[];
+  role: Role;
 }
 /** A judged region in localize order, before result ranking and capping. */
 export interface JudgedRegion {
@@ -122,16 +145,39 @@ export interface SearchOutput {
     candidates: number;
     skippedLarge: number;
     skippedBudget: number;
+    skippedSource: number;
   };
+  /** Paths of the largest unindexed files, source first, at most 50. */
+  skipped: string[];
+  /**
+   * Files the judge found plausible that have no region in `results`. Costs no
+   * request: it reads file judgments the search already paid for.
+   */
+  also: string[];
   timing: {
     indexMs: number;
     retrieveMs: number;
     routeMs: number;
     outlineMs: number;
     verdictMs: number;
+    recallMs: number;
     totalMs: number;
   };
-  stats: { route: Stats; outline: Stats; verdict: Stats };
+  stats: { route: Stats; outline: Stats; verdict: Stats; recall: Stats };
+  /** Present when `--wide` asked for recall over budget. */
+  wide?: boolean;
+  /** What the questions looked for; see `Lens` in `propose.ts`. */
+  lens?: Lens;
+  /** Where the top implementation result is used; see `usage.ts`. */
+  usedBy?: UsedBy;
+  /** Present when the recall round ran; see `recall.ts`. */
+  recall?: {
+    /** Unseen files offered to the file question. */
+    offered: number;
+    /** Files whose regions were judged. */
+    winners: string[];
+    regions: number;
+  };
   cacheHit: boolean;
   /** Present only when this answer was served from the local answer cache. */
   answerCacheHit?: boolean;

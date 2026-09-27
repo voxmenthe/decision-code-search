@@ -66,6 +66,8 @@ function corpusOf(files: Record<string, string>): Corpus {
     chunks: indexed.flatMap((f) => f.chunks),
     skippedLarge: 0,
     skippedBudget: 0,
+    skipped: [],
+    skippedSource: 0,
   };
 }
 
@@ -886,7 +888,8 @@ describe("CLI and request boundaries", () => {
     const output = JSON.parse(outcome.stdout);
     expect(output.results[0].path).toBe("z_scheduler.py");
     expect(output.counts.skippedBudget).toBeGreaterThan(0);
-    expect(outcome.stderr).toContain("auxiliary");
+    // Unindexed data is reported in JSON only, not on every search's stderr.
+    expect(outcome.stderr).not.toContain("not indexed");
     for (let i = 0; i < 360; i++)
       await rename(
         path.join(artifacts, `${i}.txt`),

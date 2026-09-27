@@ -12,6 +12,72 @@ Every number comes from an independent process per query, always with
 repeated to get a better number, and no billable request is ever retried
 silently; a contract test enforces that.
 
+## 1.2.0: used by, caller queries, `--wide` roles
+
+1.2.0 does not change what a default query sends. With a deterministic stubbed
+provider, the Jev request bodies and rankings of 1.1.0 and 1.2.0 were
+byte-identical on five queries over omlx and gepa, covering implementation and
+test intent. The 1.1.0 numbers below therefore stand for default queries
+without a paid rerun.
+
+The new paths were checked on gepa with real Jev (`jev-1.13.0`), not measured
+on a labeled set:
+
+- "who calls the merge proposer" (`usages` lens) ranked the regions containing
+  the two constructor call sites (`gepa_launcher.py:1711`, `api.py:457`) at
+  #2 and #4, with the definition itself at #6, and printed no `used by` line.
+- "find all code involved in stopping an optimization run early" with
+  `--wide` labeled results `[caller]` and `[helper]`, listed ten more files on
+  `also:`, and printed `used by (BudgetExhausted)` with eight referring files.
+- Lexically, `used by` on four gepa and omlx queries named real callers. Before
+  the method rule, a region in `MergeProposer.propose` listed 33 files matching
+  the bare name `propose`, including `CITATION.cff`; it now lists the class's
+  constructor sites.
+
+## 1.1.0 re-measurement
+
+1.1.0 raises the per-file cap for source to 4 MiB, names unindexed files,
+adds the recall round, the `also:` line, role tags and `--wide` (see
+[../docs/DESIGN.md](../docs/DESIGN.md)). The tables in the rest of this report
+are the 1.0.0 record. 1.1.0 was checked with single runs sized to catch a
+regression, not to re-derive those tables: n = 40 cannot resolve differences
+under about 10 points.
+
+| Run | hit@1 | hit@3 | MRR | region hit@1 | Mean input tokens | Mean requests | Absent |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Development, 40 rows (1 repeat) | 35 / 40 | 36 / 40 | 0.906 | 10 / 10 | 17,969 | 2.55 | 0 |
+| Validation, unseen repository, 15 rows | 11 / 15 | 13 / 15 | 0.789 | 10 / 15 | 19,209 | 2.47 | 0 |
+| Negatives, 30 rows (2 repeats) | – | – | – | – | 27,435 | 3.90 | **30 / 30** |
+
+- **Recall gate raised to 0.40 (from the 0.30 absence threshold), after
+  observing v2q3.** Re-measured at 0.40: validation2 12 / 15 hit@1, 14 / 15
+  hit@3, recall ran once (v2q3, recovered, ranked first); hard-queries 13 / 14
+  hit@1, recall ran on none; two extra v2q3 runs, recall ran on both and
+  recovered it once. Validation2 is no longer untouched evidence for the gate.
+  The rows below were measured at the 0.30 gate.
+- **Recall round.** It ran on 29 of 30 negative rows, found no plausible file
+  each time, and cost one extra request there; no negative became a false
+  positive. It ran on none of the 55 positive rows. Forced with `--wide`, it
+  recovers v2q3's `SignalStopper` (`stop_condition.py:117-215`, direct
+  probability 0.91, ranked first) for 4 requests and 28,723 input tokens. In
+  the ungated runs v2q3's first pass scored 0.31 and 0.32, above the gate,
+  and the file was missed as before.
+- **Large source.** Two phrasings of an agent-task query owned by the
+  14k-line `omlx/scheduler.py` rank it first (one returns exactly
+  `Scheduler.step()`, 12674–12740), where 1.0.0 never indexed the file. Two
+  phrasings of another, owned by `omlx/utils/fatal.py`, still miss it: one first pass is confident about the call site
+  (answerExists 0.63, so no recall), and in the other the file has no lexical
+  hit and sits in a deferred directory, outside the recall pool.
+- **`also:` line.** Replayed with the shipped function over stored outputs
+  of 22 agent-task queries and blind relevance judgments: useful-file recall 0.46 → 0.55, 1.5
+  extra files and 58 bytes per query, 10 of 23 judged extras useful.
+- **Cold index, three fresh processes each.** omlx 2,041–2,123 ms and
+  525–529 MB peak RSS against 2,052–2,156 ms and 510–515 MB on 1.0.0 (one more
+  file, 450 more chunks); mlx-vlm 954–963 ms against 967–991 ms.
+- **`--wide` on two audit queries.** 3 and 4 requests, about 27k input tokens
+  each, well under the 8-request / 150k-token ceiling; useful-file recall 0.57
+  and 0.70 against 0.57 and 0.60 for a standard top-10 run.
+
 ## Sets
 
 | Set | Files | Queries | Repeats | Rows | Role |

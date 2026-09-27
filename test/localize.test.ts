@@ -27,6 +27,8 @@ def unrelated():
       chunks: file.chunks,
       skippedLarge: 0,
       skippedBudget: 0,
+      skipped: [],
+      skippedSource: 0,
     };
     const retrieval = retrieve(
       buildLexicalIndex(corpus),
@@ -98,6 +100,8 @@ it("localizes a late owner selected semantically even when lexical nomination ha
     chunks: file.chunks,
     skippedLarge: 0,
     skippedBudget: 0,
+    skipped: [],
+    skippedSource: 0,
   };
   const retrieval = retrieve(buildLexicalIndex(corpus), "unrelated vocabulary");
   const proposal = propose(corpus, retrieval, "unrelated vocabulary");
@@ -130,6 +134,8 @@ it("preserves global lexical escape slots even at the minimum candidate budget",
     chunks: files.flatMap((f) => f.chunks),
     skippedLarge: 0,
     skippedBudget: 0,
+    skipped: [],
+    skippedSource: 0,
   };
   const retrieval = retrieve(buildLexicalIndex(corpus), "search target");
   const proposal = propose(corpus, retrieval, "search target");

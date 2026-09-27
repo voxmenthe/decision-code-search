@@ -40,8 +40,10 @@ background process, embedding service, or paid indexing is involved.
    and previews.
 
 A third request is issued only when the ranked leaders had no symbol menu in
-request 1. Repeating a question on an unchanged tree costs nothing: the answer
-is served from a local cache.
+request 1. When nothing examined answers the query, one bounded recall round
+(at most two more requests) shows the judge files it has not yet seen and
+judges regions from any it finds plausible. Repeating a question on an
+unchanged tree costs nothing: the answer is served from a local cache.
 
 ## What makes it good
 
@@ -81,14 +83,24 @@ is served from a local cache.
   and 0 requests on a repeat, against 0.75 s and 2 requests for the first ask,
   with identical ranking.
 - **It says when it did not find it.** `answerExists` is the judge's own
-  highest probability that any examined region is direct evidence. Below 0.30
-  the CLI says so on stderr. On the release evidence it flags 29 of 30 verified
-  absent-feature probes and wrongly flags 3 of 481 positive rows; the ranked
-  regions are printed either way.
+  highest probability that any examined region is direct evidence. Below 0.40
+  the recall round runs first; if the result is still below 0.30 the CLI says
+  so on stderr. On the release evidence it flags 29 of 30 verified absent-feature
+  probes and wrongly flags 3 of 481 positive rows; the ranked regions are
+  printed either way. When source files were left out of the index, the note
+  says so instead of calling the behavior absent.
 - **Output shaped for agents.** `--compact` prints one line per result,
   `--bodies N` prints the full judged region for the top N results, and
   `--json` includes every judged candidate, routing states and measured token
-  usage, so a wrapper needs no second round trip to open the file.
+  usage, so a wrapper needs no second round trip to open the file. Results
+  that are tests, docs, examples or configuration are tagged `[test]`, `[doc]`,
+  `[example]` or `[config]`, an `also:` line names files the judge found
+  plausible that have no listed region, and a `used by` line lists where the
+  top implementation result is referenced. Neither line costs a request.
+- **Owners by default, callers on request.** A search ranks the code that
+  implements a behavior. A query that asks for callers ("who calls X", "call
+  sites of X", "where is X used?") ranks call sites instead, and `--wide`
+  judges callers, tests and helpers too and labels each result's role.
 - **Missed semantic requests fail loudly.** A failed semantic request is a
   failure, never a silent lexical fallback. There are no automatic paid
   retries, malformed provider answers throw, and Ctrl-C cancels and settles
@@ -118,6 +130,8 @@ csj "encoding images with a vision tower" --compact
 csj "yarn rope scaling" --bodies 2
 csj "attention masks" -n 20 --pager
 csj "lookup email" --bare --mode lexical
+csj "every place that retries a failed rollout" --wide
+csj "who calls the merge proposer"
 ```
 
 The default root is the current directory, including when invoked inside a
@@ -144,8 +158,9 @@ wait for keys.
 | Option | Meaning |
 |---|---|
 | `-d, --dir PATH` | Search-root override |
-| `-n, --top N` | Result limit, default 5 |
+| `-n, --top N` | Result limit, default 5 (10 with `--wide`) |
 | `-f, --files` | Unique files with their best judged region |
+| `--wide` | For "find all" questions: always run the recall round with a larger pool, judge callers, tests and helpers as well as the owner, and label each result's role; at most 8 requests and 150k input tokens per search |
 | `--bodies N` | Also print full source of the top N regions (0 ≤ N ≤ `--top`) |
 | `--bare` | Plain listing: header, then `rank score path:start-end` with the headline beneath |
 | `--compact` | One line per result: `rank score path:start-end headline` |
@@ -166,7 +181,17 @@ judge's own probability that some examined region is direct evidence: a low
 value means the examined regions do not answer the query, **not** proof that
 the repository lacks the behavior. `files` contains routing candidates, which
 need not be final judged matches; use `results` for returned evidence and
-`candidates` for every judged region in judging order.
+`candidates` for every judged region in judging order. Each result carries a
+`role` read from its path (`impl`, `test`, `doc`, `example` or `config`); with
+`--wide`, an `impl` path is refined by the judge to `impl`, `caller`, `helper`
+or `test`. `lens` is `owner`, `usages` for a caller query, or `involved` with
+`--wide`. `also` lists plausible files with no region in `results`. `usedBy`,
+when present, names the top implementation result's definition and up to five
+source files that reference it (`files` gives the total); it matches
+identifier text, not resolved references. `recall` is present when the
+recall round ran and names the files whose regions it judged. `skipped` lists
+up to 50 of the largest files the index left out, source first; `counts` gives
+the totals.
 
 Exit codes: 0 results, 1 no results, 2 input, filesystem or provider failure.
 
@@ -179,13 +204,16 @@ derived data on edits, additions or deletions. Cache writes are atomic, private
 usage records the resolved provider model.
 
 The answer cache is keyed on that index fingerprint plus the model, the tool
-version, the query, the mode, `top` and `candidates`. There is no expiry, only
+version, the query, the mode, `top`, `candidates` and `--wide`. There is no expiry, only
 a 512-answer bound pruned oldest-first. `--fresh` recomputes one query;
 `--no-cache` bypasses all caching.
 
 Discovery limits: 64 MiB of recognized source, 8 MiB of auxiliary text, 50,000
-files and 512 KiB per file. Exceeding the source budget fails clearly with a
-suggestion to narrow with `-d`; auxiliary omissions are counted and reported.
+files, 4 MiB per source file and 512 KiB per auxiliary file. Source files over
+512 KiB whose head reads as generated (a generator header or minified lines)
+are excluded like `.min.js`. Exceeding the source budget fails clearly with a
+suggestion to narrow with `-d`; every other omission is listed in JSON
+`skipped`, and unindexed source files are also named on stderr.
 Without Git, the fallback walker uses built-in exclusions, not custom
 ignore-file parsing.
 

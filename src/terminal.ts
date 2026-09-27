@@ -95,14 +95,24 @@ export async function renderResults(
   const files = new Map<string, { lines: string[]; highlighted: string[] }>();
   const style = options.color ? paint : (_style: string, text: string) => text;
   const blocks: string[] = [];
+  // Implementation is the default reading; only the exceptions are labelled.
+  const tag = (r: { role?: string }) =>
+    r.role && r.role !== "impl" ? `[${r.role}]` : "";
   if (options.compact)
-    return output.results.map(
-      (r, i) =>
-        `${i + 1} ${r.score.toFixed(2)} ${r.path}:${r.start}-${r.end} ${r.headline ?? ""}`.trimEnd(),
+    return output.results.map((r, i) =>
+      [
+        i + 1,
+        r.score.toFixed(2),
+        `${r.path}:${r.start}-${r.end}`,
+        tag(r),
+        r.headline ?? "",
+      ]
+        .filter((part) => part !== "")
+        .join(" "),
     );
   if (options.bare)
     return output.results.map((r, i) => {
-      const line = `${String(i + 1).padStart(2)}  ${r.score.toFixed(2)}  ${r.path}:${r.start}-${r.end}`;
+      const line = `${String(i + 1).padStart(2)}  ${r.score.toFixed(2)}  ${r.path}:${r.start}-${r.end}${tag(r) ? "  " + tag(r) : ""}`;
       return r.headline ? `${line}\n    ${r.headline}` : line;
     });
   for (const [i, result] of output.results.entries()) {
@@ -141,7 +151,7 @@ export async function renderResults(
     const linkedLocation = options.hyperlinks
       ? `\u001b]8;;${pathToFileURL(file).href}#${result.start}\u001b\\${location}\u001b]8;;\u001b\\`
       : location;
-    const range = `(lines ${result.start}–${result.end})`;
+    const range = `(lines ${result.start}–${result.end})${tag(result) ? " " + tag(result) : ""}`;
     // The judged region itself, not a re-chunking of the file around it.
     const body =
       i < (options.bodies ?? 0)

@@ -1,15 +1,25 @@
 import { parseArgs } from "node:util";
 import path from "node:path";
-import { ABSENT_BELOW, search, VERSION } from "./search.ts";
+import {
+  ABSENT_BELOW,
+  ALSO,
+  alsoRelevant,
+  search,
+  VERSION,
+} from "./search.ts";
 import { renderResults, showResults } from "./terminal.ts";
+import type { SearchOutput } from "./types.ts";
 
 const HELP = `csj — semantic code search with a bounded Jev budget
 
 Usage: csj "behavior to find" [-d REPO] [--json]
 
   -d, --dir PATH       override search root (default: current directory)
-  -n, --top N          result limit (default: 5)
+  -n, --top N          result limit (default: 5; 10 with --wide)
   -f, --files          show unique files with their best judged region
+      --wide           trade budget for recall on "find all" questions: also
+                       judges callers, tests and helpers and labels each
+                       (at most 8 requests and 150k input tokens)
       --bodies N       also print the full source of the top N regions
       --bare           plain listing: rank, score and path:start-end, headline beneath
       --compact        one line per result: rank score path:start-end headline
@@ -23,6 +33,12 @@ Usage: csj "behavior to find" [-d REPO] [--json]
   -v, --verbose        print stage timing and token usage
   -h, --help           show this help
       --version        print version
+
+Results tagged [test], [doc], [example] or [config] are not implementation.
+An "also:" line names files the judge found plausible that have no listed
+region, and a "used by" line lists where the top implementation result is
+referenced; neither costs a request. Ask for callers ("who calls X", "call
+sites of X", "where is X used?") to rank call sites instead of the definition.
 
 Repeating a query reuses a stored answer for free until the tree changes.
 For agent wrappers use --compact, or --bodies 2 when the agent will read the
@@ -56,6 +72,7 @@ export async function run(
         bare: { type: "boolean" },
         compact: { type: "boolean" },
         fresh: { type: "boolean" },
+        wide: { type: "boolean" },
         mode: { type: "string" },
         candidates: { type: "string" },
         "no-cache": { type: "boolean" },
@@ -76,7 +93,10 @@ export async function run(
     const mode = values.mode ?? "smart";
     if (mode !== "smart" && mode !== "lexical")
       throw new Error("--mode must be smart or lexical");
-    const top = values.top === undefined ? 5 : Number(values.top);
+    if (values.wide && mode !== "smart")
+      throw new Error("--wide needs smart mode");
+    const top =
+      values.top === undefined ? (values.wide ? 10 : 5) : Number(values.top);
     if (!Number.isInteger(top) || top < 1 || top > 100)
       throw new Error("--top must be an integer from 1 to 100");
     const bodies = values.bodies === undefined ? 0 : Number(values.bodies);
@@ -91,12 +111,19 @@ export async function run(
         values.candidates === undefined ? 24 : Number(values.candidates),
       noCache: values["no-cache"],
       fresh: values.fresh,
+      wide: values.wide,
       signal,
     });
-    if (values.files)
+    if (values.files) {
       output.results = output.results
         .filter((r, i, all) => all.findIndex((x) => x.path === r.path) === i)
         .slice(0, top);
+      output.also = alsoRelevant(
+        output.files,
+        output.results,
+        values.wide ? ALSO.wide : ALSO.standard,
+      );
+    }
     const stats = Object.values(output.stats);
     const summary = `${Math.round(output.timing.totalMs)} ms · ${stats.reduce((a, s) => a + s.requests, 0)} requests · ${stats.reduce((a, s) => a + s.inputTokens, 0)} input / ${stats.reduce((a, s) => a + s.outputTokens, 0)} output tokens\n`;
     const terminalOutput =
@@ -117,24 +144,29 @@ export async function run(
     const header = values.bare
       ? `query: ${JSON.stringify(positionals[0])}   root: ${values.dir ?? "."}   mode: ${mode}\n`
       : "";
+    const also = output.also.length ? `also: ${output.also.join(", ")}` : "";
+    if (blocks && also) blocks.push(also);
+    const uses = output.usedBy && usedByLine(output.usedBy);
+    if (blocks && uses) blocks.push(uses);
     const listing = blocks
       ? blocks.join(plain ? "\n" : "\n\n") + (blocks.length ? "\n" : "")
       : "";
     const stdout = values.json
       ? JSON.stringify(output, null, 2) + "\n"
       : header + (header && listing ? "\n" : "") + listing;
+    const unexamined = output.counts.skippedSource;
     return {
       stdout,
       blocks: values.pager && !plain ? blocks : undefined,
       stderr:
         (mode === "smart" && output.absent
-          ? `csj: nothing examined answers this (answerExists ${(output.answerExists ?? 0).toFixed(2)}, absent below ${ABSENT_BELOW}); the behavior may not be in this tree.\n`
+          ? unexamined
+            ? `csj: no examined region answers this (answerExists ${(output.answerExists ?? 0).toFixed(2)}, absent below ${ABSENT_BELOW}); ${plural(unexamined, "source file")} ${unexamined === 1 ? "was" : "were"} not examined, so this is not evidence the behavior is absent.\n`
+            : `csj: nothing examined answers this (answerExists ${(output.answerExists ?? 0).toFixed(2)}, absent below ${ABSENT_BELOW}); the behavior may not be in this tree.\n`
           : output.evidence === "weak" && mode === "smart"
             ? `csj: no strong match among candidates examined (answerExists ${(output.answerExists ?? 0).toFixed(2)}).\n`
             : "") +
-        (output.counts.skippedBudget
-          ? `csj: omitted ${output.counts.skippedBudget} auxiliary files to bound index size (8 MiB auxiliary / 50,000 total files); use -d to focus on those directories.\n`
-          : "") +
+        coverageNote(output) +
         summary +
         (values.verbose ? JSON.stringify(output.timing) + "\n" : ""),
       code: output.results.length ? 0 : 1,
@@ -146,6 +178,38 @@ export async function run(
       code: 2,
     };
   }
+}
+
+function usedByLine(uses: NonNullable<SearchOutput["usedBy"]>): string {
+  const refs = uses.refs.map(
+    (r) => `${r.path}:${r.line}${r.role === "impl" ? "" : ` [${r.role}]`}`,
+  );
+  const more = uses.files - uses.refs.length;
+  return `used by (${uses.symbol}): ${refs.join(", ")}${more ? ` (+${plural(more, "file")})` : ""}`;
+}
+
+const plural = (n: number, noun: string): string =>
+  `${n} ${noun}${n === 1 ? "" : "s"}`;
+
+/** What the index left out, so a reader can tell a miss from a blind spot. */
+/**
+ * Only unindexed source is worth a line on every search: eval data, corpora
+ * and notebooks are left out of most repositories, and an agent reads stderr.
+ * JSON `skipped` lists them all.
+ */
+function coverageNote(output: SearchOutput): string {
+  const { skippedLarge, skippedBudget, skippedSource } = output.counts;
+  if (!skippedSource) return "";
+  const parts = [
+    skippedSource && `${plural(skippedSource, "source file")} over 4 MiB`,
+    skippedLarge - skippedSource &&
+      `${plural(skippedLarge - skippedSource, "auxiliary file")} over 512 KiB`,
+    skippedBudget &&
+      `${plural(skippedBudget, "auxiliary file")} beyond the index budget (8 MiB auxiliary / 50,000 total files)`,
+  ].filter(Boolean);
+  const shown = output.skipped.slice(0, 3);
+  const more = skippedLarge + skippedBudget > shown.length ? ", …" : "";
+  return `csj: not indexed: ${parts.join("; ")} (${shown.join(", ")}${more}); use -d to focus on those directories.\n`;
 }
 
 export async function main(): Promise<void> {

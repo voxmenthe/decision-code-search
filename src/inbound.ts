@@ -28,9 +28,9 @@
 import type { Corpus } from "./types.ts";
 
 /** Minimum identifier length, matching `expandReferences`. */
-const MIN_NAME = 5;
+export const MIN_NAME = 5;
 /** A name defined in more files than this is ambiguous and carries no signal. */
-const MAX_DEFINERS = 4;
+export const MAX_DEFINERS = 4;
 
 /**
  * Language protocol names (`__init__`, `__call__`) are defined by nearly every
@@ -38,7 +38,7 @@ const MAX_DEFINERS = 4;
  * tree `MAX_DEFINERS` already discards them; excluding them by shape keeps the
  * signal honest in small trees and single-package searches too.
  */
-const isProtocol = (name: string): boolean =>
+export const isProtocol = (name: string): boolean =>
   name.startsWith("__") && name.endsWith("__");
 
 /** File path to the number of other files whose text contains one of its symbol names. */

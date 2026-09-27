@@ -1,22 +1,48 @@
 import { loadIndex } from "./index.ts";
 import { readAnswer, writeAnswer, type AnswerKey } from "./answers.ts";
 import { DEFAULT_MODEL, evaluate, type Judgment } from "./jev.ts";
-import { propose, proposeSymbols, rankFiles, localize } from "./propose.ts";
+import {
+  propose,
+  proposeSymbols,
+  rankFiles,
+  localize,
+  plausible,
+  type Lens,
+} from "./propose.ts";
 import { retrieve, pathPrior } from "./retrieve.ts";
-import { corroborated, isKind, rubricFor } from "./artifacts.ts";
+import {
+  USAGES,
+  corroborated,
+  isKind,
+  roleOf,
+  rubricFor,
+  wantsUsages,
+  type Role,
+} from "./artifacts.ts";
+import { usedBy } from "./usage.ts";
 import { definitionFactor } from "./inbound.ts";
+import {
+  RECALL,
+  allowance,
+  recallCandidates,
+  recallPool,
+  recallQuestions,
+} from "./recall.ts";
 
 import { compactRegion, headlineOf } from "./chunk.ts";
 import {
+  addStats,
   chunkId,
   emptyStats,
+  type Candidate,
   type JudgedRegion,
+  type RankedFile,
   type Result,
   type SearchOutput,
 } from "./types.ts";
 
 /** Tool version; a release must not serve answers an older build stored. */
-export const VERSION = "1.0.0";
+export const VERSION = "1.2.0";
 /** Index of the top rubric level in the verdict question. */
 const TOP_LEVEL = "3";
 /**
@@ -35,6 +61,15 @@ const TOP_LEVEL = "3";
  */
 export const ABSENT_BELOW = 0.3;
 /**
+ * Below this the recall round runs. Higher than `ABSENT_BELOW` because the
+ * query recall exists for, validation2 v2q3, scores 0.20–0.32 on its first
+ * pass and straddled 0.30; development positives start at 0.44 in the 1.1.0
+ * run (0.35 at calibration), so 0.40 buys that margin without firing on them.
+ * Raised after observing v2q3, a validation query, by decision; see
+ * `eval/RESULTS.md`.
+ */
+export const RECALL_BELOW = 0.4;
+/**
  * Files request 1 offers a symbol menu to, chosen by lexical rank, and files
  * the follow-up covers, chosen by rank after the file judgment.
  *
@@ -48,6 +83,37 @@ export const ABSENT_BELOW = 0.3;
  */
 const LEXICAL_MENUS = 3;
 const CONDITIONAL_LEADERS = 6;
+/**
+ * The role question `--wide` adds to every judged region. It rides on state
+ * the verdict already sends, so it costs questions, not region bytes.
+ */
+const ROLE_QUESTION = {
+  type: "choice",
+  instructions: "What role does `$CARD` play in `query`?",
+  criteria: {
+    impl: "Implements the behavior itself.",
+    caller: "Calls, dispatches to or configures it.",
+    test: "Tests it.",
+    helper: "A helper, type or schema it uses.",
+    unrelated: "Unrelated to it.",
+  },
+} as const;
+/** Files `also` names beyond the ranked results; `--wide` asks for more. */
+export const ALSO = { standard: 8, wide: 20 };
+
+/** Plausibly relevant files with no region among `results`, best first. */
+export function alsoRelevant(
+  files: readonly RankedFile[],
+  results: readonly Pick<Result, "path">[],
+  max: number,
+): string[] {
+  const shown = new Set(results.map((r) => r.path));
+  return files
+    .filter((f) => !shown.has(f.path) && plausible(f.judged))
+    .sort((a, b) => b.semantic - a.semantic || a.path.localeCompare(b.path))
+    .slice(0, max)
+    .map((f) => f.path);
+}
 
 export interface SearchOptions {
   root: string;
@@ -57,6 +123,11 @@ export interface SearchOptions {
   noCache?: boolean;
   /** Recompute even when this exact question already has a stored answer. */
   fresh?: boolean;
+  /**
+   * Trade budget for recall: always run the recall round, with a larger pool,
+   * within `WIDE_CEILING` (8 requests, 150k input tokens) for the whole search.
+   */
+  wide?: boolean;
   signal?: AbortSignal;
 }
 
@@ -72,6 +143,9 @@ export async function search(
     options.mode !== "lexical"
   )
     throw new Error("mode must be smart or lexical");
+  const wide = options.wide ?? false;
+  if (wide && options.mode === "lexical")
+    throw new Error("wide search needs smart mode");
   options.signal?.throwIfAborted();
   const top = options.top ?? 10;
   const limit = options.candidates ?? 24;
@@ -94,17 +168,24 @@ export async function search(
     mode,
     top,
     candidates: limit,
+    wide,
   };
   if (mode === "smart" && !options.fresh && !options.noCache) {
     const stored = await readAnswer(key);
     if (stored) {
       stored.cacheHit = cacheHit;
+      // Unindexed files are outside the fingerprint, so report them as now.
+      stored.skipped = corpus.skipped.map((s) => s.path);
+      stored.counts.skippedLarge = corpus.skippedLarge;
+      stored.counts.skippedBudget = corpus.skippedBudget;
+      stored.counts.skippedSource = corpus.skippedSource;
       stored.timing = {
         indexMs,
         retrieveMs: 0,
         routeMs: 0,
         outlineMs: 0,
         verdictMs: 0,
+        recallMs: 0,
         totalMs: performance.now() - started,
       };
       return stored;
@@ -130,20 +211,26 @@ export async function search(
       candidates: 0,
       skippedLarge: corpus.skippedLarge,
       skippedBudget: corpus.skippedBudget,
+      skippedSource: corpus.skippedSource,
     },
+    skipped: corpus.skipped.map((s) => s.path),
+    also: [],
     timing: {
       indexMs,
       retrieveMs: 0,
       routeMs: 0,
       outlineMs: 0,
       verdictMs: 0,
+      recallMs: 0,
       totalMs: 0,
     },
     stats: {
       route: emptyStats(),
       outline: emptyStats(),
       verdict: emptyStats(),
+      recall: emptyStats(),
     },
+    ...(wide ? { wide: true } : {}),
   };
   if (mode === "lexical") {
     output.results = retrieval.codeHits.map((h) => {
@@ -156,10 +243,17 @@ export async function search(
         relevance: 0,
         confidence: 0,
         sources: ["lexical"],
+        role: roleOf(c.path),
       };
     });
   } else if (corpus.chunks.length) {
-    const proposal = propose(corpus, retrieval, query);
+    const lens: Lens = wantsUsages(query)
+      ? "usages"
+      : wide
+        ? "involved"
+        : "owner";
+    output.lens = lens;
+    const proposal = propose(corpus, retrieval, query, lens);
     proposal.items.push(
       ...proposeSymbols(
         corpus,
@@ -227,8 +321,9 @@ export async function search(
       prior,
       limit,
     );
-    const rubric = rubricFor(output.kindApplied);
-    const judgments: Judgment[] = candidates.map((c) => {
+    const rubric =
+      lens === "usages" ? USAGES : rubricFor(output.kindApplied);
+    const toJudgment = (c: Candidate): Judgment => {
       const file = corpus.byPath.get(c.chunk.path)!;
       const preceding = file.symbols.findLast(
         (s) =>
@@ -258,10 +353,104 @@ export async function search(
             `Direct evidence: ${rubric.direct}.`,
           ],
         },
+        ...(wide ? { additional: { role: ROLE_QUESTION } } : {}),
       };
-    });
-    const verdict = await evaluate(query, judgments, options.signal);
+    };
+    const verdict = await evaluate(
+      query,
+      candidates.map(toJudgment),
+      options.signal,
+    );
     output.stats.verdict = verdict.stats;
+    const verdicts = new Map(verdict.answers);
+    const direct = (): number =>
+      Math.max(
+        0,
+        ...[...verdicts.values()].map((a) =>
+          a.type === "score" ? (a.probabilities[TOP_LEVEL] ?? 0) : 0,
+        ),
+      );
+    const budget = wide
+      ? RECALL.wide
+      : direct() < RECALL_BELOW
+        ? RECALL.standard
+        : undefined;
+    if (budget) {
+      const spent = () =>
+        Object.values(output.stats).reduce(addStats, emptyStats());
+      const seen = new Set([
+        ...proposal.selected.map((f) => f.path),
+        ...proposal.symbols.keys(),
+        ...candidates.map((c) => c.chunk.path),
+      ]);
+      const pool = recallPool(
+        corpus,
+        retrieval,
+        proposal,
+        output.routing,
+        seen,
+        prior,
+      );
+      const round = recallQuestions(
+        pool,
+        query,
+        allowance(budget.fileRequests, spent(), wide, 1),
+        lens,
+      );
+      if (round.items.length) {
+        const located = await evaluate(query, round.items, options.signal);
+        output.stats.recall = located.stats;
+        for (const [id, ids] of round.choices) proposal.choices.set(id, ids);
+        output.files = rankFiles(
+          corpus,
+          retrieval,
+          proposal,
+          new Map([...route.answers, ...located.answers]),
+          prior,
+        );
+        const offered = new Set(
+          [...round.choices.values()].flat().map((id) => id.slice(2)),
+        );
+        const winners = output.files
+          .filter((f) => offered.has(f.path) && plausible(f.judged))
+          .slice(0, budget.winners);
+        const extra = recallCandidates(
+          corpus,
+          winners,
+          query,
+          new Set(candidates.map((c) => chunkId(c.chunk))),
+          allowance(budget.regionRequests, spent(), wide),
+          toJudgment,
+        );
+        if (extra.length) {
+          const judgedExtra = await evaluate(
+            query,
+            extra.map(toJudgment),
+            options.signal,
+          );
+          output.stats.recall = addStats(
+            output.stats.recall,
+            judgedExtra.stats,
+          );
+          for (const [id, a] of judgedExtra.answers) verdicts.set(id, a);
+          candidates.push(...extra);
+        }
+        output.recall = {
+          offered: offered.size,
+          winners: winners.map((w) => w.path),
+          regions: extra.length,
+        };
+      }
+    }
+    // The path settles tests, docs, examples and config; the judge, asked only
+    // under `--wide`, tells implementation from callers and helpers.
+    const roleFor = (path: string, id: string): Role => {
+      const byPath = roleOf(path);
+      const judged = verdicts.get(`${id}/role`);
+      return byPath === "impl" && judged?.type === "choice"
+        ? (judged.choice as Role)
+        : byPath;
+    };
     // Applied only to the final region score, never to the candidate set, so
     // the offline replay that swept its weight stays an exact instrument.
     const defines = definitionFactor(
@@ -269,7 +458,7 @@ export async function search(
       candidates.map((c) => c.chunk.path),
     );
     const judged: JudgedRegion[] = candidates.map((c) => {
-      const a = verdict.answers.get(chunkId(c.chunk));
+      const a = verdicts.get(chunkId(c.chunk));
       if (a?.type !== "score")
         throw new Error("Missing implementation judgment");
       return {
@@ -295,6 +484,7 @@ export async function search(
       .map((r, i) => ({
         ...r,
         headline: headlineOf(candidates[i]!.chunk.text),
+        role: roleFor(r.path, chunkId(candidates[i]!.chunk)),
       }))
       .sort(
         (a, b) =>
@@ -327,10 +517,23 @@ export async function search(
         : (output.results[0]?.relevance ?? 0) >= 1.8
           ? "partial"
           : "weak";
+  output.also = alsoRelevant(
+    output.files,
+    output.results,
+    wide ? ALSO.wide : ALSO.standard,
+  );
+  // A caller query's results are already uses; their own callers are noise.
+  const owner =
+    output.lens === "usages"
+      ? undefined
+      : output.results.find((r) => r.role === "impl");
+  const uses = owner && usedBy(corpus, owner);
+  if (uses) output.usedBy = uses;
   output.files = output.files.slice(0, Math.max(top, 20));
   output.timing.routeMs = output.stats.route.ms;
   output.timing.outlineMs = output.stats.outline.ms;
   output.timing.verdictMs = output.stats.verdict.ms;
+  output.timing.recallMs = output.stats.recall.ms;
   if (mode === "lexical")
     output.timing.retrieveMs = performance.now() - retrieveStart;
   output.timing.totalMs = performance.now() - started;

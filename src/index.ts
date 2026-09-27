@@ -117,6 +117,8 @@ export async function loadIndex(
     byPath: new Map(files.map((f) => [f.path, f])),
     skippedLarge: listed.skippedLarge,
     skippedBudget: listed.skippedBudget,
+    skipped: listed.skipped,
+    skippedSource: listed.skippedSource,
   };
   const index: LexicalIndex = cacheHit
     ? {

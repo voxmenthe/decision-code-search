@@ -41,6 +41,7 @@ it.each([
         relevance: 3,
         confidence: 1,
         sources: [],
+        role: "impl" as const,
       },
     ],
   };
@@ -74,6 +75,7 @@ it("links to the same file and line from different working directories, with or 
         relevance: 3,
         confidence: 1,
         sources: [],
+        role: "impl" as const,
       },
     ],
   };
@@ -124,6 +126,7 @@ it("keeps multiline docstring contents as strings and preserves internal blank l
         relevance: 3,
         confidence: 1,
         sources: [],
+        role: "impl" as const,
       },
     ],
   };
@@ -149,6 +152,7 @@ it("renders a bare listing without reading source or styling and omits an empty 
         relevance: 3,
         confidence: 1,
         sources: [],
+        role: "impl" as const,
       },
       {
         path: "pkg/b.py",
@@ -159,6 +163,7 @@ it("renders a bare listing without reading source or styling and omits an empty 
         relevance: 1,
         confidence: 1,
         sources: [],
+        role: "impl" as const,
       },
     ],
   };

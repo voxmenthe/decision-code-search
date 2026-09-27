@@ -21,6 +21,7 @@ export interface Proposal {
   expanded: Map<string, number>;
   choices: Map<string, string[]>;
   macro: Map<string, { represented: number; total: number }>;
+  lens: Lens;
 }
 
 export function expandReferences(
@@ -96,7 +97,7 @@ function directoryGroups(corpus: Corpus): Map<string, IndexedFile[]> {
 }
 
 /** Files offered to the file-location question. */
-const ADMITTED = 64;
+export const ADMITTED = 64;
 /**
  * Files compared in one question. Sixteen looks arbitrary next to the 64-option
  * symbol menus, and a split does mean the two halves are never weighed against
@@ -104,7 +105,7 @@ const ADMITTED = 64;
  * runs against 99 for four questions of 16, so the narrower comparison is what
  * the judgment is actually better at.
  */
-const PER_QUESTION = 16;
+export const PER_QUESTION = 16;
 /**
  * Bytes of option text each of those files gets. The cap rarely binds: gold
  * file options average 132 characters. Cutting the summary that fills them
@@ -118,10 +119,90 @@ function symbolLabel(file: IndexedFile, s: SymbolDef, chars = 85): string {
   return `${label}${s.doc ? ": " + s.doc : ""}`.slice(0, chars);
 }
 
+/** A file as one option of the file-location question. */
+export function fileOption(
+  file: IndexedFile,
+  query: string,
+): { id: string; text: string } {
+  const terms = new Set(tokenize(query));
+  const ordered = [...file.symbols].sort(
+    (a, b) =>
+      tokenize(symbolLabel(file, b)).filter((t) => terms.has(t)).length -
+      tokenize(symbolLabel(file, a)).filter((t) => terms.has(t)).length,
+  );
+  const summary = ordered.find((s) => s.doc)?.doc ?? file.summary;
+  return {
+    id: `f:${file.path}`,
+    text: `${file.path}: ${ordered
+      .slice(0, 4)
+      .map((s) => s.name)
+      .join(" ")} ${summary.slice(0, 120)}`.slice(0, OPTION_CHARS),
+  };
+}
+
+/**
+ * What the location and symbol questions look for. `owner` is the default and
+ * the measured one. `involved` serves `--wide`, where an audit wants callers,
+ * tests and configuration as well as the owner. `usages` serves a query that
+ * asks for call sites; see `wantsUsages`.
+ */
+export type Lens = "owner" | "involved" | "usages";
+const LOCATION: Record<Lens, string> = {
+  owner:
+    "Which location most directly implements `query`? Prefer executing owners to callers, tests or mentions, unless those are requested.",
+  involved:
+    "Which location is most involved in `query`, by implementing, calling, configuring or testing it?",
+  usages:
+    "Which location calls or uses the behavior in `query`? Prefer call sites to its definition.",
+};
+const DEFINITION: Record<Lens, string> = {
+  owner:
+    "Which definition in `$CARD` owns the behavior in `query`? Prefer executing logic. Keep any specified backend or role.",
+  involved:
+    "Which definition in `$CARD` owns or takes part in the behavior in `query`? Prefer executing logic.",
+  usages:
+    "Which definition in `$CARD` calls or uses the behavior in `query`? Prefer the call site to the definition.",
+};
+
+/** The file-location question over one group of options. */
+export function locationQuestion(
+  id: string,
+  group: readonly { id: string; text: string }[],
+  lens: Lens = "owner",
+): Judgment {
+  return {
+    id,
+    context: "",
+    question: {
+      type: "choice",
+      instructions: LOCATION[lens],
+      criteria: Object.fromEntries([
+        ["none", "None plausibly implements it."],
+        ...group.map((o, i) => [`p${i}`, o.text]),
+      ]),
+    },
+  };
+}
+
+/**
+ * Whether a file judgment is worth pointing an agent at. Replayed against
+ * blind relevance judgments of 22 agent-task queries, files passing this bar
+ * with no ranked region were useful 43% of the time and lifted useful-file
+ * recall from 0.46 to 0.55 at about 1.5 extra files per query.
+ */
+export function plausible(judged: RankedFile["judged"]): boolean {
+  return (
+    judged !== undefined &&
+    judged.file >= 0.2 &&
+    judged.file / (judged.file + judged.none || 1) >= 0.5
+  );
+}
+
 export function propose(
   corpus: Corpus,
   retrieval: RetrievalOutput,
   query: string,
+  lens: Lens = "owner",
 ): Proposal {
   const expanded = expandReferences(corpus, retrieval);
   const groups = directoryGroups(corpus);
@@ -185,22 +266,7 @@ export function propose(
     },
   });
   const selected = [...paths].map((p) => corpus.byPath.get(p)!);
-  const fileOptions = selected.map((file) => {
-    const terms = new Set(tokenize(query));
-    const ordered = [...file.symbols].sort(
-      (a, b) =>
-        tokenize(symbolLabel(file, b)).filter((t) => terms.has(t)).length -
-        tokenize(symbolLabel(file, a)).filter((t) => terms.has(t)).length,
-    );
-    const summary = ordered.find((s) => s.doc)?.doc ?? file.summary;
-    return {
-      id: `f:${file.path}`,
-      text: `${file.path}: ${ordered
-        .slice(0, 4)
-        .map((s) => s.name)
-        .join(" ")} ${summary.slice(0, 120)}`.slice(0, OPTION_CHARS),
-    };
-  });
+  const fileOptions = selected.map((file) => fileOption(file, query));
   for (let offset = 0; offset < fileOptions.length; offset += PER_QUESTION) {
     const group = fileOptions.slice(offset, offset + PER_QUESTION),
       id = `file:${offset}`;
@@ -208,21 +274,18 @@ export function propose(
       id,
       group.map((o) => o.id),
     );
-    items.push({
-      id,
-      context: "",
-      question: {
-        type: "choice",
-        instructions:
-          "Which location most directly implements `query`? Prefer executing owners to callers, tests or mentions, unless those are requested.",
-        criteria: Object.fromEntries([
-          ["none", "None plausibly implements it."],
-          ...group.map((o, i) => [`p${i}`, o.text]),
-        ]),
-      },
-    });
+    items.push(locationQuestion(id, group, lens));
   }
-  return { items, selected, directories, symbols, expanded, choices, macro };
+  return {
+    items,
+    selected,
+    directories,
+    symbols,
+    expanded,
+    choices,
+    macro,
+    lens,
+  };
 }
 
 /**
@@ -275,8 +338,7 @@ export function proposeSymbols(
       context: file.path,
       question: {
         type: "choice",
-        instructions:
-          "Which definition in `$CARD` owns the behavior in `query`? Prefer executing logic. Keep any specified backend or role.",
+        instructions: DEFINITION[proposal.lens],
         criteria: Object.fromEntries([
           ["none", "None implements it."],
           ...offered.map((s, i) => [`s${i}`, symbolLabel(file, s)]),

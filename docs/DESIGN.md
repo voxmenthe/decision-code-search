@@ -68,8 +68,27 @@ binaries, lockfiles, credential files and anything starting with `.env` are
 excluded; symlinks are skipped so nothing outside the root is ever read. A
 file is text if its first 8 KiB contain no NUL byte. Budgets: 64 MiB of
 recognized source (exceeding it is an error that suggests `-d`), 8 MiB of
-auxiliary text (exceeding it drops files and reports the count), 50,000 files,
-512 KiB per file.
+auxiliary text (exceeding it drops files and names them), 50,000 files, 4 MiB
+per source file and 512 KiB per auxiliary file.
+
+The two per-file caps differ because the files above 512 KiB differ. In the
+reference repositories exactly one source file exceeds it, the 616 KB
+`omlx/scheduler.py` that owns the engine loop, and a flat 512 KiB cap made it
+invisible: the search then called the behavior absent. Everything else above
+512 KiB is data (eval sets, text corpora, calibration dumps, notebooks), which
+a raised cap would let crowd documentation out of the auxiliary budget. Source
+over 512 KiB is still excluded when its first 64 KiB read as generated: a
+generator header, or an average line over 200 characters. Size does not grow
+request cost, because regions are chunked and requests are packed under a
+fixed envelope; indexing the scheduler moved omlx's cold index time by less
+than noise and its peak memory by 3%.
+
+Unindexed files are listed in JSON, source first and largest first; only
+unindexed *source* is also named on stderr, because most repositories leave
+some data out and an agent reads stderr on every search. The absence note
+likewise only drops its claim when source files were left out: data files do
+not hold behavior, and softening every omlx absence because of its `.jsonl`
+eval sets would spend the calibrated signal on noise.
 
 ### Indexing (`cards.ts`, `structure.ts`, `chunk.ts`, `index.ts`)
 
@@ -263,10 +282,103 @@ after validation showed one probe landing exactly on it and three of 481
 positive rows below it. A false absent costs a misleading stderr line, not a
 result.
 
+### The recall round (`recall.ts`)
+
+The first pass only ever shows the judge files from the lexical top 64. When a
+query shares no word with its answer, the owner never enters that window: the
+verdict finds nothing and the search calls the behavior absent although it
+exists. `validation2` v2q3, "ending the search cleanly when the process is
+interrupted from the keyboard", is the recorded case; gepa's `SignalStopper`
+has no lexical hit for it at all.
+
+So when `answerExists` is below 0.40, one round offers the judge files it has
+not seen, as the same sixteen-option location question request 1 asks: first
+files in directories routing called `focus`, then the next 256 lexical ranks
+interleaved with `explore` directories, as many as fit in one 48,000-byte
+envelope (about 250 files). Up to two files that pass the plausibility bar
+(below) have their regions judged in a second envelope. With no symbol menu to
+localize by, and no lexical signal by construction, regions are consecutive
+chunks merged up to the 3,600 characters a whole definition may use, so a small
+file is judged whole and a large one by its six best merged regions. Cost is
+bounded by construction: at most two more requests, only on low-evidence
+queries.
+
+The gate is 0.40, above the 0.30 absence threshold. v2q3's first pass has
+been observed at 0.20–0.32, straddling 0.30, so a gate at the absence
+threshold ran recall on it only some of the time; development positives start
+at 0.44 in the 1.1.0 run (0.35 at calibration), so 0.40 adds margin without
+firing on them. This was decided after observing v2q3, a validation query, so
+validation2 is no longer untouched evidence for the gate.
+
+Measured on 1.1.0: over 30 negative-probe rows the round ran 29 times, found
+no plausible file every time, and all 30 rows stayed absent, for one extra
+request each. At the 0.40 gate it ran on none of 14 hard development queries,
+and on v2q3 it ran 3 times out of 3, ranking `SignalStopper` first (direct
+probability 0.90) in two; in the third the judge found no unseen file
+plausible. An owner that shares no word with the query *and* sits in a
+directory routing deferred is outside any bounded pool (`omlx/utils/fatal.py`
+for one agent-task query).
+
+`--wide` runs the round whatever the evidence, with two envelopes for files,
+up to six winners and two envelopes for regions, and stops early rather than
+exceed 8 requests or 150k input tokens over the whole search. The token
+ceiling is enforced before sending, by charging each envelope at 1.8 bytes per
+token, below every stage's measured rate. It widens the pool, not the
+question on its own; see the next section for what `--wide` asks instead.
+
+### Owners, callers and lenses
+
+The default location and region questions ask which code *most directly
+implements* the query. That is the right default: in headless
+coding-agent trials, broad file lists that included callers, tests and helpers
+reached about 0.99 recall of useful files without making agents faster or more
+accurate, and once an agent has the owner, finding its callers is one grep.
+Three mechanisms cover the questions that default under-serves, and none
+changes a default request: with the default lens, request bodies are
+byte-identical to 1.1.0 on every query compared.
+
+- **`used by`** (`usage.ts`) does that grep in memory. It picks the top
+  implementation result's definition, skipping names `inbound.ts` already
+  treats as too short, protocol-like or defined in too many files, and a
+  method name unless one file defines it (`propose` is defined by every
+  proposer); the method's class stands in. It lists the first non-import,
+  non-definition reference in up to five source files, implementation before
+  tests. It costs no request.
+- **Caller queries** are read off the query's words ("who calls", "call sites
+  of", "callers of", "usages of", "where is X used?"), the way test intent is.
+  A bare "called" or "used" does not count: "the function called when a
+  request times out" asks for an owner. The `usages` lens asks which location
+  calls or uses the behavior and makes a use direct evidence. Asking the judge
+  instead would add a choice to the kind question and move its probabilities
+  on every query.
+- **`--wide`** uses the `involved` lens: which files are involved in, or would
+  change for, the behavior. Each judged region also gets a role question
+  (`impl`, `caller`, `test`, `helper`, `unrelated`), added to requests already
+  being sent. The answer labels results and never moves a score. That is why
+  it differs from the per-region role question under *Rejected after
+  measurement*, which fed the ranking and cost a request. Path roles (`test`,
+  `doc`, `example`, `config`) win over the judge's label.
+
+### Also, and roles
+
+A file passes the plausibility bar when its location judgment has `p ≥ 0.2`
+and `p / (p + none) ≥ 0.5`. Up to eight such files with no region in the
+results are printed as one `also:` line (twenty with `--wide`). Replayed over
+stored outputs of 22 agent-task queries against blind relevance judgments, the line lifts
+useful-file recall from 0.46 to 0.55 at about 1.5 files and 58 bytes per
+query, and 10 of the 23 judged extras were useful. It reads judgments the
+search already paid for.
+
+Each result's role (`impl`, `test`, `doc`, `example`, `config`) is the first
+artifact row whose path pattern matches, the same rows that set the path
+prior. Text output tags only the non-implementation roles, so the common
+compact line is unchanged.
+
 ### The answer cache (`answers.ts`)
 
 The key is the index fingerprint, the model, the tool version, the
-whitespace-normalized query, the mode, and the `top` and `candidates` budgets.
+whitespace-normalized query, the mode, the `top` and `candidates` budgets and
+`--wide`.
 Everything that can change an answer is in the key, so there is no expiry,
 only a 512-entry bound pruned oldest-first. A hit reports zero requests and
 zero tokens, because that is what it cost now.
@@ -292,7 +404,11 @@ Previews show the judged start line with two lines of context either side,
 syntax-highlighted through the same Lezer grammars used for parsing, with OSC 8
 hyperlinks to absolute file URLs. `--bodies N` prints the judged region itself,
 not a re-chunking around it. `--bare` prints an unstyled listing without
-previews; `--compact` prints one line per result for wrappers. Every ranked
+previews; `--compact` prints one line per result for wrappers, with a role
+tag after the location when the result is not implementation. An `also:` line
+follows the results when there are plausible unlisted files, then a
+`used by (Symbol):` line when the top implementation result has distinctive
+references elsewhere. Every ranked
 result prints at once unless `--pager` is given; paging reveals already-ranked
 results and never calls the provider again.
 
@@ -360,6 +476,13 @@ out of 120 runs unless noted; the baseline was 99 at the time.
   it costs to force the other answer.
 - The absence threshold is calibrated, not perfect: expect roughly one false
   absent per 150 positive queries.
+- The recall round is gated at 0.40, so a query whose first pass lands above
+  it gets no recall however wrong its best region is; an owner with no lexical overlap in a
+  deferred directory is out of its reach.
+- `used by` matches identifier text: a same-named symbol in another module,
+  or a reference through an alias, is miscounted or missed.
+- `--wide` finds more callers and tests but is still bounded by its pool and
+  ceilings; it is not an exhaustive reference search.
 - Symbol menus and inventories are bounded; a definition no query term reaches
   in a file with thousands of symbols may not be offered.
 - Only Python gets a structural parser; other languages rely on line-anchored

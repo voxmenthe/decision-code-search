@@ -18,6 +18,8 @@ function corpusOf(files: Record<string, string>): Corpus {
     byPath: new Map(indexed.map((f) => [f.path, f])),
     skippedLarge: 0,
     skippedBudget: 0,
+    skipped: [],
+    skippedSource: 0,
   };
 }
 
