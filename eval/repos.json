@@ -1,0 +1,21 @@
+{
+  "note": "Every repository the labelled queries name, pinned to the commit their labels were read at. All are public. `eval/cli.ts snapshots` materializes each one under the work directory as a clean single-commit checkout.",
+  "repos": {
+    "verifiers": { "remote": "https://github.com/PrimeIntellect-ai/verifiers.git", "commit": "84680d8f2723fcec4641ddc089926d173da5452f" },
+    "gepa": { "remote": "https://github.com/gepa-ai/gepa.git", "commit": "15ee314f9c7d34ec153b809d401f42f55c4dcd76" },
+    "mlx-lm": { "remote": "https://github.com/ml-explore/mlx-lm.git", "commit": "9d1e356e7cc6549e7d1697adabe2ea01ff8e062c" },
+    "mlx": { "remote": "https://github.com/ml-explore/mlx.git", "commit": "59d600b5e64c238427d0f8d897ab7c682ef4d3d2" },
+    "dflash-mlx": { "remote": "https://github.com/Aryagm/dflash-mlx", "commit": "786a9c9ec454ae5a33ce815316f49ffa19aa162e" },
+    "mlx-vlm": { "remote": "https://github.com/Blaizzy/mlx-vlm.git", "commit": "e79b0e041677ec4ca5333ba750376bb4e8c434cb" },
+    "dspy": { "remote": "https://github.com/stanfordnlp/dspy.git", "commit": "40a6e168914a7b81a78b1a081d93f26de18c8d0d" },
+    "omlx": { "remote": "https://github.com/jundot/omlx.git", "commit": "14194fe74bab38b89c144bd89656fbedca641d14" },
+    "postgres": { "remote": "https://github.com/postgres/postgres.git", "commit": "e73841ffbceea314cf9fa3f64a5eae9f87a46449" },
+    "cpython": { "remote": "https://github.com/python/cpython.git", "commit": "aa5407091f60a68187f3b82a4d954b03904af4d4" },
+    "kubernetes": { "remote": "https://github.com/kubernetes/kubernetes.git", "commit": "96b5e4e3ae3f8d7aa50d360cf57f01eaba61f855" },
+    "linux": { "remote": "https://github.com/torvalds/linux.git", "commit": "40288c9206c17eb66a603262e06a58d300d0f279" },
+    "caddy": { "remote": "https://github.com/caddyserver/caddy.git", "commit": "23ef0d17ecbf79da414e48e2918886d4d1356d34" },
+    "celery": { "remote": "https://github.com/celery/celery.git", "commit": "0e500e09c40ad4fde502b5f3c9c45914fcee4e5c" },
+    "tokio": { "remote": "https://github.com/tokio-rs/tokio.git", "commit": "c0187b1b035d88c25f42d1fc3e60011791ad8196" },
+    "hono": { "remote": "https://github.com/honojs/hono.git", "commit": "aa9467bcdbb4fc82e2b94c12d6d7cf2692c432d6" }
+  }
+}

@@ -1,0 +1,165 @@
+{
+  "note": "20 symptom-phrased wording-mismatch confirmation queries authored from real behavioral fix commits on 4 public repositories outside development (caddy, celery, tokio, hono), verified against HEAD on 2026-12-15 before any tool run.",
+  "queries": [
+    {
+      "id": "cw01",
+      "repo": "caddy",
+      "fixCommit": "f458aa008",
+      "query": "preventing integer multiplication overflow when computing minimum transfer-rate time allowance on HTTP bodies larger than 9.2 gigabytes",
+      "gt": ["modules/caddyhttp/idletimeout.go"],
+      "regions": [{ "path": "modules/caddyhttp/idletimeout.go", "start": 67, "end": 101 }]
+    },
+    {
+      "id": "cw02",
+      "repo": "caddy",
+      "fixCommit": "edcdfa0ed",
+      "query": "avoiding re-arming a body-read hard deadline after the request body has already finished when a handler clears its read deadline",
+      "gt": ["modules/caddyhttp/idletimeout.go"],
+      "regions": [{ "path": "modules/caddyhttp/idletimeout.go", "start": 227, "end": 242 }]
+    },
+    {
+      "id": "cw03",
+      "repo": "caddy",
+      "fixCommit": "16618f454",
+      "query": "indexing exact-hostname TLS handshake policies into a fast lookup map without letting them shadow earlier wildcard or catch-all rules",
+      "gt": ["modules/caddytls/connpolicy.go"],
+      "regions": [{ "path": "modules/caddytls/connpolicy.go", "start": 110, "end": 165 }]
+    },
+    {
+      "id": "cw04",
+      "repo": "caddy",
+      "fixCommit": "3e05c4ddf",
+      "query": "preserving a trailing slash for the site root when normalizing candidate paths during static file fallback matching",
+      "gt": ["modules/caddyhttp/fileserver/matcher.go"],
+      "regions": [{ "path": "modules/caddyhttp/fileserver/matcher.go", "start": 665, "end": 684 }]
+    },
+    {
+      "id": "cw05",
+      "repo": "caddy",
+      "fixCommit": "e3271947e",
+      "query": "selecting among healthy reverse-proxy backends proportionally to their configured weights while skipping unavailable hosts",
+      "gt": ["modules/caddyhttp/reverseproxy/selectionpolicies.go"],
+      "regions": [{ "path": "modules/caddyhttp/reverseproxy/selectionpolicies.go", "start": 144, "end": 170 }]
+    },
+    {
+      "id": "cw06",
+      "repo": "celery",
+      "fixCommit": "86ae2fe29",
+      "query": "cleaning up stale file-descriptor-to-worker queue lookup entries when a prefork child process dies unexpectedly",
+      "gt": ["celery/concurrency/asynpool.py"],
+      "regions": [{ "path": "celery/concurrency/asynpool.py", "start": 776, "end": 795 }]
+    },
+    {
+      "id": "cw07",
+      "repo": "celery",
+      "fixCommit": "350025af0",
+      "query": "generating a fresh per-thread identifier instead of reusing OS thread IDs so new threads cannot collide with a finished thread's RPC reply queue",
+      "gt": ["celery/app/base.py"],
+      "regions": [{ "path": "celery/app/base.py", "start": 1719, "end": 1730 }]
+    },
+    {
+      "id": "cw08",
+      "repo": "celery",
+      "fixCommit": "a651e086b",
+      "query": "avoiding recording a failure result or running failure hooks when a late-acknowledged task exceeds its hard time limit and will be redelivered",
+      "gt": ["celery/worker/request.py"],
+      "regions": [{ "path": "celery/worker/request.py", "start": 608, "end": 620 }]
+    },
+    {
+      "id": "cw09",
+      "repo": "celery",
+      "fixCommit": "acb1428d2",
+      "query": "re-fetching subscribed task metadata after re-establishing a Redis pub/sub subscription so completions published during the reconnect gap are not lost",
+      "gt": ["celery/backends/redis.py"],
+      "regions": [{ "path": "celery/backends/redis.py", "start": 264, "end": 288 }]
+    },
+    {
+      "id": "cw10",
+      "repo": "celery",
+      "fixCommit": "93b5ba0f8",
+      "query": "reporting a killed greenlet as terminated instead of successful during cold shutdown so late-acked messages are not lost",
+      "gt": ["celery/concurrency/gevent.py"],
+      "regions": [{ "path": "celery/concurrency/gevent.py", "start": 162, "end": 184 }]
+    },
+    {
+      "id": "cw11",
+      "repo": "tokio",
+      "fixCommit": "9350ba321",
+      "query": "ensuring the join-waker state bit is cleared and the waker dropped via a drop guard even if waking the awaiting task panics",
+      "gt": ["tokio/src/runtime/task/harness.rs"],
+      "regions": [{ "path": "tokio/src/runtime/task/harness.rs", "start": 494, "end": 519 }]
+    },
+    {
+      "id": "cw12",
+      "repo": "tokio",
+      "fixCommit": "6ab2c2f6a",
+      "query": "aborting the process with a double panic when dropping a caught task panic payload panics instead of unwinding out of the runtime harness",
+      "gt": ["tokio/src/runtime/task/harness.rs"],
+      "regions": [{ "path": "tokio/src/runtime/task/harness.rs", "start": 588, "end": 612 }]
+    },
+    {
+      "id": "cw13",
+      "repo": "tokio",
+      "fixCommit": "c6a62327f",
+      "query": "clearing the batch deadline timer once a full chunk is flushed or the underlying stream terminates so stale timers do not keep firing",
+      "gt": ["tokio-stream/src/stream_ext/chunks_timeout.rs"],
+      "regions": [{ "path": "tokio-stream/src/stream_ext/chunks_timeout.rs", "start": 58, "end": 86 }]
+    },
+    {
+      "id": "cw14",
+      "repo": "tokio",
+      "fixCommit": "99896f4e2",
+      "query": "releasing the I/O waiter mutex before dropping replaced or cleared wakers so a waker destructor cannot deadlock by re-locking the waiter list",
+      "gt": ["tokio/src/runtime/io/scheduled_io.rs"],
+      "regions": [{ "path": "tokio/src/runtime/io/scheduled_io.rs", "start": 328, "end": 346 }, { "path": "tokio/src/runtime/io/scheduled_io.rs", "start": 382, "end": 391 }]
+    },
+    {
+      "id": "cw15",
+      "repo": "tokio",
+      "fixCommit": "c0c77a7a2",
+      "query": "recognizing transient OS thread creation failures including Windows resource exhaustion error 1450 in the blocking thread pool",
+      "gt": ["tokio/src/runtime/blocking/pool.rs"],
+      "regions": [{ "path": "tokio/src/runtime/blocking/pool.rs", "start": 762, "end": 775 }]
+    },
+    {
+      "id": "cw16",
+      "repo": "hono",
+      "fixCommit": "e15d4f63d",
+      "query": "rejecting parent-directory traversal or backslashes introduced by a user-provided path-rewriting callback when serving static files",
+      "gt": ["src/middleware/serve-static/index.ts"],
+      "regions": [{ "path": "src/middleware/serve-static/index.ts", "start": 82, "end": 89 }]
+    },
+    {
+      "id": "cw17",
+      "repo": "hono",
+      "fixCommit": "60b63c794",
+      "query": "cancelling the upstream Web ReadableStream reader in a finally block when writing streamed chunks to an AWS Lambda destination stops early or fails",
+      "gt": ["adapters/aws-lambda/src/handler.ts"],
+      "regions": [{ "path": "adapters/aws-lambda/src/handler.ts", "start": 127, "end": 144 }]
+    },
+    {
+      "id": "cw18",
+      "repo": "hono",
+      "fixCommit": "499d79501",
+      "query": "treating response payloads whose Content-Type specifies a non-UTF-8 character encoding as binary so Lambda base64-encodes them safely",
+      "gt": ["adapters/aws-lambda/src/handler.ts", "adapters/lambda-edge/src/handler.ts"],
+      "regions": [{ "path": "adapters/aws-lambda/src/handler.ts", "start": 681, "end": 692 }]
+    },
+    {
+      "id": "cw19",
+      "repo": "hono",
+      "fixCommit": "ee0897943",
+      "query": "matching form-encoded and multipart Content-Type media types case-insensitively before inspecting hidden HTTP verb override fields",
+      "gt": ["src/middleware/method-override/index.ts"],
+      "regions": [{ "path": "src/middleware/method-override/index.ts", "start": 77, "end": 106 }]
+    },
+    {
+      "id": "cw20",
+      "repo": "hono",
+      "fixCommit": "e04b4f2fd",
+      "query": "throwing an unsupported-path error during route registration when a literal text suffix immediately follows a regex path parameter",
+      "gt": ["src/router/linear-router/router.ts"],
+      "regions": [{ "path": "src/router/linear-router/router.ts", "start": 27, "end": 41 }]
+    }
+  ]
+}

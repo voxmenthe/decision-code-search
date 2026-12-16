@@ -1,5 +1,6 @@
 node_modules/
-eval/runs/
-*.tsbuildinfo
 dist/
+*.tsbuildinfo
+.work/
+eval/runs/
 LOCAL-REFERENCE

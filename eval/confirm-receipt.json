@@ -1,0 +1,36 @@
+{
+  "confirmDigest": "f635e63d8607e903d42a7a811f57d304a7e91925ce43db722b74eaf4c28d4eab",
+  "registryDigest": "9aa9bfd2d44a06b4a6649fa69db608e33f102bd626c6a397ce590d9795d565a6",
+  "designId": "dcs-u20-f2r4-widej6",
+  "designDigest": "97ad32dd47cd9a83fc5d70b52c51b846d3e2de49d5ab3e3994e041498fdecc4f",
+  "version": "0.1.0",
+  "models": [
+    "gemini-decision-2",
+    "jev-1.14.0",
+    "jev-1.13.0"
+  ],
+  "repeats": 2,
+  "workDir": "/Volumes/bdrive/repos/demoml/JEV-EXPERIMENTS/decision-code-search/.work",
+  "batchId": "batch-4-confirm",
+  "csjBuild": "3be84dcac4efd1ae87a6a483dafaeb526faff55600fbecd5ca201e757d3e21a2",
+  "status": "completed",
+  "startedAt": "2026-12-16T12:00:30.753Z",
+  "completedAt": "2026-12-16T12:08:10.142Z",
+  "summary": {
+    "queries": 54,
+    "regionHit1": 0.7734375,
+    "fileHit1": 0.0625,
+    "gates": {
+      "realLocations": true,
+      "regionSign": false,
+      "noStratumRegression": true,
+      "absence": true,
+      "cheaper": true,
+      "savings30": true,
+      "warmP50_150": true,
+      "matchedP90_150": true,
+      "coldP50_150": true
+    },
+    "savingsPct": 37.191481043703476
+  }
+}

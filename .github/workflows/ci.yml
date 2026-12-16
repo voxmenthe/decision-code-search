@@ -29,7 +29,7 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm pack --pack-destination "$RUNNER_TEMP"
-      - run: npm install -g --prefix "$RUNNER_TEMP/prefix" "$RUNNER_TEMP"/code-search-jev-*.tgz
+      - run: npm install -g --prefix "$RUNNER_TEMP/prefix" "$RUNNER_TEMP"/decision-code-search-*.tgz
       - run: |
-          "$RUNNER_TEMP/prefix/bin/csj" --version
-          "$RUNNER_TEMP/prefix/bin/csj" "render results" --mode lexical --bare -d src
+          "$RUNNER_TEMP/prefix/bin/dcs" --version
+          "$RUNNER_TEMP/prefix/bin/dcs" "where are answer caches written" --mode lexical --bare -d src

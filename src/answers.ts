@@ -1,54 +1,43 @@
 /**
- * Local answer cache.
- *
- * An agent that asks the same question twice in one session should pay for it
- * once. The key carries everything that can change an answer: the index
- * fingerprint (so any edit to any indexed file invalidates it), the model, the
- * tool version, and the request itself. Nothing can go stale without the key
- * changing, so there is no expiry — only a bound on how many answers are kept.
+ * Product answer cache keyed by index fingerprint, design config digest,
+ * model pins, tool version, query, mode, and output options.
  */
 import { createHash, randomUUID } from "node:crypto";
 import { promises as fs } from "node:fs";
 import path from "node:path";
-import { cacheDirectory } from "./index.ts";
-import { emptyStats, type SearchOutput } from "./types.ts";
+import { cacheDirectory } from "./corpus/index.ts";
+import type { SearchResult } from "./search.ts";
 
-/** Answers retained before the least recently written are dropped. */
 const KEEP = 512;
 
-export interface AnswerKey {
+export interface AnswerCacheKey {
   fingerprint: string;
-  model: string;
   version: string;
+  designDigest: string;
   query: string;
-  mode: string;
+  mode: "smart" | "lexical";
   top: number;
-  candidates: number;
-  wide: boolean;
 }
 
-function answerPath(key: AnswerKey): string {
+function answerPath(key: AnswerCacheKey): string {
   const digest = createHash("sha256")
     .update(
       JSON.stringify([
         key.fingerprint,
-        key.model,
         key.version,
+        key.designDigest,
         key.query.replace(/\s+/g, " ").trim(),
         key.mode,
         key.top,
-        key.candidates,
-        key.wide,
       ]),
     )
     .digest("hex");
   return path.join(cacheDirectory(), "answers", `${digest}.json`);
 }
 
-/** The stored answer, or undefined when there is none or it cannot be read. */
-export async function readAnswer(
-  key: AnswerKey,
-): Promise<SearchOutput | undefined> {
+export async function readCachedAnswer(
+  key: AnswerCacheKey,
+): Promise<SearchResult | undefined> {
   let text: string;
   try {
     text = await fs.readFile(answerPath(key), "utf8");
@@ -56,30 +45,27 @@ export async function readAnswer(
     return undefined;
   }
   try {
-    const output = JSON.parse(text) as SearchOutput;
-    // A cached answer cost nothing now, whatever it cost when it was written.
-    output.stats = {
-      route: emptyStats(),
-      outline: emptyStats(),
-      verdict: emptyStats(),
-      recall: emptyStats(),
-    };
+    const output = JSON.parse(text) as SearchResult;
+    output.receipts = [];
+    output.costUsd = 0;
+    output.inputTokens = 0;
+    output.requests = 0;
     output.answerCacheHit = true;
     return output;
   } catch (error) {
     process.stderr.write(
-      `csj: unreadable cached answer; recomputing: ${(error as Error).message}\n`,
+      `dcs: unreadable cached answer; recomputing: ${(error as Error).message}\n`,
     );
     return undefined;
   }
 }
 
-export async function writeAnswer(
-  key: AnswerKey,
-  output: SearchOutput,
+export async function writeCachedAnswer(
+  key: AnswerCacheKey,
+  output: SearchResult,
 ): Promise<void> {
   const file = answerPath(key);
-  const { timing: _timing, stats: _stats, ...stored } = output;
+  const { timing: _timing, receipts: _receipts, ...stored } = output;
   const temporary = `${file}.${randomUUID()}.tmp`;
   try {
     await fs.mkdir(path.dirname(file), { recursive: true });
@@ -88,7 +74,7 @@ export async function writeAnswer(
     await prune(path.dirname(file));
   } catch (error) {
     process.stderr.write(
-      `csj: answer cache write failed: ${(error as Error).message}\n`,
+      `dcs: answer cache write failed: ${(error as Error).message}\n`,
     );
   } finally {
     await fs.rm(temporary, { force: true }).catch(() => {});

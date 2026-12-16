@@ -1,0 +1,165 @@
+{
+  "note": "20 symptom-phrased wording-mismatch development queries authored from real behavioral fix commits in pinned dev repositories, verified against HEAD on 2026-12-15 before any tool run.",
+  "queries": [
+    {
+      "id": "dw01",
+      "repo": "verifiers",
+      "fixCommit": "704d71fda",
+      "query": "copying a directory of helper assets into a minimal container image that lacks GNU bash without writing a temporary archive",
+      "gt": ["verifiers/v1/harness.py"],
+      "regions": [{ "path": "verifiers/v1/harness.py", "start": 99, "end": 139 }]
+    },
+    {
+      "id": "dw02",
+      "repo": "verifiers",
+      "fixCommit": "2e0e4c18c",
+      "query": "forwarding host callback responses over HTTP/1.0 or close-delimited HTTP/1.1 connections without corrupting framing",
+      "gt": ["verifiers/v1/runtimes/docker/egress.py"],
+      "regions": [{ "path": "verifiers/v1/runtimes/docker/egress.py", "start": 499, "end": 528 }]
+    },
+    {
+      "id": "dw03",
+      "repo": "verifiers",
+      "fixCommit": "0d709588f",
+      "query": "recording a session that hit a framework token or turn cap as truncated instead of a normal agent completion",
+      "gt": ["verifiers/v1/harnesses/rlm/harness.py"],
+      "regions": [{ "path": "verifiers/v1/harnesses/rlm/harness.py", "start": 270, "end": 279 }]
+    },
+    {
+      "id": "dw04",
+      "repo": "gepa",
+      "fixCommit": "ef525a44",
+      "query": "preventing cached training-set evaluation results from being mistakenly reused when scoring validation examples with the same positional index",
+      "gt": ["src/gepa/core/state.py"],
+      "regions": [{ "path": "src/gepa/core/state.py", "start": 92, "end": 120 }]
+    },
+    {
+      "id": "dw05",
+      "repo": "gepa",
+      "fixCommit": "7623d684c",
+      "query": "scoping cached retry completions to the exact ordered batch of inputs so a failed earlier batch cannot leak replies into a different batch",
+      "gt": ["src/gepa/proposer/reflective_mutation/combee.py"],
+      "regions": [{ "path": "src/gepa/proposer/reflective_mutation/combee.py", "start": 268, "end": 290 }]
+    },
+    {
+      "id": "dw06",
+      "repo": "mlx-lm",
+      "fixCommit": "9d1e356e7",
+      "query": "inferring per-layer quantization settings for projected weights that were synthesized during checkpoint loading when the config omits them",
+      "gt": ["mlx_lm/utils.py"],
+      "regions": [{ "path": "mlx_lm/utils.py", "start": 490, "end": 500 }]
+    },
+    {
+      "id": "dw07",
+      "repo": "mlx-lm",
+      "fixCommit": "e99e3df97",
+      "query": "recovering XML-formatted tool argument names even when the model omits the closing angle bracket after the attribute name",
+      "gt": ["mlx_lm/tool_parsers/qwen3_coder.py"],
+      "regions": [{ "path": "mlx_lm/tool_parsers/qwen3_coder.py", "start": 90, "end": 113 }]
+    },
+    {
+      "id": "dw08",
+      "repo": "mlx-lm",
+      "fixCommit": "522d7566f",
+      "query": "keeping specific output and projection layers at 8-bit precision because their tiny block maxima underflow 4-bit floating-point scale encodings",
+      "gt": ["mlx_lm/models/granite.py", "mlx_lm/models/granitemoe.py"],
+      "regions": [{ "path": "mlx_lm/models/granite.py", "start": 200, "end": 214 }]
+    },
+    {
+      "id": "dw09",
+      "repo": "mlx",
+      "fixCommit": "a3af4d10e",
+      "query": "materializing a strided or transposed tensor into contiguous memory before exposing its raw byte buffer to Python",
+      "gt": ["python/src/array.cpp"],
+      "regions": [{ "path": "python/src/array.cpp", "start": 1049, "end": 1057 }]
+    },
+    {
+      "id": "dw10",
+      "repo": "mlx",
+      "fixCommit": "24c699ece",
+      "query": "intentionally keeping process-wide GPU command encoder state allocated at exit to avoid teardown synchronization deadlocks",
+      "gt": ["mlx/backend/cuda/device.cpp"],
+      "regions": [{ "path": "mlx/backend/cuda/device.cpp", "start": 619, "end": 625 }]
+    },
+    {
+      "id": "dw11",
+      "repo": "mlx",
+      "fixCommit": "27f23d145",
+      "query": "avoiding crashes when a scoped execution-stream guard is garbage-collected or destroyed on a different OS thread than the one that entered it",
+      "gt": ["python/src/stream.cpp", "mlx/utils.h"],
+      "regions": [{ "path": "python/src/stream.cpp", "start": 45, "end": 55 }]
+    },
+    {
+      "id": "dw12",
+      "repo": "mlx-vlm",
+      "fixCommit": "8ce1d88cf",
+      "query": "converting assistant messages that contain tool invocations with no prose text into an empty string content field for the chat template",
+      "gt": ["mlx_vlm/server/anthropic.py"],
+      "regions": [{ "path": "mlx_vlm/server/anthropic.py", "start": 367, "end": 374 }]
+    },
+    {
+      "id": "dw13",
+      "repo": "mlx-vlm",
+      "fixCommit": "e4d6eff86",
+      "query": "slicing full-prompt image-text attention masks by the self-attention cache offset when a long prompt is processed across multiple prefill chunks",
+      "gt": ["mlx_vlm/models/mllama/language.py"],
+      "regions": [{ "path": "mlx_vlm/models/mllama/language.py", "start": 316, "end": 348 }]
+    },
+    {
+      "id": "dw14",
+      "repo": "dspy",
+      "fixCommit": "bb8ba59c0",
+      "query": "merging accumulated model token counts from an inner context manager back into its enclosing parent counter on exit",
+      "gt": ["dspy/utils/usage_tracker.py"],
+      "regions": [{ "path": "dspy/utils/usage_tracker.py", "start": 85, "end": 100 }]
+    },
+    {
+      "id": "dw15",
+      "repo": "dspy",
+      "fixCommit": "b51596e9e",
+      "query": "stripping tool-selection options from outgoing model request arguments whenever no callable tools are attached to the request",
+      "gt": ["dspy/adapters/base.py"],
+      "regions": [{ "path": "dspy/adapters/base.py", "start": 115, "end": 124 }]
+    },
+    {
+      "id": "dw16",
+      "repo": "dspy",
+      "fixCommit": "453823209",
+      "query": "forwarding non-Exception host cancellation signals out of a sandboxed tool callback instead of turning them into ordinary tool errors",
+      "gt": ["dspy/primitives/local_interpreter.py"],
+      "regions": [{ "path": "dspy/primitives/local_interpreter.py", "start": 219, "end": 233 }]
+    },
+    {
+      "id": "dw17",
+      "repo": "dspy",
+      "fixCommit": "661467b77",
+      "query": "re-raising exceptions thrown inside a background asyncio producer thread back into a synchronous generator consumer",
+      "gt": ["dspy/streaming/streamify.py"],
+      "regions": [{ "path": "dspy/streaming/streamify.py", "start": 277, "end": 304 }]
+    },
+    {
+      "id": "dw18",
+      "repo": "omlx",
+      "fixCommit": "fea1b0762",
+      "query": "recovering prefetch queue scheduling and slot reservation when asynchronously reading an offloaded mixture-of-experts weight from disk fails",
+      "gt": ["omlx/patches/moe_expert_offload.py"],
+      "regions": [{ "path": "omlx/patches/moe_expert_offload.py", "start": 373, "end": 390 }, { "path": "omlx/patches/moe_expert_offload.py", "start": 419, "end": 468 }]
+    },
+    {
+      "id": "dw19",
+      "repo": "omlx",
+      "fixCommit": "b702f6f2e",
+      "query": "excluding inactive or non-multicast network interfaces when enumerating local peer-discovery adapters on macOS",
+      "gt": ["omlx/cluster/discovery.py"],
+      "regions": [{ "path": "omlx/cluster/discovery.py", "start": 834, "end": 867 }]
+    },
+    {
+      "id": "dw20",
+      "repo": "omlx",
+      "fixCommit": "fb9df3905",
+      "query": "turning off automatic request routing classification when a Claude Code session is operating in read-only planning mode",
+      "gt": ["omlx/integrations/claude.py"],
+      "regions": [{ "path": "omlx/integrations/claude.py", "start": 162, "end": 185 }]
+    }
+  ]
+}

@@ -1,0 +1,168 @@
+{
+  "note": "Round 2 (csj 1.2.0, AGENTS.md-only exposure). N* tasks are new; H2 and H3 are carried from tasks.json as a bridge. `required` must all appear in FILES for full recall; `acceptable` files are not penalized in precision. Ground truth verified by reading the fixing commit and the code at each repository's HEAD.",
+  "tasks": [
+    {
+      "id": "N1",
+      "repo": "omlx",
+      "kind": "multi-file",
+      "source": "omlx 318f9369 fix(mtp): respect per-request XTC sampling",
+      "task": "oMLX can speed up decoding with a speculative multi-token-prediction path that drafts several tokens and then accepts or rejects them. That path must not be used for a request whose sampler randomly removes the highest-probability tokens, because the draft-acceptance math does not model that sampling mode. Find the code that decides the fast path is ineligible for such a request, and the code that makes the request's sampling setting visible to that check.",
+      "file": "omlx/patches/mlx_lm_mtp/batch_generator.py",
+      "symbol": "_has_xtc_sampler|_mtp_common_eligible|_ineligibility_reason",
+      "required": [
+        "omlx/patches/mlx_lm_mtp/batch_generator.py",
+        "omlx/utils/sampling.py"
+      ],
+      "acceptable": [
+        "omlx/scheduler.py",
+        "tests/test_mtp_xtc_sampling.py",
+        "omlx/engine/batched.py",
+        "omlx/request.py"
+      ],
+      "keyFact": "Eligibility (_mtp_common_eligible / _ineligibility_reason) calls _has_xtc_sampler, which resolves each active row sampler (or the fallback) and rejects when temp != 0 and xtc_probability > 0; make_sampler in utils/sampling.py attaches xtc_probability to the sampler so the check can see it."
+    },
+    {
+      "id": "N2",
+      "repo": "omlx",
+      "kind": "single",
+      "source": "omlx 02fc941a fix(cluster): preserve queued unload on rejected reload",
+      "task": "An operator can ask oMLX to re-activate a model as a distributed cluster. If that model is currently serving requests and a manual unload was already queued for it, the activation must be refused while leaving the queued unload intact; previously the refusal happened too late and the queued unload was lost. Find the code that performs this refusal check.",
+      "file": "omlx/engine_pool.py",
+      "symbol": "prepare_cluster_reload|_raise_if_reload_busy",
+      "required": [
+        "omlx/engine_pool.py"
+      ],
+      "acceptable": [
+        "omlx/cluster/routes.py",
+        "tests/test_engine_pool.py"
+      ],
+      "keyFact": "prepare_cluster_reload runs the busy check (_raise_if_reload_busy, skipped when the engine already failed) before it pops or cancels the pending unload task, so a refused activation leaves the queued unload untouched."
+    },
+    {
+      "id": "N3",
+      "repo": "mlx",
+      "kind": "find-all",
+      "source": "mlx e5e76ddd9 Fix integer div-by-zero crash in CPU backend",
+      "task": "On the CPU backend, integer division by zero used to crash the process on some machines and silently return 0 on others. The backend now defines the result of integer division and of integer remainder when the divisor is zero, for both the scalar and the vectorized code paths, and routes the element-wise divide operation through that definition. Find every file involved.",
+      "file": "mlx/backend/cpu/simd/base_simd.h",
+      "symbol": "divide|remainder",
+      "required": [
+        "mlx/backend/cpu/simd/base_simd.h",
+        "mlx/backend/cpu/simd/accelerate_simd.h",
+        "mlx/backend/cpu/binary_ops.h"
+      ],
+      "acceptable": [
+        "tests/ops_tests.cpp",
+        "mlx/backend/cpu/binary.cpp",
+        "mlx/backend/cpu/binary.h",
+        "mlx/backend/cpu/simd/simd.h",
+        "mlx/backend/cpu/simd/type.h",
+        "mlx/backend/cpu/simd/math.h"
+      ],
+      "keyFact": "Scalar divide returns 0 for an integer zero divisor and scalar remainder returns a; the vectorized (Accelerate) divide uses select(b == 0, 0, a / b); binary_ops.h routes the Divide op to divide instead of operator/."
+    },
+    {
+      "id": "N4",
+      "repo": "mlx-vlm",
+      "kind": "single",
+      "source": "mlx-vlm 89baff42 Fix multi-turn crash on hybrid models with untrimmable caches",
+      "task": "In a multi-turn chat with a model whose layers mix ordinary attention with linear-attention or recurrent layers, the second turn used to crash with an attribute error when the library tried to reuse the cached state from the previous turn. Now such caches force the prompt to be recomputed from scratch instead. Find the code that decides whether the previous turn's cache can be reused and how much of it to discard.",
+      "file": "mlx_vlm/generate/dispatch.py",
+      "symbol": "_prefix_cache_trim_amount",
+      "required": [
+        "mlx_vlm/generate/dispatch.py"
+      ],
+      "acceptable": [
+        "mlx_vlm/tests/test_generate.py",
+        "mlx_vlm/models/cache.py",
+        "mlx_vlm/generate/common.py"
+      ],
+      "keyFact": "_prefix_cache_trim_amount returns the number of tokens to drop, or None (forcing a cold prefill) when tokens must be dropped and any cache is not trimmable (is_trimmable) or not fully retained."
+    },
+    {
+      "id": "N5",
+      "repo": "mlx-vlm",
+      "kind": "callers",
+      "source": "mlx-vlm 6c301536 fix: stop generation on the tokenizer's EOS when the config omits it",
+      "task": "Some checkpoints configure one end-of-sequence token in their generation config but actually end each turn with a different token, so generation never stopped. The library now merges the configured end-of-sequence ids with the tokenizer's own before deciding when to stop. Find the function that performs this merge, and every place in the library (outside tests) that calls it.",
+      "file": "mlx_vlm/utils.py",
+      "symbol": "resolve_eos_token_ids",
+      "required": [
+        "mlx_vlm/utils.py",
+        "mlx_vlm/server/generation.py"
+      ],
+      "acceptable": [
+        "mlx_vlm/tests/test_server.py"
+      ],
+      "keyFact": "resolve_eos_token_ids unions the configured EOS ids with the tokenizer EOS ids; it is called from StoppingCriteria.reset in utils.py and when ResponseGenerator builds its stop set in server/generation.py."
+    },
+    {
+      "id": "N6",
+      "repo": "dspy",
+      "kind": "single",
+      "source": "dspy 3f06959eb fix(gepa): keep trace-capture outputs aligned to the batch when the program raises",
+      "task": "When DSPy's GEPA optimizer evaluates a batch with trace capture turned on and the program raises on one of the examples, the per-example outputs and scores it returned used to be shorter than the batch, so a later step that matches results to examples by position crashed. Find the code that now keeps the outputs and scores aligned with the batch.",
+      "file": "dspy/teleprompt/gepa/gepa_utils.py",
+      "symbol": "evaluate|DspyAdapter",
+      "required": [
+        "dspy/teleprompt/gepa/gepa_utils.py"
+      ],
+      "acceptable": [
+        "dspy/teleprompt/bootstrap_trace.py",
+        "tests/teleprompt/test_gepa.py",
+        "dspy/teleprompt/gepa/gepa_flex_utils.py"
+      ],
+      "keyFact": "DspyAdapter.evaluate, when capture_traces is set, pre-sizes outputs and scores to len(batch) and fills them by each trace example_ind, so dropped (raising) examples become None / failure_score instead of shortening the lists."
+    },
+    {
+      "id": "H2",
+      "repo": "mlx",
+      "tier": "hard",
+      "task": "Saving arrays back to the very file they were lazily read from (without first forcing the data into memory) used to wipe that file before its contents had been read, producing a corrupt result. Find the code that opens the destination file for writing during a save and how it now avoids destroying the source.",
+      "file": "mlx/io/load.h",
+      "symbol": "FileWriter|open",
+      "accept": [
+        {
+          "file": "mlx/io/safetensors.cpp",
+          "symbol": "save_safetensors|open"
+        },
+        {
+          "file": "mlx/io/load.cpp",
+          "symbol": "\\bsave\\b|open"
+        }
+      ],
+      "source": "mlx 3316cbec7",
+      "kind": "single",
+      "required": [
+        "mlx/io/load.h"
+      ],
+      "acceptable": [
+        "mlx/io/load.cpp",
+        "mlx/io/safetensors.cpp",
+        "mlx/io/gguf.cpp",
+        "python/src/load.cpp",
+        "python/tests/test_load.py"
+      ],
+      "keyFact": "FileWriter no longer opens (with O_TRUNC) in its constructor; open() is a separate step called after lazy inputs are evaluated, so the source is read before the destination is truncated."
+    },
+    {
+      "id": "H3",
+      "repo": "mlx-vlm",
+      "tier": "hard",
+      "task": "In the server's stateful, streaming API, the text a model produces in its hidden thinking channel is tidied up before it is sent to the client. A bug there used to eat the leading letters of legitimate content whenever it happened to begin with letters such as t, h, o, u or g. Find the function that does this tidying.",
+      "file": "mlx_vlm/server/responses_state.py",
+      "symbol": "_clean_reasoning",
+      "source": "mlx-vlm 91f817ca",
+      "kind": "single",
+      "required": [
+        "mlx_vlm/server/responses_state.py"
+      ],
+      "acceptable": [
+        "mlx_vlm/tests/test_server.py",
+        "mlx_vlm/server/openai.py"
+      ],
+      "keyFact": "_clean_reasoning now removes the literal prefix \"thought\" with removeprefix instead of stripping a character set, which used to eat leading t/h/o/u/g letters."
+    }
+  ],
+  "adjudication": "Acceptable sets extended after the runs from the pooled list of extra files, without condition labels: N1 request.py (carries the xtc setting), N4 generate/common.py (computes the shared prefix), N6 gepa_flex_utils.py (sibling implementation), H3 server/openai.py (streaming endpoint wiring). Rejected: N3 mlx/ops.cpp (op front-end, not the CPU backend)."
+}

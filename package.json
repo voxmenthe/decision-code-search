@@ -1,35 +1,40 @@
 {
-  "name": "code-search-jev",
-  "version": "1.2.0",
+  "name": "decision-code-search",
+  "version": "0.1.0",
   "type": "module",
-  "description": "Budgeted semantic code search: four-channel lexical retrieval, compact Jev routing and verdicts, and an index-time definition-ness signal",
+  "description": "Hybrid local lexical + sgrep code search ranked by decision models (Gemini Decision-2 + conditional Jev 1.14 escalation)",
   "license": "Apache-2.0",
   "author": "Jeff Coggshall",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/voxmenthe/code-search-jev.git"
+    "url": "git+https://github.com/voxmenthe/decision-code-search.git"
   },
-  "homepage": "https://github.com/voxmenthe/code-search-jev#readme",
+  "homepage": "https://github.com/voxmenthe/decision-code-search#readme",
   "bugs": {
-    "url": "https://github.com/voxmenthe/code-search-jev/issues"
+    "url": "https://github.com/voxmenthe/decision-code-search/issues"
   },
   "keywords": [
     "code-search",
     "semantic-search",
     "cli",
+    "decision-models",
+    "gemini",
     "jev",
-    "typesafe",
+    "sgrep",
     "developer-tools",
     "agents"
   ],
   "bin": {
-    "csj": "bin/csj.mjs"
+    "dcs": "bin/dcs.mjs"
   },
   "files": [
     "bin",
     "dist",
     "docs/DESIGN.md",
+    "docs/AGENTS-SNIPPET.md",
+    "skill/SKILL.md",
     "eval/RESULTS.md",
+    ".env.example",
     "LICENSE",
     "NOTICE",
     "README.md"
@@ -43,16 +48,8 @@
     "pretest": "npm run build",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
-    "lint": "oxlint --deny-warnings src test bin",
-    "eval": "node eval/run.mjs"
-  },
-  "dependencies": {
-    "@lezer/common": "1.5.2",
-    "@lezer/cpp": "1.1.6",
-    "@lezer/highlight": "1.2.3",
-    "@lezer/javascript": "1.5.4",
-    "@lezer/python": "1.1.19",
-    "@typesafe-ai/sdk": "0.6.0"
+    "lint": "oxlint --deny-warnings src test eval bin",
+    "eval": "node eval/cli.ts"
   },
   "devDependencies": {
     "@types/node": "22.20.3",

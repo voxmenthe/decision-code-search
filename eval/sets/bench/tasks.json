@@ -1,0 +1,98 @@
+{
+ "tasks": [
+  {
+   "id": "T1",
+   "repo": "gepa",
+   "task": "When a GEPA optimization is resumed from an existing run directory, does the engine evaluate the seed candidate on the full validation set again? Find the code that decides whether the seed candidate is evaluated and how the saved state is loaded on resume.",
+   "file": "src/gepa/core/engine.py",
+   "symbol": "\\brun\\b"
+  },
+  {
+   "id": "T2",
+   "repo": "mlx-lm",
+   "task": "During GPTQ quantization, each column's quantization error is propagated into the columns that come after it. Find the code that performs this per-column error propagation, including how it is handled across column groups.",
+   "file": "mlx_lm/quant/gptq.py",
+   "symbol": "gptq_quantize"
+  },
+  {
+   "id": "T3",
+   "repo": "verifiers",
+   "task": "When episodes are served to a remote client, the worker streams incremental updates, and routing rows that the worker repairs on earlier graph nodes must also reach the client. Find the code that builds these incremental updates on the worker, including the routing-row repairs.",
+   "file": "verifiers/v1/serve/delta.py",
+   "symbol": "DeltaStreamer|_maybe_add_routing_repairs|diff"
+  },
+  {
+   "id": "T4",
+   "repo": "verifiers",
+   "task": "Runtime-backed skills must be copied into sandbox images that may not have Bash installed (for example Alpine). Find the code that copies skill files into the runtime.",
+   "file": "verifiers/v1/harness.py",
+   "symbol": "install_skills"
+  },
+  {
+   "id": "T5",
+   "repo": "mlx-lm",
+   "task": "Newer transformers configs for Qwen3 checkpoints nest rope_theta and rope_scaling inside a rope_parameters dictionary. Find the code that handles this nested format when loading a Qwen3 (dense, not MoE) model's configuration.",
+   "file": "mlx_lm/models/qwen3.py",
+   "symbol": "ModelArgs|__post_init__"
+  },
+  {
+   "id": "T6",
+   "repo": "gepa",
+   "task": "GEPA caches evaluation results so repeated rollouts are reused. Find the code that prevents a validation-set evaluation from being served to a training-set lookup (or vice versa) in that cache.",
+   "file": "src/gepa/core/state.py",
+   "symbol": "_key|EvaluationCache"
+  },
+  {
+   "id": "H1",
+   "repo": "omlx",
+   "tier": "hard",
+   "task": "Under load, when the server is busy generating tokens for requests that are already running and some other requests are only partway through having their prompts processed, newly arrived requests could wait indefinitely before they even begin. Find the code that decides, on each iteration of the engine loop, whether to start newly arrived requests or keep working on the partially processed prompts.",
+   "file": "omlx/scheduler.py",
+   "symbol": "\\bstep\\b",
+   "accept": [
+    {
+     "file": "omlx/scheduler.py",
+     "symbol": "step|_schedule_waiting|_advance_chunked_prefills"
+    }
+   ],
+   "source": "omlx ca32d928"
+  },
+  {
+   "id": "H2",
+   "repo": "mlx",
+   "tier": "hard",
+   "task": "Saving arrays back to the very file they were lazily read from (without first forcing the data into memory) used to wipe that file before its contents had been read, producing a corrupt result. Find the code that opens the destination file for writing during a save and how it now avoids destroying the source.",
+   "file": "mlx/io/load.h",
+   "symbol": "FileWriter|open",
+   "accept": [
+    {
+     "file": "mlx/io/safetensors.cpp",
+     "symbol": "save_safetensors|open"
+    },
+    {
+     "file": "mlx/io/load.cpp",
+     "symbol": "\\bsave\\b|open"
+    }
+   ],
+   "source": "mlx 3316cbec7"
+  },
+  {
+   "id": "H3",
+   "repo": "mlx-vlm",
+   "tier": "hard",
+   "task": "In the server's stateful, streaming API, the text a model produces in its hidden thinking channel is tidied up before it is sent to the client. A bug there used to eat the leading letters of legitimate content whenever it happened to begin with letters such as t, h, o, u or g. Find the function that does this tidying.",
+   "file": "mlx_vlm/server/responses_state.py",
+   "symbol": "_clean_reasoning",
+   "source": "mlx-vlm 91f817ca"
+  },
+  {
+   "id": "H4",
+   "repo": "omlx",
+   "tier": "hard",
+   "task": "If the operating system stops accepting any further graphics-processor work from the server process, the server should shut itself down instead of limping along in a broken state. Find the check that recognizes this condition and triggers the shutdown.",
+   "file": "omlx/utils/fatal.py",
+   "symbol": "exit_if_gpu_submissions_ignored",
+   "source": "omlx 5941f683"
+  }
+ ]
+}

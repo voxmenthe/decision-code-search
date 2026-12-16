@@ -1,0 +1,470 @@
+{
+ "queries": [
+  {
+   "id": "audit01",
+   "set": "V",
+   "repo": "verifiers",
+   "query": "reconstructing a typed task from wire data without reloading the dataset on each server worker",
+   "gt": [
+    "verifiers/v1/serve/server.py"
+   ],
+   "regions": [
+    {
+     "path": "verifiers/v1/serve/server.py",
+     "line": 86
+    }
+   ],
+   "sourceHashes": {
+    "verifiers/v1/serve/server.py": "8ba5eb63f3cc01aa64acfe78b585fcf8aea21a63a6ad1ec16d0fb74219f7c38b"
+   }
+  },
+  {
+   "id": "audit02",
+   "set": "V",
+   "repo": "verifiers",
+   "query": "polling server health until a monotonic startup deadline expires",
+   "gt": [
+    "verifiers/v1/serve/client.py"
+   ],
+   "regions": [
+    {
+     "path": "verifiers/v1/serve/client.py",
+     "line": 179
+    }
+   ],
+   "sourceHashes": {
+    "verifiers/v1/serve/client.py": "136cb6c78aaa62f7964560bd55961012ed7d68c12bc8f5937579d8cdbab9b930"
+   }
+  },
+  {
+   "id": "audit07",
+   "set": "V",
+   "repo": "mlx-lm",
+   "query": "masking all but the K most probable vocabulary tokens using a partial partition",
+   "gt": [
+    "mlx_lm/sample_utils.py"
+   ],
+   "regions": [
+    {
+     "path": "mlx_lm/sample_utils.py",
+     "line": 155
+    }
+   ],
+   "sourceHashes": {
+    "mlx_lm/sample_utils.py": "c93c1eef794725f9f7ce77b6212f61eb6d0fe17b9cd87c06cec6470ee12b07f2"
+   }
+  },
+  {
+   "id": "audit08",
+   "set": "V",
+   "repo": "mlx-lm",
+   "query": "protecting special tokens from exclusion during XTC sampling",
+   "gt": [
+    "mlx_lm/sample_utils.py"
+   ],
+   "regions": [
+    {
+     "path": "mlx_lm/sample_utils.py",
+     "line": 269
+    }
+   ],
+   "sourceHashes": {
+    "mlx_lm/sample_utils.py": "c93c1eef794725f9f7ce77b6212f61eb6d0fe17b9cd87c06cec6470ee12b07f2"
+   }
+  },
+  {
+   "id": "audit13",
+   "set": "V",
+   "repo": "mlx",
+   "query": "changing the Metal wired-memory limit and resizing residency sets while returning the previous limit",
+   "gt": [
+    "mlx/backend/metal/allocator.cpp"
+   ],
+   "regions": [
+    {
+     "path": "mlx/backend/metal/allocator.cpp",
+     "line": 103
+    }
+   ],
+   "sourceHashes": {
+    "mlx/backend/metal/allocator.cpp": "b317edbeda67afbafe63a4abe685c810b1fb0fd7d94f5f5ee17a7773bf97c65f"
+   }
+  },
+  {
+   "id": "audit14",
+   "set": "V",
+   "repo": "verifiers",
+   "query": "streaming trace deltas back to a remote caller while an episode is still running",
+   "gt": [
+    "verifiers/v1/serve/server.py"
+   ],
+   "regions": [
+    {
+     "path": "verifiers/v1/serve/server.py",
+     "line": 104
+    }
+   ],
+   "sourceHashes": {
+    "verifiers/v1/serve/server.py": "8ba5eb63f3cc01aa64acfe78b585fcf8aea21a63a6ad1ec16d0fb74219f7c38b"
+   }
+  },
+  {
+   "id": "v2q1",
+   "set": "V",
+   "repo": "gepa",
+   "query": "filling out the last minibatch of a shuffled epoch by repeating the least used training examples",
+   "gt": [
+    "src/gepa/strategies/batch_sampler.py"
+   ],
+   "regions": [
+    {
+     "path": "src/gepa/strategies/batch_sampler.py",
+     "line": 65
+    }
+   ],
+   "sourceHashes": {
+    "src/gepa/strategies/batch_sampler.py": "9d009fb88a65663bf22681accfd198261d6689bf4a88931b74bbb76b6d1e2278"
+   }
+  },
+  {
+   "id": "v2q3",
+   "set": "V",
+   "repo": "gepa",
+   "query": "ending the search cleanly when the process is interrupted from the keyboard",
+   "gt": [
+    "src/gepa/utils/stop_condition.py"
+   ],
+   "regions": [
+    {
+     "path": "src/gepa/utils/stop_condition.py",
+     "line": 132
+    },
+    {
+     "path": "src/gepa/utils/stop_condition.py",
+     "line": 139
+    }
+   ],
+   "sourceHashes": {
+    "src/gepa/utils/stop_condition.py": "d33475e411a38353f34272b12b0b2a7af24bbbeca2c2e4fe6c204fa476e87fdb"
+   }
+  },
+  {
+   "id": "v2q5",
+   "set": "V",
+   "repo": "gepa",
+   "query": "cleaning up processes that generated code left running after it returned",
+   "gt": [
+    "src/gepa/utils/code_execution.py"
+   ],
+   "regions": [
+    {
+     "path": "src/gepa/utils/code_execution.py",
+     "line": 258
+    },
+    {
+     "path": "src/gepa/utils/code_execution.py",
+     "line": 588
+    }
+   ],
+   "sourceHashes": {
+    "src/gepa/utils/code_execution.py": "ce61f2c140d59351049bbe44206db5034d4d061471cd7caaed3c28eaa7a57373"
+   }
+  },
+  {
+   "id": "v2q8",
+   "set": "V",
+   "repo": "gepa",
+   "query": "locating the most recent shared parent of two evolved variants before combining them",
+   "gt": [
+    "src/gepa/proposer/merge.py"
+   ],
+   "regions": [
+    {
+     "path": "src/gepa/proposer/merge.py",
+     "line": 104
+    }
+   ],
+   "sourceHashes": {
+    "src/gepa/proposer/merge.py": "ba56d98b12fe90f7bde681177b020166788c6b26e0c8864c47f15e088f75687d"
+   }
+  },
+  {
+   "id": "v2q11",
+   "set": "V",
+   "repo": "gepa",
+   "query": "writing run files so an interrupted save cannot leave a half-written file behind",
+   "gt": [
+    "src/gepa/core/state.py"
+   ],
+   "regions": [
+    {
+     "path": "src/gepa/core/state.py",
+     "line": 393
+    },
+    {
+     "path": "src/gepa/core/state.py",
+     "line": 403
+    }
+   ],
+   "sourceHashes": {
+    "src/gepa/core/state.py": "6872c4645cd448597f9937061fb46c9f21c1866839ac509afb7373f2f1ebedcd"
+   }
+  },
+  {
+   "id": "v2q15",
+   "set": "V",
+   "repo": "gepa",
+   "query": "explaining why a proposed candidate was discarded without being adopted",
+   "gt": [
+    "src/gepa/core/engine.py"
+   ],
+   "regions": [
+    {
+     "path": "src/gepa/core/engine.py",
+     "line": 554
+    },
+    {
+     "path": "src/gepa/core/engine.py",
+     "line": 558
+    }
+   ],
+   "sourceHashes": {
+    "src/gepa/core/engine.py": "96779c98be8568eeb3899044cb37b0fb87d07a91af2979403dff2a7b6eeba365"
+   }
+  },
+  {
+   "set": "C",
+   "id": "c1",
+   "repo": "verifiers",
+   "commit": "84680d8f2",
+   "query": "Why does max_total_tokens stop forked rollouts too early? Shared conversation history seems to be counted once per branch when a trace's total token count is computed.",
+   "gt": [
+    "verifiers/v1/trace.py"
+   ],
+   "related": [
+    "verifiers/v1/session.py"
+   ],
+   "regions": [
+    {
+     "path": "verifiers/v1/trace.py",
+     "line": 515
+    }
+   ]
+  },
+  {
+   "set": "C",
+   "id": "c2",
+   "repo": "verifiers",
+   "commit": "28f089397",
+   "query": "When serving multi-turn MoE episodes, the client keeps stale placeholder routing rows for earlier nodes even after the worker has repaired them. Where is the served episode's delta stream built and applied?",
+   "gt": [
+    "verifiers/v1/serve/delta.py"
+   ],
+   "related": [
+    "verifiers/v1/graph.py",
+    "tests/v1/test_serve_delta.py"
+   ],
+   "regions": [
+    {
+     "path": "verifiers/v1/serve/delta.py",
+     "line": 164
+    },
+    {
+     "path": "verifiers/v1/serve/delta.py",
+     "line": 253
+    }
+   ]
+  },
+  {
+   "set": "C",
+   "id": "c3",
+   "repo": "verifiers",
+   "commit": "ff3b8dc55",
+   "query": "The routed-experts routing row for the final generated token of an assistant turn is only a placeholder. Where is expert routing attributed to graph nodes when the next turn is committed, so it could be corrected from that turn's prefill?",
+   "gt": [
+    "verifiers/v1/graph.py"
+   ],
+   "related": [
+    "tests/v1/test_graph.py"
+   ],
+   "regions": [
+    {
+     "path": "verifiers/v1/graph.py",
+     "line": 676
+    },
+    {
+     "path": "verifiers/v1/graph.py",
+     "line": 708
+    }
+   ]
+  },
+  {
+   "set": "C",
+   "id": "c4",
+   "repo": "gepa",
+   "commit": "7b924e2d",
+   "query": "Resuming an optimization from an existing run directory re-evaluates the seed candidate on the full validation set every time, wasting metric calls. Where does the engine evaluate the seed candidate and load the saved state?",
+   "gt": [
+    "src/gepa/core/engine.py"
+   ],
+   "related": [
+    "src/gepa/core/state.py",
+    "tests/test_state.py"
+   ],
+   "regions": [
+    {
+     "path": "src/gepa/core/engine.py",
+     "line": 810
+    },
+    {
+     "path": "src/gepa/core/state.py",
+     "line": 1112
+    }
+   ]
+  },
+  {
+   "set": "C",
+   "id": "c5",
+   "repo": "gepa",
+   "commit": "0310bb7b",
+   "query": "The AutoResearch engine sometimes hangs forever waiting on the Claude CLI subprocess it launches, as if its output pipes filled up. Where is that subprocess started and waited on?",
+   "gt": [
+    "src/gepa/oa/engines/autoresearch.py"
+   ],
+   "related": [
+    "tests/test_optimize_anything_autoresearch_engine.py"
+   ],
+   "regions": [
+    {
+     "path": "src/gepa/oa/engines/autoresearch.py",
+     "line": 112
+    },
+    {
+     "path": "src/gepa/oa/engines/autoresearch.py",
+     "line": 144
+    }
+   ]
+  },
+  {
+   "set": "C",
+   "id": "c6",
+   "repo": "gepa",
+   "commit": "81dbae90",
+   "query": "With a legacy GEPA config, setting parallel=False or max_workers has no effect on how many evaluations optimize_anything's evaluation server runs at once. Where is the legacy configuration translated into the new config?",
+   "gt": [
+    "src/gepa/optimize_anything.py"
+   ],
+   "related": [
+    "tests/test_optimize_anything_gepa_config.py"
+   ],
+   "regions": [
+    {
+     "path": "src/gepa/optimize_anything.py",
+     "line": 274
+    },
+    {
+     "path": "src/gepa/optimize_anything.py",
+     "line": 292
+    }
+   ]
+  },
+  {
+   "set": "C",
+   "id": "c7",
+   "repo": "mlx-lm",
+   "commit": "8f4dc36",
+   "query": "Saving a converted model whose first weight tensor is larger than the maximum shard size writes an empty safetensors shard. Where are the weights split into shard files?",
+   "gt": [
+    "mlx_lm/utils.py"
+   ],
+   "related": [
+    "tests/test_utils.py"
+   ],
+   "regions": [
+    {
+     "path": "mlx_lm/utils.py",
+     "line": 752
+    }
+   ]
+  },
+  {
+   "set": "C",
+   "id": "c8",
+   "repo": "mlx-lm",
+   "commit": "9974d3f",
+   "query": "GPTQ quantization pushes each column's quantization error into the wrong later columns once a weight matrix spans several groups. Where is the per-column error propagation implemented?",
+   "gt": [
+    "mlx_lm/quant/gptq.py"
+   ],
+   "related": [
+    "tests/test_gptq.py"
+   ],
+   "regions": [
+    {
+     "path": "mlx_lm/quant/gptq.py",
+     "line": 129
+    }
+   ]
+  },
+  {
+   "set": "C",
+   "id": "c9",
+   "repo": "mlx-lm",
+   "commit": "5681834",
+   "query": "Tool calls from some Mistral chat templates, which emit a JSON list after the [TOOL_CALLS] token, are silently dropped by the server. Where are Mistral tool calls parsed from model output?",
+   "gt": [
+    "mlx_lm/tool_parsers/mistral.py"
+   ],
+   "related": [
+    "tests/test_tool_parsing.py"
+   ],
+   "regions": [
+    {
+     "path": "mlx_lm/tool_parsers/mistral.py",
+     "line": 15
+    },
+    {
+     "path": "mlx_lm/tool_parsers/mistral.py",
+     "line": 61
+    }
+   ]
+  },
+  {
+   "set": "C",
+   "id": "c10",
+   "repo": "gepa",
+   "commit": "7b924e2d",
+   "query": "Which tests check that resuming a GEPA run from a saved run directory restores its state instead of starting over?",
+   "gt": [
+    "tests/test_state.py"
+   ],
+   "related": [],
+   "regions": [
+    {
+     "path": "tests/test_state.py",
+     "line": 803
+    },
+    {
+     "path": "tests/test_state.py",
+     "line": 737
+    }
+   ]
+  },
+  {
+   "set": "N",
+   "gt": [],
+   "id": "neg4",
+   "repo": "verifiers",
+   "query": "PostgreSQL advisory locks electing the leader of a distributed scheduler",
+   "absence": "rg -i 'postgres|advisory lock': no match"
+  },
+  {
+   "set": "N",
+   "gt": [],
+   "id": "neg8",
+   "repo": "mlx-lm",
+   "query": "beam search decoding that keeps several partial hypotheses alive",
+   "absence": "rg -i beam: no match"
+  }
+ ]
+}

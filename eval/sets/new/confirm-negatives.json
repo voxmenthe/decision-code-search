@@ -1,0 +1,65 @@
+{
+  "note": "10 confirmation negative probes verified absent by repo-wide `git grep -I -i -E` (exit 1, zero tracked matches) on 2026-12-15 before any tool run.",
+  "queries": [
+    {
+      "id": "cneg01",
+      "repo": "caddy",
+      "query": "SPNEGO Kerberos single sign-on ticket authentication handler",
+      "absenceEvidence": "git grep -I -i -E 'kerberos|gssapi|spnego' HEAD -> exit 1 (0 matches)"
+    },
+    {
+      "id": "cneg02",
+      "repo": "caddy",
+      "query": "BitTorrent tracker or DHT peer discovery protocol handler",
+      "absenceEvidence": "git grep -I -i -E 'bittorrent|dht_node|webtorrent' HEAD -> exit 1 (0 matches)"
+    },
+    {
+      "id": "cneg03",
+      "repo": "celery",
+      "query": "ClickHouse or DuckDB analytical result backend storage driver",
+      "absenceEvidence": "git grep -I -i -E 'clickhouse|duckdb|snowflake' HEAD -> exit 1 (0 matches)"
+    },
+    {
+      "id": "cneg04",
+      "repo": "celery",
+      "query": "Apache Flink or Spark distributed job submission broker adapter",
+      "absenceEvidence": "git grep -I -i -E 'kafka_streams|flink|spark_submit' HEAD -> exit 1 (0 matches)"
+    },
+    {
+      "id": "cneg05",
+      "repo": "tokio",
+      "query": "RDMA zero-copy InfiniBand verbs network transport reactor",
+      "absenceEvidence": "git grep -I -i -E 'rdma|ibverbs|infiniband' HEAD -> exit 1 (0 matches)"
+    },
+    {
+      "id": "cneg06",
+      "repo": "tokio",
+      "query": "SCTP multi-homed stream socket transport implementation",
+      "absenceEvidence": "git grep -I -i -E 'sctp|dccp' HEAD -> exit 1 (0 matches)"
+    },
+    {
+      "id": "cneg07",
+      "repo": "hono",
+      "query": "native gRPC binary framing and protobuf service router",
+      "absenceEvidence": "git grep -I -i -E 'grpc|protobuf|proto3' HEAD -> exit 1 (0 matches)"
+    },
+    {
+      "id": "cneg08",
+      "repo": "hono",
+      "query": "SAML 2.0 XML assertion signature verification middleware",
+      "absenceEvidence": "git grep -I -i -E 'saml|ws-federation|shibboleth' HEAD -> exit 1 (0 matches)"
+    },
+    {
+      "id": "cneg09",
+      "repo": "dflash-mlx",
+      "query": "exporting speculative draft checkpoints to ONNX or TensorRT runtime engines",
+      "absenceEvidence": "git grep -I -i -E 'onnx|tensorrt|triton_server' HEAD -> exit 1 (0 matches)"
+    },
+    {
+      "id": "cneg10",
+      "repo": "dflash-mlx",
+      "query": "reinforcement learning PPO or GRPO policy gradient training loop",
+      "absenceEvidence": "git grep -I -i -E 'rlhf|ppo_loss|grpo' HEAD -> exit 1 (0 matches)"
+    }
+  ]
+}
