@@ -11,8 +11,8 @@ import type {
   Answer, JudgePort, JudgeRequest, ModelPin, Question, RequestReceipt, StateUnit,
 } from "./judge.ts";
 import {
-  definitionMap, formatCompactFileCard, formatDefinitionMapCard, formatRegionCard, formatStaticFileCard,
-  selectCandidateRegions, sourceText, type LocalEvidence, type LocalizedRegion, type RankedFileScore,
+  DEFAULT_REGION_SHAPE, definitionMap, formatCompactFileCard, formatDefinitionMapCard, formatProseCard,
+  formatRegionCard, formatStaticFileCard, isProse, selectCandidateRegions, sourceText, type LocalEvidence, type LocalizedRegion, type RankedFileScore,
 } from "./representations.ts";
 import type { ShortlistChannel } from "./shortlist.ts";
 
@@ -30,6 +30,8 @@ export interface DesignConfig {
     includeKind?: boolean;
     includeExistence?: boolean;
     cacheablePrefix?: boolean;
+    /** `full` repeats the whole goal in every yes/no; `shared` states it once in the state. */
+    questionText?: "full" | "short" | "shared";
   };
   verdict?: {
     model: ModelPin;
@@ -38,6 +40,11 @@ export interface DesignConfig {
     questionForm: "score4" | "yesno";
     includeRole?: boolean;
     includeExistence?: boolean;
+    regionLines?: number;
+    regionChars?: number;
+    anchorShortHits?: boolean;
+    /** `shared` states the score scale once in the state; each question names only its unit. */
+    questionText?: "full" | "shared";
   };
   escalation?: {
     enabled: boolean;
@@ -50,6 +57,8 @@ export interface DesignConfig {
     maxRegions?: number;
     cacheablePrefix?: boolean;
   };
+  /** Prose handling: heading sections as regions and cards; `auto` judges docs as docs when the root is mostly prose. */
+  docs?: { sections?: boolean; mode?: "auto" | "off" };
   scoring: {
     definitionWeight: number;
     lexicalBlend: number;
@@ -109,6 +118,8 @@ interface Context {
   existence?: number;
   yesnoMax?: number;
   escalated: boolean;
+  /** The search root is a documentation corpus: judge answers to the question, not implementations. */
+  docs: boolean;
 }
 
 export type PolicyState = Context & (
@@ -129,12 +140,21 @@ const ROLES = {
   unrelated: "Unrelated to it.",
 };
 
+const DOCS_GOAL = "answers the question or documents the requested topic";
+const DOCS_RUBRIC = {
+  direct: "directly answers the question or explains the requested topic",
+  adjacent: "Only mentions the topic without answering the question",
+};
+
+/** Labels for the four verdict levels when the shared task spells each one out. */
+const SHORT_LEVELS = ["Unrelated", "Adjacent", "Supporting", "Direct"] as const;
+
 const options = (choices: Record<string, string>) =>
   Object.entries(choices).map(([key, text]) => ({ key, text }));
 
 function ask(
   state: PolicyState, model: ModelPin, units: StateUnit[], questions: Question[],
-  includeExistence?: boolean, cacheablePrefix?: boolean,
+  includeExistence?: boolean, cacheablePrefix?: boolean, task?: string,
 ): PolicyStep {
   if (includeExistence) questions = [...questions, {
     id: "existence", kind: "yes",
@@ -142,7 +162,7 @@ function ask(
   }];
   const stage = !state.escalated ? state.phase : state.phase === "verdict" ? "escalate-verdict" : "escalate";
   const prefix = cacheablePrefix ? { cacheablePrefix, cacheKey: state.evidence.repoCacheKey } : {};
-  const request = { stage, model, state: { query: state.query, units, ...prefix }, questions };
+  const request = { stage, model, state: { query: state.query, ...(task && { task }), units, ...prefix }, questions };
   return { kind: "ask", stage, request, state };
 }
 
@@ -185,13 +205,14 @@ function routeFiles(ctx: Context, route: Route): PolicyStep {
     if (!file) throw new Error(`Unknown shortlist file: ${path}`);
     const text = route.representation === "def-map" ? formatDefinitionMapCard(file)
       : route.representation === "static-card" || route.cacheablePrefix ? formatStaticFileCard(file)
+      : design.docs?.sections && isProse(path) ? formatProseCard(file, query)
       : formatCompactFileCard(file, query);
     return { key: `u${i}`, unitId: path, text };
   });
   if (!units.length) return finish(ctx);
   const questions: Question[] = [];
   if (route.includeKind) questions.push(kindQuestion());
-  const goal = wantsUsages(query) ? "calls or uses the requested behavior" :
+  const goal = ctx.docs ? DOCS_GOAL : wantsUsages(query) ? "calls or uses the requested behavior" :
     "directly implements the query, preferring owners to callers or mentions unless requested";
   if (route.questionForm === "choice16") {
     for (let i = 0; i < units.length; i += 16) {
@@ -206,13 +227,18 @@ function routeFiles(ctx: Context, route: Route): PolicyStep {
       });
     }
   } else {
+    const text = route.questionText ?? "full";
+    const short = wantsUsages(query) ? "call or use the requested behavior" : "implement the query";
     for (const u of units) questions.push({
       id: `route:${u.unitId}`, kind: "yes",
-      instructions: `Is it likely that ${u.key} ${goal}?`,
+      instructions: text === "full" ? `Is it likely that ${u.key} ${goal}?`
+        : text === "short" ? `Does ${u.key} ${short}?` : `Answer the task for ${u.key}.`,
     });
   }
+  const task = route.questionForm === "yesno" && route.questionText === "shared"
+    ? `For each unit, is it likely that the unit ${goal}?` : undefined;
   return ask({ ...ctx, phase: "route" }, route.model, units, questions,
-    route.includeExistence, route.cacheablePrefix);
+    route.includeExistence, route.cacheablePrefix, task);
 }
 
 function verdict(ctx: Context, files: RankedFile[]): PolicyStep {
@@ -222,32 +248,46 @@ function verdict(ctx: Context, files: RankedFile[]): PolicyStep {
   const maxRegions = (ctx.escalated ? design.escalation?.maxRegions : undefined) ?? config.maxRegions;
   const judged = new Set(ctx.candidates.map(chunkId));
   const topFiles = ctx.escalated ? Math.max(config.topFiles, 6) : config.topFiles;
+  const shape = {
+    maxLines: config.regionLines ?? DEFAULT_REGION_SHAPE.maxLines,
+    maxChars: config.regionChars ?? DEFAULT_REGION_SHAPE.maxChars,
+    anchorShortHits: config.anchorShortHits ?? DEFAULT_REGION_SHAPE.anchorShortHits,
+  };
   const regions = selectCandidateRegions(evidence.corpus, files, evidence, {
-    topFiles, maxRegions: maxRegions + judged.size,
+    topFiles, maxRegions: maxRegions + judged.size, shape, prose: design.docs?.sections,
   }).filter((r) => !judged.has(chunkId(r))).slice(0, maxRegions);
   if (!regions.length) return finish(ctx);
-  const rubric = wantsUsages(query) ? USAGES : rubricFor(ctx.applied ?? "implementation");
+  const rubric = ctx.docs ? DOCS_RUBRIC : wantsUsages(query) ? USAGES : rubricFor(ctx.applied ?? "implementation");
+  const levels = [
+    "Unrelated behavior.", `${rubric.adjacent}.`,
+    "Implements a supporting part, helper, or schema.", `Direct evidence: ${rubric.direct}.`,
+  ];
+  const shared = config.questionText === "shared";
+  const task = !shared ? undefined : config.questionForm === "yesno"
+    ? `For each unit, does the unit directly answer the query? A direct match ${rubric.direct}.`
+    : "For each unit, score how directly it answers the query. Judge executing behavior and any specified " +
+      `backend, not names alone. ${levels.map((l, i) => `${SHORT_LEVELS[i]}: ${l}`).join(" ")}`;
   const questions: Question[] = [];
   const units = regions.map((region, i) => {
     const key = `u${i}`, unitId = chunkId(region);
     questions.push(config.questionForm === "yesno" ? {
       id: `yes:${unitId}`, kind: "yes",
-      instructions: `Does ${key} directly answer the query? A direct match ${rubric.direct}.`,
+      instructions: shared ? `Answer the task for ${key}.`
+        : `Does ${key} directly answer the query? A direct match ${rubric.direct}.`,
     } : {
       id: `score4:${unitId}`, kind: "score",
-      instructions: `How directly does ${key} answer the query? Judge executing behavior and any specified backend, not names alone.`,
-      levels: [
-        "Unrelated behavior.", `${rubric.adjacent}.`,
-        "Implements a supporting part, helper, or schema.", `Direct evidence: ${rubric.direct}.`,
-      ],
+      instructions: shared ? `Score ${key}.`
+        : `How directly does ${key} answer the query? Judge executing behavior and any specified backend, not names alone.`,
+      levels: shared ? SHORT_LEVELS.map((l) => `${l}.`) : levels,
     });
     if (config.includeRole) questions.push({
       id: `role:${unitId}`, kind: "choice", options: options(ROLES),
       instructions: `What role does ${key} play in the query?`,
     });
-    return { key, unitId, text: formatRegionCard(evidence.corpus, region) };
+    return { key, unitId, text: formatRegionCard(evidence.corpus, region, design.docs?.sections) };
   });
-  return ask({ ...ctx, phase: "verdict", regions }, config.model, units, questions, config.includeExistence);
+  return ask({ ...ctx, phase: "verdict", regions }, config.model, units, questions, config.includeExistence,
+    undefined, task);
 }
 
 type Answers = ReadonlyMap<string, Answer>;
@@ -285,7 +325,7 @@ function rankFiles(ctx: Context, request: JudgeRequest, answers: Answers): Ranke
     const rank = shortlist.get(path)?.sgrepRank;
     const semantic = rank === undefined ? 0 : 1 / (1 + (rank - 1) / 5);
     const score = (routeWeight * route + lexicalBlend * lexical + semanticWeight * semantic)
-      * Math.sqrt(pathPrior(path, query, ctx.applied));
+      * Math.sqrt(ctx.docs ? 1 : pathPrior(path, query, ctx.applied));
     return { path, score, route, probability: choice?.p ?? route };
   }).sort((a, b) => b.score - a.score || a.path.localeCompare(b.path));
 }
@@ -333,7 +373,7 @@ function finish(ctx: Context): PolicyStep {
   const paths = [...new Set(candidates.map((r) => r.path))];
   const factor = definitionFactor(evidence.inbound, paths);
   const ranked = [...unique.values()].map((r) => ({
-    ...r, score: r.score * pathPrior(r.path, query, ctx.applied)
+    ...r, score: r.score * (ctx.docs ? 1 : pathPrior(r.path, query, ctx.applied))
       * (1 + (factor(r.path) - 1) * scoring.definitionWeight / DEFINITION_WEIGHT),
   })).sort((a, b) => b.score - a.score || a.path.localeCompare(b.path) || a.start - b.start || a.end - b.end);
   const counts = new Map<string, number>();
@@ -390,7 +430,9 @@ function validateDesign({ shortlist, mode, route, verdict, scoring, escalation }
 
 export function startPolicy(design: DesignConfig, query: string, evidence: LocalEvidence): PolicyStep {
   validateDesign(design);
-  const ctx: Context = { design, query, evidence, files: [], candidates: [], escalated: false };
+  const prose = evidence.corpus.files.filter((f) => isProse(f.path)).length;
+  const docs = design.docs?.mode === "auto" && prose >= 0.5 * evidence.corpus.files.length;
+  const ctx: Context = { design, query, evidence, files: [], candidates: [], escalated: false, docs };
   if (design.mode === "one-shot-map") return askMap(ctx, design.route!);
   if (design.route) return routeFiles(ctx, design.route);
   ctx.files = evidence.shortlistFiles.slice(0, design.shortlist.k).map(({ path, rank }) => ({
@@ -488,10 +530,10 @@ export async function runPolicy(
   return { output: step.result, receipts };
 }
 
-// Frozen Pareto-optimal default selected by Batch 2c LORO-CV + Batch 3 live dev verification
-// (`dcs-u20-f2r4-widej6`: union@20 Gemini yesno route -> Gemini score4 top-2/4-region verdict
-// -> conditional Jev 1.14 choice16 wide-cards escalation over remaining 44 files + 6-region verdict).
-const defaultDesign = {
+// v0.1.0 default, kept for comparison (`dcs-u20-f2r4-widej6`: union@20 Gemini yesno route -> Gemini
+// score4 top-2/4-region verdict -> conditional Jev 1.14 choice16 wide-cards escalation over the
+// remaining 44 files + 6-region verdict).
+const v010Design = {
   id: "dcs-u20-f2r4-widej6",
   shortlist: { channel: "union", k: 20 },
   mode: "two-stage",
@@ -533,10 +575,20 @@ const defaultDesign = {
   },
 } as const satisfies DesignConfig;
 
+// Default since v0.2.0: v0.1.0 with a top-2/6-region verdict, and route and verdict instructions
+// stated once per request instead of in every question. Selected on dev and confirmed on fresh
+// code and docs sets (eval/LEDGER.md, Frontier 2-4).
+const defaultDesign = {
+  ...v010Design,
+  id: "dcs-u20-f2r6-shared-widej6",
+  route: { ...v010Design.route, questionText: "shared" },
+  verdict: { ...v010Design.verdict, maxRegions: 6, questionText: "shared" },
+} as const satisfies DesignConfig;
+
 const highAccuracyDesign = {
-  ...defaultDesign,
+  ...v010Design,
   id: "dcs-u20-f3r6-widej6",
-  verdict: { ...defaultDesign.verdict, topFiles: 3, maxRegions: 6 },
+  verdict: { ...v010Design.verdict, topFiles: 3, maxRegions: 6 },
 } as const satisfies DesignConfig;
 
 // Starting points retained for offline ablations and comparison.
@@ -572,6 +624,7 @@ const oneShot = {
 export const PRESET_DESIGNS = {
   default: defaultDesign,
   [defaultDesign.id]: defaultDesign,
+  [v010Design.id]: v010Design,
   "high-accuracy": highAccuracyDesign,
   [highAccuracyDesign.id]: highAccuracyDesign,
   [base.id]: base,

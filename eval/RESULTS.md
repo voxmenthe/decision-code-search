@@ -1,6 +1,24 @@
 # Evaluation Results (`dcs` vs `csj 1.2.0`)
 
-Every paid experiment was preregistered in [eval/LEDGER.md](LEDGER.md) with hard pre-send token and USD caps, content-addressed response caching, zero silent paid retries, and public repositories only. Total paid spend across all seven batches (Phase 0 through Batch 4 confirmation and Linux stress): **`$1.7848` USD**.
+Every paid experiment was preregistered in [eval/LEDGER.md](LEDGER.md) with hard pre-send token and USD caps, content-addressed response caching, zero silent paid retries, and public repositories only. Total paid spend across all seven batches (Phase 0 through Batch 4 confirmation and Linux stress): **`$1.7848` USD**. The v0.2.0 frontier round below added **`$0.8777`** under a user-set $3.00 cap.
+
+## v0.2.0 frontier round (2026-12-18)
+
+Axes in priority order: code accuracy, docs accuracy, cost, latency. Preregistrations and outcomes: [LEDGER.md](LEDGER.md), Frontier 1–4. Arms were traced through the product policy core and the response cache (`node eval/cli.ts frontier` / `docs`), so only requests no earlier run had sent were paid.
+
+**Selected: `dcs-u20-f2r6-shared-widej6`** (v0.1.0 + a 6-region verdict + route and verdict instructions stated once per request). By the plan's exchange rate it gains +2.92 over v0.1.0 on code dev (accuracy, cost and latency together), plus +2.6 from docs accuracy.
+
+| Set | v0.1.0 region/section@1 · file@1 · fAbs · $/q | v0.2.0 region/section@1 · file@1 · fAbs · $/q |
+|---|---|---|
+| Code dev (157q) | 79/96 · 128/142 · 4 · $0.000567 | **83/96** · **131/142** · **0** · $0.000571 |
+| Code confirm (fresh, 20 + 6 negatives) | 12/20 · 17/20 · 1 · $0.000556 | **14/20** (`2W/0L`) · 17/20 · **0** · $0.000567 |
+| Docs dev (dspy, MLX; 38 + 6) | 32/38 · 33/38 · 1 · $0.000554 | **34/38** · **34/38** · 1 · $0.000577 |
+| Docs confirm (TypeSafe, Celery; 26 + 6) | 19/26 · 21/26 · 4 · $0.000600 | 19/26 · **22/26** · **1** · $0.000618 |
+
+All negatives were flagged by both versions on every set. `sgrep` alone scored 16/38 and 10/26 `section@1` on the docs sets, so `dcs` is now measured as the better tool for public docs too.
+
+**`jev-1.16.0`** was calibrated ($0.053) and tried as router, verdict judge and escalation judge. Its best arm (`choice16` router) was 18% cheaper and 12% faster than the Gemini-routed leader but lost a `region@1` query, so it did not meet the preregistered bar for replacing Gemini (no accuracy loss and a weighted gain ≥ 3.0). Gemini stays the main judge and `jev-1.14.0` stays on escalation.
+
 
 ## Summary comparison (live `dcs-u20-f2r4-widej6` vs live `csj 1.2.0` on `jev-1.13.0`)
 
@@ -44,9 +62,14 @@ Full report: [CONFIRM-REPORT.md](CONFIRM-REPORT.md). Permanent lock receipt: [co
 | **Batch 2c** | Full `sgrep` spans + tiny-span expansion + fixed `wide-cards` + parallel local timing (1,250 configs + 9-fold LORO-CV) | 523 | $0.3413 | `DG-U20-f2r4/wideJr6` won 6/9 LORO folds (`78/96`, `-35.5%`); `DG-U20-f3r6/wideJr6` hit `81/96` (`-25.0%`) | [BATCH2C-REPORT.md](BATCH2C-REPORT.md) |
 | **Batch 3** | Live dev verification & simulation fidelity for top 2 designs | 549 | $0.1462 | Fidelity passed (`1.03–1.07×` cost, `0.76×` latency, `90.1–91.6%` positive top-1); `f2r4` passed all 8/8 live dev gates | [BATCH3-REPORT.md](BATCH3-REPORT.md) |
 | **Batch 4** | One-look confirmation (54q × 2) + Linux stress (10q × 1) | 403 | $0.1537 | `97.7%` file@1 (`4W/0L`), `-37.2%` cost, `0.91×` warm p50, `1.01×` matched p90, `1.11×` cold p50; tied `region@1` (`3W/4L`) | [CONFIRM-REPORT.md](CONFIRM-REPORT.md) |
-| **Total** | | **3,385** | **$1.7848** | | |
+| **Total (v0.1.0)** | | **3,385** | **$1.7848** | | |
+| **Frontier 1** | `jev-1.16.0` calibration on Batch 1 states | 107 | $0.0531 | Better than 1.14 on large card states, below Gemini | [LEDGER.md](LEDGER.md) |
+| **Frontier 2** | Code and cost levers on dev (23 arms) | 2,791 | $0.6853 | Shared route + verdict instructions with `f2r6`: `83/96`, `131/142`, 0 fAbs at v0.1.0 cost | [LEDGER.md](LEDGER.md) |
+| **Frontier 3** | Docs dev set and docs levers | 318 | $0.0735 | `dcs` 32–34/38 vs `sgrep` 16/38 `section@1`; docs-specific chunking adds nothing | [LEDGER.md](LEDGER.md) |
+| **Frontier 4** | One-look confirmation on fresh code and docs sets | 299 | $0.0658 | v0.2.0 passes every guard; +2 reg@1 on code, tie on docs `section@1` | [LEDGER.md](LEDGER.md) |
+| **Total (v0.2.0 round)** | | **3,515** | **$0.8777** | | |
 
 ## Deferred follow-ups
 
-1. **Per-file region localization iteration + fresh confirmation set:** Test wider Round-1 per-file region budgets (`f2r6`/`f2r8` or `f3r6`, plus anchoring `<12`-line `sgrep` hit expansion so long chunks cannot clip the original hit) and validate against a brand-new sealed confirmation set to close the `file@1` (`97.7%`) → `region@1` (`84.1%`) gap while retaining ~25–35% cost savings.
+1. **Verdict mis-rankings:** after v0.2.0, the remaining right-file region misses are mostly cases where the gold region was judged but an adjacent region scored higher, or where it sits far down the file's local ranking. Wider budgets do not fix these.
 2. **Round-3 coding-agent benchmark (Batch 5):** Measure paired tool calls, input tokens, wall time, and answer accuracy of `dcs` vs `rg`-only and `csj 1.2.0` across 3 agents (including `dswe`) on 10–12 hard tasks (`≥ 1.5×` Round-2 median tool calls) plus a directive-`AGENTS.md` adoption arm.

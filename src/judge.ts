@@ -8,6 +8,7 @@ export type ProviderId = "typesafe" | "gemini" | "openai";
 export type ModelPin =
   | "jev-1.13.0"
   | "jev-1.14.0"
+  | "jev-1.16.0"
   | "gemini-decision-2"
   | "gpt-6-luna";
 
@@ -22,6 +23,8 @@ export interface StateUnit {
 
 export interface JudgeState {
   query: string;
+  /** Instructions shared by every question, billed once instead of per question. */
+  task?: string;
   units: readonly StateUnit[];
   /**
    * When true, the serialized unit map is formatted query-independently first so
@@ -165,6 +168,7 @@ export function providerOf(model: ModelPin): ProviderId {
   switch (model) {
     case "jev-1.13.0":
     case "jev-1.14.0":
+    case "jev-1.16.0":
       return "typesafe";
     case "gemini-decision-2":
       return "gemini";
@@ -184,6 +188,8 @@ export interface ModelPricing {
 export const MODEL_PRICING: Readonly<Record<ModelPin, ModelPricing>> = {
   "jev-1.13.0": { inputPerMillionUsd: 0.042 },
   "jev-1.14.0": { inputPerMillionUsd: 0.042 },
+  // Standard rate; the $0.021 launch promotion ends 2026-12-31.
+  "jev-1.16.0": { inputPerMillionUsd: 0.042 },
   "gemini-decision-2": { inputPerMillionUsd: 0.1 },
   "gpt-6-luna": {
     inputPerMillionUsd: 0.1,

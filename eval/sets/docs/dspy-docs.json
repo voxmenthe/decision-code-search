@@ -1,0 +1,222 @@
+{
+  "corpus": "dspy-docs",
+  "searchRoot": "/Volumes/bdrive/repos/demoml/JEV-EXPERIMENTS/decision-code-search/.work/repos/dspy/docs",
+  "note": "Browsed the Markdown tree (diving-deeper, api, learn, tutorials, community, deep-dive, getting-started, faqs) and read pages before writing questions; picked specific, often obscure sections, at most one query per primary file; then used rg on each answer's key facts to find other sections that answer it equally well and added those to gold.",
+  "queries": [
+    {
+      "id": "dd01",
+      "kind": "positive",
+      "style": "mismatch",
+      "query": "I set a temporary model swap around some work, but jobs I hand to my own worker threads still use the original model; why?",
+      "gold": [
+        { "path": "docs/diving-deeper/settings-and-context.md", "start": 31, "end": 34, "heading": "6. Plain Python threads do not inherit overrides" },
+        { "path": "docs/diving-deeper/settings-and-context.md", "start": 96, "end": 111, "heading": "How overrides propagate" }
+      ],
+      "why": "Explains that bare threading.Thread / ThreadPoolExecutor workers don't see a dspy.context override, and says to re-set thread_local_overrides in the worker or use dspy.Parallel."
+    },
+    {
+      "id": "dd02",
+      "kind": "positive",
+      "style": "mismatch",
+      "query": "My scoring function returns fractional values; how does the demo-collecting optimizer decide which runs count as passing, and can I set a cutoff?",
+      "gold": [
+        { "path": "docs/diving-deeper/bootstrap-fewshot-family.md", "start": 70, "end": 88, "heading": "`BootstrapFewShot` — the core bootstrapper" }
+      ],
+      "why": "Step 3 and the metric_threshold note say a truthy return marks a trace as passing, floats are coerced to bool, and metric_threshold sets a numeric floor."
+    },
+    {
+      "id": "dd03",
+      "kind": "positive",
+      "style": "mismatch",
+      "query": "Raising the worker count barely speeds up my reflective prompt search; which parts of the run actually execute concurrently?",
+      "gold": [
+        { "path": "docs/diving-deeper/gepa-in-depth.md", "start": 43, "end": 46, "heading": "9. Threading is per-batch, not per-mutation" }
+      ],
+      "why": "States that num_threads parallelizes metric calls within each evaluation pass while the mutation/reflection loop stays serial."
+    },
+    {
+      "id": "dd04",
+      "kind": "positive",
+      "style": "mismatch",
+      "query": "How can my scoring function penalize candidate programs that make many model calls, so the search favors doing work in plain Python?",
+      "gold": [
+        { "path": "docs/api/modules/Flex.md", "start": 68, "end": 84, "heading": "Rewarding leaner programs with a trace-aware metric" },
+        { "path": "docs/diving-deeper/flex.md", "start": 64, "end": 74, "heading": "Optimizing with GEPA" }
+      ],
+      "why": "Both describe declaring a program_trace parameter in the metric so GEPA passes the execution trace, letting len(program_trace) serve as an LM-call penalty."
+    },
+    {
+      "id": "dd05",
+      "kind": "positive",
+      "style": "mismatch",
+      "query": "Can the tool functions I give the code-writing agent depend on third-party packages like a numerical array library?",
+      "gold": [
+        { "path": "docs/api/modules/CodeAct.md", "start": 91, "end": 104, "heading": "External libraries cannot be used" }
+      ],
+      "why": "Lists the CodeAct limitation that tools using external libraries such as numpy do not work, with an example."
+    },
+    {
+      "id": "dd06",
+      "kind": "positive",
+      "style": "mismatch",
+      "query": "The model sometimes leaves out one of my result fields and the call fails to parse; how do I let that field be missing?",
+      "gold": [
+        { "path": "docs/learn/programming/signatures.md", "start": 238, "end": 253, "heading": "Optional Output Fields" }
+      ],
+      "why": "Explains that missing required output fields raise AdapterParseError, and that a default, default_factory, or None-allowing annotation makes an output field optional."
+    },
+    {
+      "id": "dd07",
+      "kind": "positive",
+      "style": "mismatch",
+      "query": "My own subclass of the base model client handles provider-native tool invocation, yet tool choices still get parsed from text; how do I declare that?",
+      "gold": [
+        { "path": "docs/learn/programming/tools.md", "start": 212, "end": 215, "heading": "Model Compatibility" }
+      ],
+      "why": "Says DSPy checks whether the LM supports native function calling, falls back to text parsing otherwise, and that custom BaseLM implementations override supports_function_calling to opt in."
+    },
+    {
+      "id": "dd08",
+      "kind": "positive",
+      "style": "mismatch",
+      "query": "I'm worried a tampered on-disk response store could execute code when read back; can I limit which object types get loaded?",
+      "gold": [
+        { "path": "docs/tutorials/cache/index.md", "start": 126, "end": 170, "heading": "Restricting Pickle Deserialization" }
+      ],
+      "why": "Describes configure_cache(restrict_pickle=True) with the built-in allowlist and safe_types for registering custom (and nested) types."
+    },
+    {
+      "id": "dd09",
+      "kind": "positive",
+      "style": "mismatch",
+      "query": "When I rerun the same question, why do I stop receiving incremental token chunks and only get one final result object?",
+      "gold": [
+        { "path": "docs/tutorials/streaming/index.md", "start": 114, "end": 123, "heading": "Streaming with Cache" }
+      ],
+      "why": "States that on a cache hit the stream skips individual tokens and yields only the final Prediction."
+    },
+    {
+      "id": "dd10",
+      "kind": "positive",
+      "style": "mismatch",
+      "query": "Could the client's automatic re-sending after a network blip get the same request processed and charged twice, and how do I stop it?",
+      "gold": [
+        { "path": "docs/community/normalized-lm-api-migration.md", "start": 190, "end": 252, "heading": "Errors and retry ownership" }
+      ],
+      "why": "Notes that a network retry can repeat a request the provider already processed or billed (no exactly-once guarantee) and to use num_retries=0 when replay is unsafe."
+    },
+    {
+      "id": "dd11",
+      "kind": "positive",
+      "style": "mismatch",
+      "query": "My custom data-loading subclass fills only the training and dev rows; why does touching the held-out split crash?",
+      "gold": [
+        { "path": "docs/deep-dive/data-handling/loading-custom-data.md", "start": 47, "end": 117, "heading": "Advanced: Using DSPy's `Dataset` class (Optional)" }
+      ],
+      "why": "Its caution box shows that leaving _test unpopulated raises AttributeError when dataset.test is accessed, and says to populate _test."
+    },
+    {
+      "id": "dd12",
+      "kind": "positive",
+      "style": "natural",
+      "query": "How does dspy resolve a custom type name used inside a string signature, and what if frame inspection isn't available?",
+      "gold": [
+        { "path": "docs/diving-deeper/signatures-in-depth.md", "start": 53, "end": 58, "heading": "8. Custom types are resolved by walking the caller’s stack frames" }
+      ],
+      "why": "Explains the up-to-100-frame walk of caller locals/globals and the custom_types={...} fallback for make_signature."
+    },
+    {
+      "id": "dd13",
+      "kind": "positive",
+      "style": "natural",
+      "query": "What arguments does a custom GEPA component_selector function receive, and what should it return?",
+      "gold": [
+        { "path": "docs/api/optimizers/GEPA/GEPA_Advanced.md", "start": 452, "end": 476, "heading": "Custom Component Selector Protocol" }
+      ],
+      "why": "Gives the ReflectionComponentSelector call signature (state, trajectories, subsample_scores, candidate_idx, candidate), which returns a list of component names."
+    },
+    {
+      "id": "dd14",
+      "kind": "positive",
+      "style": "natural",
+      "query": "How do I save and reload a program that uses my own BaseLM subclass with extra constructor arguments?",
+      "gold": [
+        { "path": "docs/learn/programming/language_models.md", "start": 305, "end": 340, "heading": "Saving programs that use custom LMs" }
+      ],
+      "why": "Shows overriding dump_state/load_state on the custom LM, the importability requirement, and loading with allow_unsafe_lm_state=True."
+    },
+    {
+      "id": "dd15",
+      "kind": "positive",
+      "style": "natural",
+      "query": "Why does dspy.History in my few-shot demos show up as a JSON blob instead of separate chat turns?",
+      "gold": [
+        { "path": "docs/tutorials/conversation_history/index.md", "start": 115, "end": 219, "heading": "History in Few-shot Examples" }
+      ],
+      "why": "Explains that few-shot examples are formatted as a single turn for OpenAI-format compatibility, so history appears as JSON in the history field."
+    },
+    {
+      "id": "dd16",
+      "kind": "positive",
+      "style": "natural",
+      "query": "How can I use an OpenAI-compatible gateway that lm15 doesn't list without writing a custom engine?",
+      "gold": [
+        { "path": "docs/tutorials/custom_lm_engines/index.md", "start": 27, "end": 68, "heading": "Declaring a provider instead of writing an engine" }
+      ],
+      "why": "Shows dspy.lm15.register_provider(ProviderDefinition.chat(...)) and explains how declared providers then behave like built-in ones."
+    },
+    {
+      "id": "dd17",
+      "kind": "positive",
+      "style": "natural",
+      "query": "Which optimizer settings should I lower when my compiled program's prompts with demos exceed the model's context length?",
+      "gold": [
+        { "path": "docs/faqs.md", "start": 114, "end": 121, "heading": "Errors" }
+      ],
+      "why": "The 'context too long' FAQ says to reduce max_bootstrapped_demos and max_labeled_demos (and retrieved passages), or to raise max_tokens."
+    },
+    {
+      "id": "dd18",
+      "kind": "positive",
+      "style": "natural",
+      "query": "Is there a recommended way to split my data between trainset and valset when optimizing with GEPA?",
+      "gold": [
+        { "path": "docs/getting-started/gepa-optimization.md", "start": 89, "end": 126, "heading": "Choosing the training and validation sets" },
+        { "path": "docs/learn/optimization/overview.md", "start": 6, "end": 13, "heading": "Optimization in DSPy" }
+      ],
+      "why": "Both say that for GEPA you should keep as much data as possible in trainset and make valset just large enough to represent the downstream distribution."
+    },
+    {
+      "id": "dd19",
+      "kind": "positive",
+      "style": "natural",
+      "query": "Does dspy.ReAct automatically drop older trajectory steps when a request exceeds the context window, and can I customize that?",
+      "gold": [
+        { "path": "docs/diving-deeper/react.md", "start": 58, "end": 65, "heading": "How history is formatted for the model" },
+        { "path": "docs/diving-deeper/react.md", "start": 192, "end": 208, "heading": "API summary" }
+      ],
+      "why": "Says ReAct drops the oldest thought/tool/args/observation group and retries up to three times, and that you override truncate_trajectory to change the policy."
+    },
+    {
+      "id": "dd20",
+      "kind": "negative",
+      "style": "natural",
+      "query": "How do I deploy a DSPy program on Kubernetes with horizontal autoscaling of replicas?",
+      "absenceEvidence": "From searchRoot: rg -i -c 'kubernetes|k8s' --glob '*.md' . (0 hits); rg -i -c 'helm|autoscal|horizontal scal|replicas' --glob '*.md' . (0 hits); rg -i -c '\\bpods?\\b|scale out|scaling out|load balanc' --glob '*.md' . (0 hits); rg -i -n 'docker|container' --glob '*.md' . (only docs/tutorials/deployment/index.md:238-242, which builds and runs an MLflow Docker image, plus unrelated uses of 'container'). docs/production/index.md's Scalability card only mentions thread-safety and async. Across all files including .ipynb, 'kubernetes|k8s|autoscal' matches only base64 image data in notebooks."
+    },
+    {
+      "id": "dd21",
+      "kind": "negative",
+      "style": "natural",
+      "query": "Can I encrypt a saved DSPy program file so its optimized prompts and demos aren't readable on disk?",
+      "absenceEvidence": "From searchRoot: rg -i -c 'encrypt|cipher|decrypt' . (0 hits in any file); rg -i -n 'at rest|kms|secret manager|vault' --glob '*.md' . (only a substring false positive, 'that restricts', at docs/tutorials/cache/index.md:130); rg -i -c 'obfuscat|protect (the|your) (prompt|program)s?|tamper' --glob '*.md' . (0 hits). The saving docs (docs/diving-deeper/saving-and-loading.md, docs/tutorials/saving/index.md) cover JSON vs pickle, allow_pickle, and leaving API keys out of saved state, but never encryption."
+    },
+    {
+      "id": "dd22",
+      "kind": "negative",
+      "style": "natural",
+      "query": "How do I route a percentage of production traffic to a newly optimized program to A/B test it against the old version?",
+      "absenceEvidence": "From searchRoot: rg -i -n 'a/b test|ab.?test|canary|traffic split|split traffic' --glob '*.md' . (only docs/production/index.md:19, an icon name ':material-ab-testing:' on the Reproducibility card that links to MLflow logging); rg -i -c 'percentage of (traffic|requests)|champion|challenger' --glob '*.md' . (0 hits); rg -i -c 'blue.?green|gradual rollout|shadow (deploy|traffic)' --glob '*.md' . (0 hits). The deployment tutorial covers FastAPI and MLflow serving but not traffic splitting."
+    }
+  ]
+}

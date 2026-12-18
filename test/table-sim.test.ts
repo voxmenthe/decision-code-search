@@ -10,7 +10,8 @@ import {
 import { presetDesign, runPolicy, type LocalEvidence } from "../src/policy.ts";
 import { prepareRequest } from "../src/providers/index.ts";
 import {
-  appendJudgments, collectJudgmentTable, JudgmentTable, loadJudgmentTable, observations, type CollectionOptions,
+  appendJudgments, collectJudgmentTable, evidenceFor, JudgmentTable, loadJudgmentTable, observations,
+  type CollectionOptions,
 } from "../eval/lib/table.ts";
 import {
   computeParetoFrontier, createTableJudgePort, MissingJudgmentError, simulateDesigns, sweepPolicyGridLoroCv,
@@ -473,4 +474,13 @@ it("unions channel shortlists at each regime and preserves menu bindings across 
   });
   expect(results.map(r => r.coverage.complete)).toEqual([1, 1]);
   expect(results.map(r => r.metrics.fileHit1.rate)).toEqual([1, 0]);
+});
+
+it("serves evidence only for the split its caller names, so a sealed confirm run can read confirm queries", () => {
+  const local = {} as LocalEvidence;
+  const source = new Map([["c1", local]]);
+  const sealed = { ...query("c1"), split: "confirm" as const };
+  expect(() => evidenceFor(source, sealed, "union", 20)).toThrow("Only dev queries are allowed");
+  expect(evidenceFor(source, sealed, "union", 20, "confirm")).toBe(local);
+  expect(() => evidenceFor(source, query("c1"), "union", 20, "confirm")).toThrow("Only confirm queries are allowed");
 });

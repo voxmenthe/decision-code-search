@@ -13,7 +13,8 @@ export const gemini: WireFormat = {
   contextLimit: 262_144,
   maxQuestions: 1_000,
   encodeState(state) {
-    return { input: "Query: " + state.query + "\n\n" + unitText(state) };
+    const task = state.task ? "Task: " + state.task + "\n" : "";
+    return { input: "Query: " + state.query + "\n" + task + "\n" + unitText(state) };
   },
   encodeQuestion: keyedQuestion,
   checkResponse({ prompt_feedback }) {

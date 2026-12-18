@@ -215,7 +215,7 @@ describe("Jev", () => {
     expect(long.infeasibleReason).toBeUndefined();
   });
 
-  it.each(["jev-1.13.0", "jev-1.14.0"] as const)("round-trips %s by domain ID", (model) => {
+  it.each(["jev-1.13.0", "jev-1.14.0", "jev-1.16.0"] as const)("round-trips %s by domain ID", (model) => {
     const req = request(model);
     const prepared = getCodec(model).prepare(req);
     const page = prepared.pages[0]!;

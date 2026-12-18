@@ -1,0 +1,223 @@
+{
+  "corpus": "typesafe-docs",
+  "searchRoot": "/Volumes/bdrive/repos/demoml/JEV-EXPERIMENTS/decision-code-search/.work/repos/typesafe-docs",
+  "note": "Read pages across every area (introduction, concepts, primitives, patterns, models, jaggedness, agent skill, demos, cookbooks, Python and JS SDK references) and picked one self-contained section from each of 13 different files, including deep SDK-reference and cookbook-appendix sections; wrote each question from the section text, then checked uniqueness with rg.",
+  "queries": [
+    {
+      "id": "td01",
+      "kind": "positive",
+      "style": "mismatch",
+      "query": "After a new release, my tuned confidence cutoffs started behaving differently with no code change on my side; how do I prevent that?",
+      "gold": [
+        {
+          "path": "models.md",
+          "start": 21,
+          "end": 33,
+          "heading": "Aliases"
+        }
+      ],
+      "why": "Explains that jev-latest/jev-preview are aliases that move when a new release ships, and says to pin the versioned model ID if you tuned thresholds against a specific version."
+    },
+    {
+      "id": "td02",
+      "kind": "positive",
+      "style": "mismatch",
+      "query": "Asking a yes/no question and its opposite as two separate checks gives probabilities summing above one; is that a bug?",
+      "gold": [
+        {
+          "path": "model-jaggedness/jev-1.13.md",
+          "start": 108,
+          "end": 130,
+          "heading": "Common-sense structural invariants"
+        }
+      ],
+      "why": "Shows a refund Noul and its negation summing to 1.19 and explains that P(noul) and 1 - P(not noul) are not guaranteed to be comparable, so don't rely on such identities."
+    },
+    {
+      "id": "td03",
+      "kind": "positive",
+      "style": "mismatch",
+      "query": "My AI coding assistant keeps writing integration code with parameters the endpoint doesn't actually accept; what's the likely cause and fix?",
+      "gold": [
+        {
+          "path": "agent-skill.md",
+          "start": 102,
+          "end": 104,
+          "heading": "The agent invents request or response fields"
+        }
+      ],
+      "why": "Says a stale agent skill causes invented request/response fields and to update the skill via its installation method and retry."
+    },
+    {
+      "id": "td04",
+      "kind": "positive",
+      "style": "mismatch",
+      "query": "My rating rubric is just the labels 0, 1 and 2, and answers come back split and mushy; how should each rung be worded?",
+      "gold": [
+        {
+          "path": "primitives/score.md",
+          "start": 160,
+          "end": 181,
+          "heading": "Writing good levels"
+        }
+      ],
+      "why": "Shows numbers-only criteria splitting probability (score 0.55, confidence 0.33) and advises describing concrete situations per level, one dimension per Score, up to 10 levels."
+    },
+    {
+      "id": "td05",
+      "kind": "positive",
+      "style": "mismatch",
+      "query": "When I turn up the Python client's verbosity, which secrets get masked, and will the text I send show up in plain view?",
+      "gold": [
+        {
+          "path": "sdk/python/usage.md",
+          "start": 221,
+          "end": 234,
+          "heading": "Logging"
+        }
+      ],
+      "why": "Lists the typesafe_sdk logger and TYPESAFE_LOG_LEVEL, says debug logs headers and bodies, that authorization/API-key/cookie/token/secret headers are redacted, and that request and response bodies are not."
+    },
+    {
+      "id": "td06",
+      "kind": "positive",
+      "style": "mismatch",
+      "query": "Can I create the JavaScript client directly in front-end code that runs on site visitors' machines, and what's the risk?",
+      "gold": [
+        {
+          "path": "sdk/javascript/api/interfaces/TypeSafeClientConfig.md",
+          "start": 27,
+          "end": 36,
+          "heading": "dangerouslyAllowBrowser?"
+        }
+      ],
+      "why": "The dangerouslyAllowBrowser option allows browser use, defaults to false, and warns it exposes the API key to page users."
+    },
+    {
+      "id": "td07",
+      "kind": "positive",
+      "style": "mismatch",
+      "query": "When rejoining hard-wrapped plain text, my bullet-less lists keep getting glued into one big block; how should the join check be worded?",
+      "gold": [
+        {
+          "path": "cookbooks/autoformat.md",
+          "start": 578,
+          "end": 625,
+          "heading": "Why the question is \"mid-sentence\" and not \"same paragraph\""
+        }
+      ],
+      "why": "Shows the 'same paragraph' wording scoring unmarked list items above 0.75 and collapsing them, while asking whether a line picks up mid-sentence keeps the lists separate."
+    },
+    {
+      "id": "td08",
+      "kind": "positive",
+      "style": "mismatch",
+      "query": "For a category tree more than ten levels deep, how should I combine per-level probabilities into one number per route without floating-point trouble?",
+      "gold": [
+        {
+          "path": "cookbooks/hierarchical_classification.md",
+          "start": 41,
+          "end": 65,
+          "heading": "Methods"
+        }
+      ],
+      "why": "Gives the length-normalized geometric-mean path score and recommends exp(mean(log(probs))) instead of the product form to avoid precision errors for hierarchies deeper than ~10 layers."
+    },
+    {
+      "id": "td09",
+      "kind": "positive",
+      "style": "natural",
+      "query": "Does the Python RetryPolicy have an overall time limit across all attempts and backoff delays, and what happens when it's exceeded?",
+      "gold": [
+        {
+          "path": "sdk/python/api/retries.md",
+          "start": 154,
+          "end": 164,
+          "heading": "timeout"
+        }
+      ],
+      "why": "RetryPolicy.timeout is the total retry budget per call (default 30s, None disables it), and the SDK stops before a retry whose delay would exceed it, re-raising the last error."
+    },
+    {
+      "id": "td10",
+      "kind": "positive",
+      "style": "natural",
+      "query": "When using a Choice over line IDs to locate an answer in a document, how do I detect that the document has no answer?",
+      "gold": [
+        {
+          "path": "cookbooks/semantic_find.md",
+          "start": 133,
+          "end": 154,
+          "heading": "Step 3: check whether an answer exists"
+        }
+      ],
+      "why": "Explains Choice probabilities always sum to 1 so some line always ranks first, and adds a Noul 'does any line answer this' question whose probability can fall near zero."
+    },
+    {
+      "id": "td11",
+      "kind": "positive",
+      "style": "natural",
+      "query": "In the guardrails cookbook, how do review and action thresholds and severity decide if a message passes, goes to review, or gets blocked?",
+      "gold": [
+        {
+          "path": "cookbooks/llm_guardrails.md",
+          "start": 207,
+          "end": 271,
+          "heading": "Turn the assessment into a decision"
+        }
+      ],
+      "why": "Defines the per-hazard action and review thresholds, the severity_block rule that upgrades review to block, the HAZARD_ACTION map and precedence, and the route()/guard() code."
+    },
+    {
+      "id": "td12",
+      "kind": "positive",
+      "style": "natural",
+      "query": "How can TypeSafe classify customer messages so order lookups go to plain code, product questions to specialist LLMs, and hard complaints to humans?",
+      "gold": [
+        {
+          "path": "patterns/intent-routing.md",
+          "start": 1,
+          "end": 98,
+          "heading": "Intent routing"
+        }
+      ],
+      "why": "The intent routing pattern classifies intent with a Choice and complexity with a Score, then routes to deterministic code, specialist LLMs, or a human agent based on choice, score and confidence."
+    },
+    {
+      "id": "td13",
+      "kind": "positive",
+      "style": "natural",
+      "query": "How does the smart home demo handle a user request that bundles several commands, like turning off lights and locking the door?",
+      "gold": [
+        {
+          "path": "demos/smart-home.md",
+          "start": 45,
+          "end": 52,
+          "heading": "TypeSafe and LLM pairing"
+        }
+      ],
+      "why": "Describes a Noul that detects requests with more than one distinct action, after which an LLM splits them into atomic commands that TypeSafe evaluates individually."
+    },
+    {
+      "id": "td14",
+      "kind": "negative",
+      "style": "natural",
+      "query": "Can I stream each answer back as soon as it is ready over server-sent events instead of waiting for the full response?",
+      "absenceEvidence": "cd /Volumes/bdrive/repos/demoml/JEV-EXPERIMENTS/decision-code-search/.work/repos/typesafe-docs && rg -i -n --glob '*.md' 'stream' . -> only 'downstream', a Hugging Face dataset streaming=True loader in cookbooks/rerank_typesafe.md, and introduction/coding-agents.md saying coding-agent LLMs stream text; nothing about streaming TypeSafe responses. rg -i -n --glob '*.md' 'server-sent|event-stream|\\bsse\\b' . -> no matches. rg -i -n --glob '*.md' 'partial (answer|result|response)s?|as (soon as )?each answer|incremental|chunk' . -> only semantic_find.md's 'partial answers' relevance category and skill_suggestion.md 'chunks' of a roster; unrelated. api.md response body section read: answers return in one JSON response, no streaming mode documented."
+    },
+    {
+      "id": "td15",
+      "kind": "negative",
+      "style": "natural",
+      "query": "Can I register a webhook so TypeSafe calls my server when an evaluation finishes instead of me waiting on the HTTP call?",
+      "absenceEvidence": "cd /Volumes/bdrive/repos/demoml/JEV-EXPERIMENTS/decision-code-search/.work/repos/typesafe-docs && rg -i -n --glob '*.md' 'webhook' . -> no matches. rg -i -n --glob '*.md' 'callback' . -> only JavaScript Promise then/catch/finally callback docs in sdk/javascript/api/classes/APIPromise.md. rg -i -n --glob '*.md' 'notif(y|ication)' . -> only a notify(ticket, team=team) call inside a primitives/choice.md code example. rg -i -n --glob '*.md' 'async(hronous)? (job|batch|request|mode)|batch (api|endpoint|job)|job id|poll(ing)?' . -> no matches. No callback/webhook or async-job mechanism is documented."
+    },
+    {
+      "id": "td16",
+      "kind": "negative",
+      "style": "natural",
+      "query": "How do I set a monthly spending cap or a usage alert on my TypeSafe account so costs don't run away?",
+      "absenceEvidence": "cd /Volumes/bdrive/repos/demoml/JEV-EXPERIMENTS/decision-code-search/.work/repos/typesafe-docs && rg -i -n --glob '*.md' 'spend(ing)?' . -> only cookbook notes about cached re-renders needing 'no API spend', entity_alignment cost remark, and 'suspend' in a ToS line. rg -i -n --glob '*.md' '\\bquota\\b|usage (limit|cap|alert)|hard limit|\\bcap\\b' . -> no prose matches (one hit inside a base64 playground URL in autoformat.md). rg -i -n --glob '*.md' 'budget' . -> only the context-length budget (models.md), SDK retry budget, and autoresearch request budget. rg -i -n --glob '*.md' 'invoice|billing (page|dashboard|settings|alert)|payment method|credit card|prepaid|credits' . -> only example ticket/invoice data in primitives and cookbooks. models.md covers price and rate limits but no account spend caps or alerts."
+    }
+  ]
+}

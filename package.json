@@ -1,6 +1,6 @@
 {
   "name": "decision-code-search",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "type": "module",
   "description": "Hybrid local lexical + sgrep code search ranked by decision models (Gemini Decision-2 + conditional Jev 1.14 escalation)",
   "license": "Apache-2.0",

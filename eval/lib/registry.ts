@@ -96,6 +96,28 @@ function checkedHashes(
   }));
 }
 
+/**
+ * Compiles a sealed set kept outside the frozen registry (`{ queries, negatives }`, the
+ * `new/confirm-*.json` input shape) against the pinned snapshots, with the registry's checks.
+ */
+export function compileSealedSet(file: string, split: Split): RegistryQuery[] {
+  const data = readJson<{ queries: InputQuery[]; negatives?: InputQuery[] }>(file);
+  const pins = pinnedRepos(), snapshot = snapshotReader(), origin = path.relative(EVAL_DIR, file);
+  const ids = new Set<string>();
+  const sets = [[data.queries, "wording-mismatch"], [data.negatives ?? [], "negative"]] as const;
+  return sets.flatMap(([list, stratum]) => list.map((q): RegistryQuery => {
+    if (!q.id?.trim() || !q.query?.trim() || !q.repo?.trim()) throw new Error(`Missing id, repo or query in ${origin}`);
+    if (ids.has(q.id)) throw new Error(`Duplicate query id: ${q.id}`);
+    ids.add(q.id);
+    const commit = pins[q.repo]?.commit;
+    if (!commit) throw new Error(`Unpinned repository ${q.repo} in ${origin}`);
+    const tree = snapshot({ repo: q.repo, split, commit });
+    const gold = compileGold(q, stratum, tree);
+    return { id: q.id, repo: q.repo, query: q.query, commit, split, stratum, origin, gold,
+      sourceHashes: checkedHashes(tree, gold, q.sourceHashes ?? {}, true) };
+  }));
+}
+
 export function verifySourceHashes(queries: readonly RegistryQuery[]): void {
   const snapshot = snapshotReader();
   for (const q of queries) checkedHashes(snapshot(q), q.gold, q.sourceHashes, false);

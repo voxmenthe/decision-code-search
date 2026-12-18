@@ -1,0 +1,222 @@
+{
+  "confirmDigest": "0120734f1812841679693b2a15505fcd7e35909183ee66970244748fc480ba69",
+  "registryDigest": "0120734f1812841679693b2a15505fcd7e35909183ee66970244748fc480ba69",
+  "designId": "dcs-u20-f2r4-widej6,L-vshared",
+  "designDigest": "0dd7c7a10115b9af3213499b2840ce0384761a98401e18857ca7aa69641d4aa3",
+  "version": "0.1.0",
+  "models": [
+    "gemini-decision-2",
+    "jev-1.14.0"
+  ],
+  "repeats": 1,
+  "status": "completed",
+  "startedAt": "2026-12-18T09:48:54.543Z",
+  "completedAt": "2026-12-18T09:51:19.146Z",
+  "summary": {
+    "summaries": "| Arm | region@1 | file@1 | Δreg W/L (p) | Δfile W/L (p) | abs / fAbs | $/query | p50 ms | p90 ms | esc | top span | new $ | gain (acc/cost%/lat%) |\n|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|\n| dcs-u20-f2r4-widej6 | 12/20 | 17/20 | – | – | 6/6 / 1/20 | $0.000556 | 755 | 2777 | 9 | 58.7 | $0.0145 | – |\n| L-vshared | 14/20 | 17/20 | 2/0 (0.250) | 0/0 (1.000) | 6/6 / 0/20 | $0.000567 | 551 | 2796 | 7 | 51.2 | $0.0137 | +6.62 (5.00/-1.9/27.0) |",
+    "byStratum": [
+      {
+        "arm": "dcs-u20-f2r4-widej6",
+        "byStratum": {
+          "wording-mismatch": {
+            "queries": 20,
+            "positiveQueries": 20,
+            "regionQueries": 20,
+            "negativeQueries": 0,
+            "errors": 0,
+            "fileHit1": {
+              "hits": 17,
+              "total": 20,
+              "rate": 0.85
+            },
+            "fileHit3": {
+              "hits": 18,
+              "total": 20,
+              "rate": 0.9
+            },
+            "fileMrr": 0.8666666666666666,
+            "regionHit1": {
+              "hits": 12,
+              "total": 20,
+              "rate": 0.6
+            },
+            "regionHit3": {
+              "hits": 12,
+              "total": 20,
+              "rate": 0.6
+            },
+            "regionRecall10": {
+              "hits": 12,
+              "total": 21,
+              "rate": 0.5714285714285714
+            },
+            "absenceFlagged": {
+              "hits": 0,
+              "total": 0,
+              "rate": 0
+            },
+            "falseAbsence": {
+              "hits": 1,
+              "total": 20,
+              "rate": 0.05
+            },
+            "meanCostUsd": 0.0004804224000000001,
+            "meanInputTokens": 5078.1,
+            "meanRequests": 2.3,
+            "medianWallMs": 529.2682094027326,
+            "p90WallMs": 2771.178163156836
+          },
+          "negative": {
+            "queries": 6,
+            "positiveQueries": 0,
+            "regionQueries": 0,
+            "negativeQueries": 6,
+            "errors": 0,
+            "fileHit1": {
+              "hits": 0,
+              "total": 0,
+              "rate": 0
+            },
+            "fileHit3": {
+              "hits": 0,
+              "total": 0,
+              "rate": 0
+            },
+            "fileMrr": 0,
+            "regionHit1": {
+              "hits": 0,
+              "total": 0,
+              "rate": 0
+            },
+            "regionHit3": {
+              "hits": 0,
+              "total": 0,
+              "rate": 0
+            },
+            "regionRecall10": {
+              "hits": 0,
+              "total": 0,
+              "rate": 0
+            },
+            "absenceFlagged": {
+              "hits": 6,
+              "total": 6,
+              "rate": 1
+            },
+            "falseAbsence": {
+              "hits": 0,
+              "total": 0,
+              "rate": 0
+            },
+            "meanCostUsd": 0.0008096596666666666,
+            "meanInputTokens": 10097.5,
+            "meanRequests": 4,
+            "medianWallMs": 786.0500795532662,
+            "p90WallMs": 3061.5144335545947
+          }
+        }
+      },
+      {
+        "arm": "L-vshared",
+        "byStratum": {
+          "wording-mismatch": {
+            "queries": 20,
+            "positiveQueries": 20,
+            "regionQueries": 20,
+            "negativeQueries": 0,
+            "errors": 0,
+            "fileHit1": {
+              "hits": 17,
+              "total": 20,
+              "rate": 0.85
+            },
+            "fileHit3": {
+              "hits": 18,
+              "total": 20,
+              "rate": 0.9
+            },
+            "fileMrr": 0.875,
+            "regionHit1": {
+              "hits": 14,
+              "total": 20,
+              "rate": 0.7
+            },
+            "regionHit3": {
+              "hits": 15,
+              "total": 20,
+              "rate": 0.75
+            },
+            "regionRecall10": {
+              "hits": 15,
+              "total": 21,
+              "rate": 0.7142857142857143
+            },
+            "absenceFlagged": {
+              "hits": 0,
+              "total": 0,
+              "rate": 0
+            },
+            "falseAbsence": {
+              "hits": 0,
+              "total": 20,
+              "rate": 0
+            },
+            "meanCostUsd": 0.0004817918,
+            "meanInputTokens": 4906.6,
+            "meanRequests": 2.1,
+            "medianWallMs": 529.340891944719,
+            "p90WallMs": 2789.5771130703924
+          },
+          "negative": {
+            "queries": 6,
+            "positiveQueries": 0,
+            "regionQueries": 0,
+            "negativeQueries": 6,
+            "errors": 0,
+            "fileHit1": {
+              "hits": 0,
+              "total": 0,
+              "rate": 0
+            },
+            "fileHit3": {
+              "hits": 0,
+              "total": 0,
+              "rate": 0
+            },
+            "fileMrr": 0,
+            "regionHit1": {
+              "hits": 0,
+              "total": 0,
+              "rate": 0
+            },
+            "regionHit3": {
+              "hits": 0,
+              "total": 0,
+              "rate": 0
+            },
+            "regionRecall10": {
+              "hits": 0,
+              "total": 0,
+              "rate": 0
+            },
+            "absenceFlagged": {
+              "hits": 6,
+              "total": 6,
+              "rate": 1
+            },
+            "falseAbsence": {
+              "hits": 0,
+              "total": 0,
+              "rate": 0
+            },
+            "meanCostUsd": 0.0008497596666666667,
+            "meanInputTokens": 10498.5,
+            "meanRequests": 4,
+            "medianWallMs": 793.3908034001347,
+            "p90WallMs": 3070.0949811620544
+          }
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,206 @@
+{
+  "note": "Fresh code confirmation set (frontier plan Phase 5), symptom-phrased from upstream fix commits; labelled by reading code at the pinned snapshots, before any search tool saw the queries.",
+  "queries": [
+    {
+      "id": "c2w01",
+      "repo": "caddy",
+      "fixCommit": "098cc69fe",
+      "query": "With backend TLS and the separate health-check port listed as a TLS exception, active health checks still use HTTPS on it and mark backends down",
+      "gt": ["modules/caddyhttp/reverseproxy/healthchecks.go"],
+      "regions": [{ "path": "modules/caddyhttp/reverseproxy/healthchecks.go", "start": 391, "end": 586 }]
+    },
+    {
+      "id": "c2w02",
+      "repo": "caddy",
+      "fixCommit": "b30c01934",
+      "query": "A request for a path such as /page.phpx/extra gets handed to PHP-FPM as the script /page.php, bypassing access rules written for the real file",
+      "gt": ["modules/caddyhttp/reverseproxy/fastcgi/fastcgi.go"],
+      "regions": [{ "path": "modules/caddyhttp/reverseproxy/fastcgi/fastcgi.go", "start": 502, "end": 547 }]
+    },
+    {
+      "id": "c2w03",
+      "repo": "caddy",
+      "fixCommit": "f89626aa5",
+      "query": "With password-hash caching enabled, simultaneous HTTP login attempts for one account can mix up each other's submitted passwords, occasionally letting a wrong password through",
+      "gt": ["modules/caddyhttp/caddyauth/basicauth.go"],
+      "regions": [{ "path": "modules/caddyhttp/caddyauth/basicauth.go", "start": 166, "end": 212 }]
+    },
+    {
+      "id": "c2w04",
+      "repo": "caddy",
+      "fixCommit": "482f86739",
+      "query": "Writing a negative index in a snippet argument placeholder when importing it crashes Caddyfile adaptation with an index-out-of-range panic instead of a warning",
+      "gt": ["caddyconfig/caddyfile/importargs.go"],
+      "regions": [{ "path": "caddyconfig/caddyfile/importargs.go", "start": 98, "end": 155 }]
+    },
+    {
+      "id": "c2w05",
+      "repo": "caddy",
+      "fixCommit": "6cdffe950",
+      "query": "Uploads whose declared Content-Length already exceeds the configured maximum body size still reach downstream handlers instead of being refused with 413 up front",
+      "gt": ["modules/caddyhttp/requestbody/requestbody.go"],
+      "regions": [{ "path": "modules/caddyhttp/requestbody/requestbody.go", "start": 52, "end": 79 }]
+    },
+    {
+      "id": "c2w06",
+      "repo": "hono",
+      "fixCommit": "95431d13f",
+      "query": "With gzip encoding middleware enabled, HEAD requests return no Content-Encoding header even though the same GET request is served gzipped",
+      "gt": ["src/middleware/compress/index.ts"],
+      "regions": [{ "path": "src/middleware/compress/index.ts", "start": 72, "end": 137 }]
+    },
+    {
+      "id": "c2w07",
+      "repo": "hono",
+      "fixCommit": "265f36be6",
+      "query": "When composing middleware that must all succeed, a predicate returning true halts processing: later handlers never run and the app yields the boolean instead of a Response",
+      "gt": ["src/middleware/combine/index.ts"],
+      "regions": [{ "path": "src/middleware/combine/index.ts", "start": 103, "end": 131 }]
+    },
+    {
+      "id": "c2w08",
+      "repo": "hono",
+      "fixCommit": "979ebdfd7",
+      "query": "Serving a file ending in .constructor sends a Content-Type header reading like native JavaScript function source instead of omitting the header",
+      "gt": ["src/utils/mime.ts"],
+      "regions": [{ "path": "src/utils/mime.ts", "start": 6, "end": 17 }]
+    },
+    {
+      "id": "c2w09",
+      "repo": "hono",
+      "fixCommit": "c59d3ddad",
+      "query": "A JSON Web Token whose signature segment has its final base64url character tweaked still passes checks, so several distinct strings are accepted for one signature",
+      "gt": ["src/utils/jwt/jwt.ts"],
+      "regions": [{ "path": "src/utils/jwt/jwt.ts", "start": 109, "end": 207 }]
+    },
+    {
+      "id": "c2w10",
+      "repo": "hono",
+      "fixCommit": "accfec97b",
+      "query": "In the RPC client, filling a relative route's leading path parameter with a slash-prefixed value yields a protocol-relative URL that targets another host",
+      "gt": ["src/client/utils.ts"],
+      "regions": [{ "path": "src/client/utils.ts", "start": 22, "end": 33 }]
+    },
+    {
+      "id": "c2w11",
+      "repo": "tokio",
+      "fixCommit": "3f0ffc85f",
+      "query": "A length-prefixed decoder that keeps the length header in output frames can emit empty frames endlessly when a peer declares a zero or too-small length",
+      "gt": ["tokio-util/src/codec/length_delimited.rs"],
+      "regions": [{ "path": "tokio-util/src/codec/length_delimited.rs", "start": 504, "end": 569 }]
+    },
+    {
+      "id": "c2w12",
+      "repo": "tokio",
+      "fixCommit": "5f29125d0",
+      "query": "Gathering a stream of fallible items into a Result-wrapped vector allocates a huge buffer upfront from the stream's size hint, even when the first item is an error",
+      "gt": ["tokio-stream/src/stream_ext/collect.rs"],
+      "regions": [{ "path": "tokio-stream/src/stream_ext/collect.rs", "start": 300, "end": 308 }]
+    },
+    {
+      "id": "c2w13",
+      "repo": "tokio",
+      "fixCommit": "cf5041bb1",
+      "query": "After an async disk write returns, querying the open handle's size reports the previous length, because the buffered write is still running in the background",
+      "gt": ["tokio/src/fs/file.rs"],
+      "regions": [{ "path": "tokio/src/fs/file.rs", "start": 456, "end": 463 }]
+    },
+    {
+      "id": "c2w14",
+      "repo": "tokio",
+      "fixCommit": "6470b5e4b",
+      "query": "If one task's waker panics as the last participant arrives at a rendezvous point, every later group passes through instantly without blocking for the others",
+      "gt": ["tokio/src/sync/barrier.rs"],
+      "regions": [{ "path": "tokio/src/sync/barrier.rs", "start": 139, "end": 203 }]
+    },
+    {
+      "id": "c2w15",
+      "repo": "tokio",
+      "fixCommit": "d241e4b51",
+      "query": "Tasks queueing on an async mutex or semaphore can be served out of arrival order when an earlier contender has exhausted its cooperative scheduling budget",
+      "gt": ["tokio/src/sync/batch_semaphore.rs"],
+      "regions": [{ "path": "tokio/src/sync/batch_semaphore.rs", "start": 641, "end": 684 }]
+    },
+    {
+      "id": "c2w16",
+      "repo": "kubernetes",
+      "fixCommit": "82dead7c8",
+      "query": "Scheduler preemption treats a disruption budget with an empty selector as protecting nothing, so it evicts unlabeled or namespace-wide budgeted pods beyond the allowed disruptions",
+      "gt": ["pkg/scheduler/framework/preemption/util.go"],
+      "regions": [{ "path": "pkg/scheduler/framework/preemption/util.go", "start": 191, "end": 251 }]
+    },
+    {
+      "id": "c2w17",
+      "repo": "kubernetes",
+      "fixCommit": "9edf2d2d4",
+      "query": "Orphaned pods from a deleted Job stay stuck with their tracking finalizer forever if the bulk cleanup pass fails to patch them once, since failures aren't retried",
+      "gt": ["pkg/controller/job/job_controller.go"],
+      "regions": [
+        { "path": "pkg/controller/job/job_controller.go", "start": 815, "end": 835 },
+        { "path": "pkg/controller/job/job_controller.go", "start": 726, "end": 737 }
+      ]
+    },
+    {
+      "id": "c2w18",
+      "repo": "kubernetes",
+      "fixCommit": "d0374e810",
+      "query": "Lossy conversion of a zero resource amount carrying a very large decimal scale into a floating-point number yields NaN instead of 0",
+      "gt": ["staging/src/k8s.io/apimachinery/pkg/api/resource/quantity.go"],
+      "regions": [{ "path": "staging/src/k8s.io/apimachinery/pkg/api/resource/quantity.go", "start": 512, "end": 528 }]
+    },
+    {
+      "id": "c2w19",
+      "repo": "kubernetes",
+      "fixCommit": "5820e8b08",
+      "query": "kubectl top pod with totals enabled and swap usage shown prints the summary separator and total values shifted under the wrong columns",
+      "gt": ["staging/src/k8s.io/kubectl/pkg/metricsutil/metrics_printer.go"],
+      "regions": [{ "path": "staging/src/k8s.io/kubectl/pkg/metricsutil/metrics_printer.go", "start": 264, "end": 282 }]
+    },
+    {
+      "id": "c2w20",
+      "repo": "kubernetes",
+      "fixCommit": "bb835c3f6",
+      "query": "With DRA, kubelet crashes on an assignment to a nil map at the first device health update after restarting from a saved state file containing null",
+      "gt": ["pkg/kubelet/cm/dra/healthinfo.go"],
+      "regions": [{ "path": "pkg/kubelet/cm/dra/healthinfo.go", "start": 73, "end": 96 }]
+    }
+  ],
+  "negatives": [
+    {
+      "id": "c2n01",
+      "repo": "caddy",
+      "query": "Where does the server look up a client's country in a GeoIP database to allow or block requests by region?",
+      "absenceEvidence": "rg -i -e 'geoip|maxmind|geolite' . -> 1 file / 1 line, only modules/caddyhttp/encode/testdata/caddy_config_http_servers.json (single-line JSON test fixture listing external third-party plugins such as github.com/zhangjiayin/caddy-geoip2), 0 matches in any code; rg -i -e 'country|countries' . -> same single fixture line only, 0 in code; rg -i -e 'mmdb|ip2location|ip2country' . -> same single fixture line only, 0 in code"
+    },
+    {
+      "id": "c2n02",
+      "repo": "caddy",
+      "query": "Which handler screens incoming requests against OWASP Core Rule Set firewall signatures and blocks malicious payloads?",
+      "absenceEvidence": "rg -i -e 'modsecurity|coraza|owasp' . -> 1 file / 1 line, only the plugin-catalog JSON fixture modules/caddyhttp/encode/testdata/caddy_config_http_servers.json (external github.com/corazawaf/coraza-caddy entry), 0 in code; rg -i -e 'web application firewall|\\bwaf\\b' . -> same single fixture line only, 0 in code; rg -i -e 'anomaly scor|attack signature|paranoia level|core rule ?set' . -> 0 matches"
+    },
+    {
+      "id": "c2n03",
+      "repo": "hono",
+      "query": "Where does the framework keep server-side user sessions in Redis or another store, looked up by a session-ID cookie?",
+      "absenceEvidence": "rg -i -e 'redis|memcache|kv ?store' . -> 0 matches; rg -i -e 'session ?store|sessionid|session_id|session-id' . -> 0 matches; rg -i -e 'getSession|setSession|destroySession' . -> 0 matches; rg -i -e 'session' . -> 12 files / 44 lines, all tests (a JSX context named SessionContext, cookies named 'session'), the 'CMCD-Session' header name, the 'mediasession' permissions-policy token and an AWS Lambda type field, none a session store"
+    },
+    {
+      "id": "c2n04",
+      "repo": "tokio",
+      "query": "Where does the runtime implement a QUIC transport with multiplexed encrypted streams over UDP?",
+      "absenceEvidence": "rg -i -e '\\bquic\\b' . -> 0 matches; rg -i -e 'http/?3|\\bh3\\b' . -> 0 matches; rg -i -e '0-rtt|congestion control|connection migration' . -> 0 matches"
+    },
+    {
+      "id": "c2n05",
+      "repo": "tokio",
+      "query": "How do I spawn a task with a higher priority so the scheduler polls it before ordinary tasks?",
+      "absenceEvidence": "rg -i -e 'task priority|spawn_with_priority|high.priority|low.priority' . -> 0 matches; rg -i -e 'enum Priority|struct Priority|fn priority|set_priority|with_priority' . -> 1 line, tokio/tests/io_async_fd.rs test fn priority_event_on_oob_data (epoll PRIORITY readiness, not task scheduling); rg -i -e 'priorit' . -> 10 files / 53 lines, all RwLock/watch fairness docs, the global-queue interval docs in runtime/builder.rs, epoll PRIORITY interest, bench comments and CHANGELOG/SECURITY text, no per-task priority API"
+    },
+    {
+      "id": "c2n06",
+      "repo": "kubernetes",
+      "query": "Where does the scheduler weigh grid carbon intensity or electricity prices when choosing which node runs a pod?",
+      "absenceEvidence": "rg -i -e 'carbon' . -> 1 file / 2 lines, hack/testdata/invalid-rc-with-empty-args.yaml (container image name banno/carbon-relay), 0 in code; rg -i -e 'electricity|energy.?price|power.?price' . -> 0 matches; rg -i -e 'carbon.?(aware|intensity|footprint)|grid.?intensity|green.?energy|\\bco2\\b' . -> 0 matches (whole tree including vendor/)"
+    }
+  ]
+}

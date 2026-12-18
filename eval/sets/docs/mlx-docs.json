@@ -1,0 +1,319 @@
+{
+  "corpus": "mlx-docs",
+  "searchRoot": "/Volumes/bdrive/repos/demoml/JEV-EXPERIMENTS/decision-code-search/.work/repos/mlx-docs",
+  "note": "Read guide pages (usage/, dev/, install, examples/) and individual Python API pages in full, picked one smallest heading section per question across 19 files (max 2 per file), then verified uniqueness and absence with rg.",
+  "queries": [
+    {
+      "id": "md01",
+      "kind": "positive",
+      "style": "mismatch",
+      "query": "My training loop is slow because I force results to materialize after every single arithmetic step; how often should I actually do that?",
+      "gold": [
+        {
+          "path": "usage/lazy_evaluation.md",
+          "start": 63,
+          "end": 142,
+          "heading": "When to Evaluate"
+        }
+      ],
+      "why": "Explains the fixed per-graph-evaluation overhead and recommends calling eval() once per outer-loop iteration, with an example training loop."
+    },
+    {
+      "id": "md02",
+      "kind": "positive",
+      "style": "mismatch",
+      "query": "Why does reading an element past the end of an array silently give garbage instead of raising an error?",
+      "gold": [
+        {
+          "path": "usage/indexing.md",
+          "start": 64,
+          "end": 84,
+          "heading": "Differences from NumPy"
+        }
+      ],
+      "why": "States that indexing does no bounds checking (out-of-bounds is undefined behavior) because exceptions cannot propagate from the GPU."
+    },
+    {
+      "id": "md03",
+      "kind": "positive",
+      "style": "mismatch",
+      "query": "I append intermediate results to an outside list inside my graph-fused function, and printing that list afterwards crashes; what should I do?",
+      "gold": [
+        {
+          "path": "usage/compile.md",
+          "start": 170,
+          "end": 296,
+          "heading": "Pure Functions"
+        }
+      ],
+      "why": "Shows the placeholder-array crash from side effects in compiled functions and the fixes: return the state or use compile's outputs=/inputs= capture."
+    },
+    {
+      "id": "md04",
+      "kind": "positive",
+      "style": "mismatch",
+      "query": "Our HPC batch system spawns all the worker processes itself; what does each process need set so the multi-node communication still initializes?",
+      "gold": [
+        {
+          "path": "usage/distributed.md",
+          "start": 496,
+          "end": 569,
+          "heading": "Distributed Without `mlx.launch`"
+        }
+      ],
+      "why": "Lists the environment variables (MLX_RANK, MLX_HOSTFILE, MLX_JACCL_COORDINATOR, NCCL_HOST_IP, etc.) each backend needs when not using mlx.launch."
+    },
+    {
+      "id": "md05",
+      "kind": "positive",
+      "style": "mismatch",
+      "query": "How do I make the C++ build of the framework as small as possible to ship inside my app?",
+      "gold": [
+        {
+          "path": "install.md",
+          "start": 202,
+          "end": 228,
+          "heading": "Binary Size Minimization"
+        }
+      ],
+      "why": "Gives MinSizeRel/shared-lib CMake flags, disabling CPU/safetensors/GGUF, and MLX_METAL_JIT to shrink the Metal library."
+    },
+    {
+      "id": "md06",
+      "kind": "positive",
+      "style": "natural",
+      "query": "pip install mlx says no matching distribution found even though my macOS and Python versions meet the requirements",
+      "gold": [
+        {
+          "path": "install.md",
+          "start": 63,
+          "end": 77,
+          "heading": "Troubleshooting"
+        }
+      ],
+      "why": "Explains this is caused by a non-native (i386/Rosetta) Python and how to check platform.processor() and switch to a native Python."
+    },
+    {
+      "id": "md07",
+      "kind": "positive",
+      "style": "mismatch",
+      "query": "How can I get printf-style messages out of my own GPU shader code while developing, and where do they show up?",
+      "gold": [
+        {
+          "path": "dev/metal_logging.md",
+          "start": 1,
+          "end": 43,
+          "heading": "Metal Logging"
+        }
+      ],
+      "why": "Describes building in debug mode, using mlx::os_log in kernel source, and setting MTL_LOG_LEVEL / MTL_LOG_TO_STDERR to see the messages."
+    },
+    {
+      "id": "md08",
+      "kind": "positive",
+      "style": "natural",
+      "query": "How can my custom Metal kernel read non-contiguous input arrays directly using their strides instead of copying them to row-major first?",
+      "gold": [
+        {
+          "path": "dev/custom_metal_kernels.md",
+          "start": 99,
+          "end": 150,
+          "heading": "Using Shape/Strides"
+        }
+      ],
+      "why": "Shows setting ensure_row_contiguous=False and using the auto-passed inp_shape/inp_strides/inp_ndim with elem_to_loc to index strided inputs."
+    },
+    {
+      "id": "md09",
+      "kind": "positive",
+      "style": "mismatch",
+      "query": "When I serialize a function for a few different argument combinations, the model weights get duplicated in each file; how do I avoid that?",
+      "gold": [
+        {
+          "path": "usage/export.md",
+          "start": 178,
+          "end": 213,
+          "heading": "Exporting Multiple Traces"
+        },
+        {
+          "path": "python/_autosummary/mlx.core.exporter.md",
+          "start": 1,
+          "end": 36,
+          "heading": "mlx.core.exporter"
+        }
+      ],
+      "why": "The guide section shows using the exporter() context manager to write multiple traces to one file so constant data is saved once; the exporter API page documents the same capability."
+    },
+    {
+      "id": "md10",
+      "kind": "positive",
+      "style": "natural",
+      "query": "Why doesn't the all-to-sharded linear layer gather its outputs automatically in tensor parallel models?",
+      "gold": [
+        {
+          "path": "examples/tensor_parallelism.md",
+          "start": 82,
+          "end": 112,
+          "heading": "Useful Design Choices"
+        }
+      ],
+      "why": "Explains that AllToShardedLinear output feeds directly into ShardedToAllLinear, so skipping the gather avoids an intermediate communication step."
+    },
+    {
+      "id": "md11",
+      "kind": "positive",
+      "style": "mismatch",
+      "query": "My backward pass runs out of memory on long sequences; can I trade extra compute for lower memory use?",
+      "gold": [
+        {
+          "path": "python/_autosummary/mlx.core.checkpoint.md",
+          "start": 1,
+          "end": 24,
+          "heading": "mlx.core.checkpoint"
+        }
+      ],
+      "why": "checkpoint() wraps a callable to recompute intermediate states during gradient computation, reducing memory at the cost of extra computation."
+    },
+    {
+      "id": "md12",
+      "kind": "positive",
+      "style": "mismatch",
+      "query": "How do I stop macOS from paging out my large model's weights between generation requests so latency stays low?",
+      "gold": [
+        {
+          "path": "python/_autosummary/mlx.core.set_wired_limit.md",
+          "start": 1,
+          "end": 42,
+          "heading": "mlx.core.set\\_wired\\_limit"
+        }
+      ],
+      "why": "set_wired_limit() sets how many bytes are kept resident in memory, with notes on the sysctl system limit and device_info()."
+    },
+    {
+      "id": "md13",
+      "kind": "positive",
+      "style": "mismatch",
+      "query": "Adding into an array at repeated positions only counts one contribution per position; how do I make every duplicate accumulate?",
+      "gold": [
+        {
+          "path": "python/_autosummary/mlx.core.array.at.md",
+          "start": 1,
+          "end": 43,
+          "heading": "mlx.core.array.at"
+        }
+      ],
+      "why": "Explains that x[idx] += y ignores all but one update for repeated indices and that x.at[idx].add(y) applies all of them."
+    },
+    {
+      "id": "md14",
+      "kind": "positive",
+      "style": "mismatch",
+      "query": "My regression network predicts both a mean and an uncertainty for each target; which built-in training objective handles that?",
+      "gold": [
+        {
+          "path": "python/nn/_autosummary_functions/mlx.nn.losses.gaussian_nll_loss.md",
+          "start": 1,
+          "end": 39,
+          "heading": "mlx.nn.losses.gaussian\\_nll\\_loss"
+        }
+      ],
+      "why": "gaussian_nll_loss takes predicted means (inputs), targets and predicted variances (vars) and computes the Gaussian negative log likelihood."
+    },
+    {
+      "id": "md15",
+      "kind": "positive",
+      "style": "natural",
+      "query": "How can I override the gradient and vmap behavior of a Python function with my own definitions?",
+      "gold": [
+        {
+          "path": "python/_autosummary/mlx.core.custom_function.md",
+          "start": 1,
+          "end": 89,
+          "heading": "mlx.core.custom\\_function"
+        }
+      ],
+      "why": "custom_function is a decorator whose .vjp, .jvp and .vmap methods register custom transformations used instead of the defaults."
+    },
+    {
+      "id": "md16",
+      "kind": "positive",
+      "style": "natural",
+      "query": "How do I move the zero-frequency bin to the middle of my FFT output array?",
+      "gold": [
+        {
+          "path": "python/_autosummary/mlx.core.fft.fftshift.md",
+          "start": 1,
+          "end": 24,
+          "heading": "mlx.core.fft.fftshift"
+        }
+      ],
+      "why": "fftshift shifts the zero-frequency component to the center of the spectrum over the given axes."
+    },
+    {
+      "id": "md17",
+      "kind": "positive",
+      "style": "natural",
+      "query": "How can I dump the unevaluated compute graph behind an array to a DOT file for visualization?",
+      "gold": [
+        {
+          "path": "python/_autosummary/mlx.core.export_to_dot.md",
+          "start": 1,
+          "end": 33,
+          "heading": "mlx.core.export\\_to\\_dot"
+        }
+      ],
+      "why": "export_to_dot writes a DOT graph including all unevaluated inputs of the given output arrays, with optional names for nodes."
+    },
+    {
+      "id": "md18",
+      "kind": "positive",
+      "style": "natural",
+      "query": "How do I combine a linear warmup schedule with cosine decay for the optimizer learning rate?",
+      "gold": [
+        {
+          "path": "python/optimizers/_autosummary/mlx.optimizers.join_schedules.md",
+          "start": 1,
+          "end": 35,
+          "heading": "mlx.optimizers.join\\_schedules"
+        }
+      ],
+      "why": "join_schedules chains schedules at given step boundaries; its example joins linear_schedule warmup with cosine_decay for Adam."
+    },
+    {
+      "id": "md19",
+      "kind": "positive",
+      "style": "natural",
+      "query": "Which data types are supported, and do float64 arrays work on the GPU?",
+      "gold": [
+        {
+          "path": "python/data_types.md",
+          "start": 1,
+          "end": 48,
+          "heading": "Data Types"
+        }
+      ],
+      "why": "Tables every supported Dtype with byte sizes and notes that float64 only works with CPU operations and raises on the GPU."
+    },
+    {
+      "id": "md20",
+      "kind": "negative",
+      "style": "natural",
+      "query": "Is there automatic loss scaling for float16 training to keep small gradients from underflowing to zero?",
+      "absenceEvidence": "Ran from the corpus root: rg -i -n 'mixed.precision|autocast|automatic mixed' . (0 hits); rg -i -n 'loss.scal|grad.?scaler|loss_scale|scale the loss' . (1 hit: usage/lazy_evaluation.md:114 'adding the loss scalar to a list', unrelated); rg -i -n 'underflow|half.precision|fp16' . (1 hit: usage/lazy_evaluation.md:60 loading weights_fp16.safetensors, unrelated). Nothing documents loss scaling or mixed-precision training."
+    },
+    {
+      "id": "md21",
+      "kind": "negative",
+      "style": "natural",
+      "query": "How do I accumulate gradients over several micro-batches before taking a single optimizer step?",
+      "absenceEvidence": "Ran from the corpus root: rg -i -n 'accumulate (the )?grad|gradient.accum|accum_steps' . (0 hits); rg -i -n 'micro.?batch|several (mini-?)?batches|multiple (mini-?)?batches' . (0 hits); rg -i -n 'accumulat' . (5 hits: mlx.utils.tree_reduce.md reducer accumulator and mlx.nn.RMSNorm.md 32-bit accumulation note, neither about gradient accumulation). No page describes accumulating gradients across batches."
+    },
+    {
+      "id": "md22",
+      "kind": "negative",
+      "style": "natural",
+      "query": "How do I log training loss and metrics to TensorBoard or Weights & Biases during training?",
+      "absenceEvidence": "Ran from the corpus root: rg -i -n 'tensorboard|summarywriter' . (0 hits); rg -i -n 'wandb|weights (&|and) biases|mlflow' . (0 hits); rg -i -n 'dashboard|experiment track|log(ging)? (training |the )?(metrics|loss)' . (0 hits). The only logging docs (dev/metal_logging.md) cover GPU shader os_log output, not experiment tracking."
+    }
+  ]
+}

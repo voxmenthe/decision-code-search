@@ -78,6 +78,34 @@ reads the `ledger-caps` JSON block below and refuses to send past any cap.
       "gemini-decision-2"
     ],
     "allowedSplits": ["stress"]
+  },
+  "frontier-1-jev116-calibration": {
+    "maxInputTokens": 6000000,
+    "maxCostUsd": 0.06,
+    "maxRequestTokens": 110000,
+    "allowedModels": ["jev-1.16.0"],
+    "allowedSplits": ["dev"]
+  },
+  "frontier-2-code-dev": {
+    "maxInputTokens": 15000000,
+    "maxCostUsd": 0.8,
+    "maxRequestTokens": 110000,
+    "allowedModels": ["gemini-decision-2", "jev-1.14.0", "jev-1.16.0"],
+    "allowedSplits": ["dev"]
+  },
+  "frontier-3-docs-dev": {
+    "maxInputTokens": 2500000,
+    "maxCostUsd": 0.25,
+    "maxRequestTokens": 110000,
+    "allowedModels": ["gemini-decision-2", "jev-1.14.0"],
+    "allowedSplits": ["dev"]
+  },
+  "frontier-4-confirm": {
+    "maxInputTokens": 1500000,
+    "maxCostUsd": 0.15,
+    "maxRequestTokens": 110000,
+    "allowedModels": ["gemini-decision-2", "jev-1.14.0"],
+    "allowedSplits": ["confirm"]
   }
 }
 ```
@@ -249,3 +277,202 @@ reads the `ledger-caps` JSON block below and refuses to send past any cap.
   - **Diagnostic root cause of the `region@1` gap (strictly post-mortem, zero re-tuning):** Of the 14 missed `region@1` draws (7 queries × 2 repeats), **12/14 (6/7 queries)** already had the exact gold file at rank 1 (`rightFileWrongRegion`), **10/14** did not escalate because an adjacent chunk in that right file scored `>= 0.15`, and **12/14** never had the gold region inside `dcs`'s judged top-10 — directly reflecting Round 1's aggressive `maxRegions = 4` (`2` regions/file) budget vs `csj`'s 24 regions.
   - **Linux stress test (10 queries × 1 repeat, non-gated, labeled top-level subsystem):** `dcs` **`7/10` reg@1** vs `csj` `5/10` (`3W/1L`, `p = 0.3125`), `9/10` vs `9/10` file@1, `1/10` vs `0/10` fAbs, `$0.000502` vs `$0.000650` (**`-22.74%` savings**), warm p50 `1,319.1 ms` vs `1,226.2 ms` (`1.08×`).
   - **Evidence:** `eval/CONFIRM-REPORT.md`, `eval/confirm-receipt.json`, `.work/batch-4-confirm/summary.json`, `.work/batch-4-stress/summary.json`.
+
+---
+
+## Frontier 1 — Jev 1.16 calibration (`frontier-1-jev116-calibration`, preregistered 2026-12-18)
+
+Plan: four-axis frontier plan, Phase 1 (Jev 1.16 calibration).
+
+- **Question:** On the exact Batch 1 calibration states (12 dev queries; nested card states 16 ⊂ 64 ⊂ 256 ⊂ whole/1000, nested region states 6 ⊂ 12 ⊂ 24 ⊂ 48; `yesno`, `choice16`, `score4`; repeats), how does `jev-1.16.0` compare with the stored `gemini-decision-2` and `jev-1.14.0` answers on routing gold@1 and AUC by state size, verdict accuracy, test–retest jitter, and latency?
+- **Preregistered predictions:**
+  1. Jev 1.16 matches or beats Jev 1.14 on routing (choice16 gold@1 ≥ 90%) and degrades less at the 256-card and whole-repo sizes (the release claims better long-context handling).
+  2. Jev 1.16 does not reach Gemini D2's 100% gold@1 / 1.000 AUC at every size.
+  3. Jev 1.16 keeps Jev's latency advantage (fixed cost per request well under Gemini's ~207 ms).
+- **Decision rule:** If Jev 1.16 is dominated by Jev 1.14 (worse discrimination at every size, same price), drop it. Otherwise it gets dev stage trials in Frontier 2: escalation always; route/verdict only if its routing gold@1 and AUC are within 0.02 AUC / 1 query of Gemini at the 16–64-card sizes.
+- **Noise floor:** n = 10 positives; ~0.03 AUC resolution (Batch 1).
+- **Hard caps:** 6,000,000 input tokens, $0.30 (standard price), 110,000 tokens/request, `dev` only, `jev-1.16.0` only.
+
+## Frontier 2 — code levers on dev (`frontier-2-code-dev`, preregistered 2026-12-18)
+
+Plan: §6.1, §6.3, §6.4 and §7 Phases 2 and 4. Runs `node eval/cli.ts frontier`, which drives the product policy core through the response cache, so only requests no earlier run sent are paid.
+
+- **Question:** Which single levers move v0.1.0 (`dcs-u20-f2r4-widej6`) on dev `region@1` / `file@1`, cost, and latency: verdict budget shape (`f2r6`, `f2r8`, `f1r4`, `f1r6`, `f3r6`), anchored short-hit expansion, in-file widening, route-state size (`u16`, `u12`), shorter route questions, shorter regions, and `jev-1.16.0` for escalation or route?
+- **Preregistered predictions:**
+  1. Widening the verdict budget (`f2r6`/`f2r8`) gains 2–4 `region@1` net, mostly on right-file misses, at +15–35% cost.
+  2. `f1r4`/`f1r6` lose `file@1` (the second file is often the owner when the first is a caller).
+  3. `u16` is within one query of v0.1.0 on both metrics at ~8–10% lower cost; `u12` loses at least one `file@1`.
+  4. `jev-1.16.0` for escalation is within noise of `jev-1.14.0` on accuracy.
+  5. Jev 1.16 for route is cheaper and faster but loses ≥ 2 `file@1` to Gemini.
+- **Decision rule:** Plan §2.2 (admissibility + exchange rate) and §2.3 (Jev main-path bar). Gemini arms run once (deterministic); Jev arms get a repeat on queries whose top result differs from the Gemini arm before any Jev claim.
+- **Noise floor:** 96 region queries / 142 file positives; a paired sign test needs about 6W/0L or 9W/2L to reach p < 0.05. Dev has been tuned on through four batches, so dev gains are provisional until the new confirmation set.
+- **Hard caps:** 15,000,000 input tokens, $1.20, 110,000 tokens/request, `dev` only; `gemini-decision-2`, `jev-1.14.0`, `jev-1.16.0`.
+
+### Frontier program budget (set by the user 2026-12-18)
+
+The whole four-axis effort may spend at most **$3.00 settled across all providers**, and only where
+a run can tell approaches apart. Caps are lowered so that settled spend of closed batches plus the
+caps of open batches stays at or under $3.00: `frontier-1` is closed at its $0.053 settled
+(cap 0.06); `frontier-2` drops from $1.20 to $0.80; `frontier-3-docs-dev` gets $0.25. The confirmation
+batches get the remainder only if needed (about $0.10 expected).
+
+### Frontier 1 — outcome (2026-12-18, $0.053 settled, 107 requests)
+
+All three predictions held. On identical Batch 1 states, `jev-1.16.0` routes at 0.9 gold@1 at every
+card-state size (AUC 0.973 / 0.980 / 0.993 / 0.993 at 16 / 64 / 256 / whole), where `jev-1.14.0` fell
+to 0.8 past 16 cards; yes/no 0.90 and choice16 0.925 (1.14: 0.825 / 0.90); regions at 48: 0.9;
+test–retest top-1 0.917 (1.14: 1.0); fixed latency about 93 ms (Gemini about 207 ms in Batch 1).
+Gemini D2 stays at 1.0 everywhere. **Decision:** Jev 1.16 is not dominated, so it got dev stage
+trials. **Deviation:** the rule admitted route/verdict trials only within 0.02 AUC / 1 query of
+Gemini at 16–64 cards; at 16 cards the AUC gap was 0.027. The route and verdict trials ran anyway as
+exploratory arms (about $0.10), and §2.3 still decides.
+
+### Frontier 2 — outcome (2026-12-18, $0.685 settled)
+
+Scored with plan §2.2 (weighted gain over v0.1.0; `eval/lib/frontier.ts` `gainOver`).
+
+| Arm | region@1 | file@1 | fAbs | $/query | p50 ms | gain |
+|---|---:|---:|---:|---:|---:|---:|
+| v0.1.0 `dcs-u20-f2r4-widej6` | 79/96 | 128/142 | 4 | 0.000567 | 563 | – |
+| `f2r6` | 81 | 132 | 3 | 0.000643 | 593 | +0.76 |
+| `L` = `f2r6` + shared route task | 82 | 131 | 2 | 0.000611 | 585 | +1.58 |
+| **`L-vshared`** = `L` + shared verdict task | **83** | **131** | **0** | **0.000571** | **575** | **+2.92** |
+| `L-routej16c16` (Jev 1.16 choice16 route) | 81 | 132 | 2 | 0.000500 | 514 | +4.22 vs v0.1.0, +2.46 vs `L`, region −1 |
+| `L-verdictj16` | 81 | 126 | 1 | 0.000364 | 509 | inadmissible |
+| `L-escj16` | 80 | 129 | 3 | 0.000610 | 585 | −1.73 vs `L` |
+
+Predictions: (1) widening held: `f2r6` +2 region net at +13% cost, `f2r8` +3 at +30%; (2) held:
+`f1r4` −5 file@1, `f1r6` −1; (3) failed for `u16` (−3 region@1), held for `u12` (−4 file@1); (4) Jev
+1.16 escalation is within sign-test noise but lower on both metrics at the same $0.042/M price, so it
+is dropped; (5) held for the yes/no route (−2 file@1), failed for choice16 (+1 file@1, −1 region@1).
+Escalation thresholds 0.10 / 0.25 were within ±0.4 of 0.15; turning escalation off is inadmissible.
+Shortening regions to 60 lines and anchored short-hit expansion did not help.
+
+**Jev 1.16 main path (§2.3): fails.** The best Jev route arm is +2.46 over the Gemini-only leader
+with a one-query region@1 loss; the bar is no loss and ≥ 3.0. **Deviation:** the preregistered Jev
+repeat on disagreeing queries was skipped, because recovering the lost query still leaves the gain
+under 3.0, so the repeat cannot change the decision. **Exploratory levers added after
+preregistration:** shared route task and shared verdict task (state the rubric once, ask
+"Answer the task for uN" / "Score uN"). Dev gains are provisional until confirmation.
+
+**All Frontier 2 arms on dev** (replayed from the stored traces at $0; gain is §2.2 over v0.1.0;
+✗ marks an admissibility failure):
+
+| Arm | region@1 | file@1 | abs / fAbs | $/query | p50 ms | esc | top span | gain (acc pts / cost % / latency %) |
+|---|---:|---:|---:|---:|---:|---:|---:|---|
+| dcs-u20-f2r4-widej6 | 79/96 | 128/142 | 15/15 / 4/142 | $0.000567 | 563 | 42 | 45.5 | – |
+| v-f2r6 | 81/96 | 132/142 | 15/15 / 3/142 | $0.000643 | 593 | 33 | 46.9 | +0.76 (2.45/-13.4/-5.3) |
+| v-f2r8 | 82/96 | 131/142 | 14/15 / 3/142 | $0.000739 | 618 | 31 | 46.8 | -1.06 (2.62/-30.3/-9.8) |
+| v-f3r6 | 81/96 | 130/142 | 15/15 / 2/142 | $0.000639 | 592 | 31 | 46.3 | +0.13 (1.75/-12.7/-5.1) |
+| v-f1r4 | 78/96 | 123/142 | 15/15 / 3/142 | $0.000558 | 560 | 41 | 45.2 | -2.10 (-2.28/1.6/0.5) ✗ agent-tasks fileHit1 -2, wording-mismatch regionHit1 -2, wording-mismatch fileHit1 -2 |
+| v-f1r6 | 77/96 | 127/142 | 14/15 / 3/142 | $0.000643 | 596 | 36 | 45.4 | -3.11 (-1.39/-13.3/-5.8) ✗ regression regionHit1 -2 |
+| v-u16 | 76/96 | 127/142 | 15/15 / 3/142 | $0.000520 | 546 | 39 | 46.0 | -0.89 (-1.91/8.2/3.0) ✗ wording-mismatch fileHit1 -2 |
+| v-u12 | 74/96 | 124/142 | 15/15 / 4/142 | $0.000487 | 533 | 41 | 46.5 | -2.24 (-4.01/14.1/5.4) ✗ csj-misses regionHit1 -2, wording-mismatch regionHit1 -2, wording-mismatch fileHit1 -3 |
+| v-anchor | 79/96 | 128/142 | 15/15 / 4/142 | $0.000567 | 563 | 42 | 45.3 | +0.00 (0.00/0.0/0.0) |
+| v-f2r6-anchor | 81/96 | 131/142 | 15/15 / 3/142 | $0.000643 | 593 | 33 | 47.2 | +0.41 (2.10/-13.4/-5.3) |
+| v-f2r6-qshort | 81/96 | 130/142 | 15/15 / 2/142 | $0.000617 | 586 | 33 | 47.5 | +0.60 (1.75/-8.8/-4.0) |
+| v-f2r6-qshared | 82/96 | 131/142 | 15/15 / 2/142 | $0.000611 | 585 | 31 | 46.1 | +1.58 (2.62/-7.8/-3.9) |
+| v-f2r6-r60 | 81/96 | 130/142 | 15/15 / 3/142 | $0.000621 | 587 | 32 | 42.9 | +0.50 (1.75/-9.6/-4.3) |
+| v-f2r8-r60 | 82/96 | 132/142 | 15/15 / 3/142 | $0.000717 | 612 | 31 | 42.2 | -0.25 (2.97/-26.4/-8.6) |
+| L | 82/96 | 131/142 | 15/15 / 2/142 | $0.000611 | 585 | 31 | 46.1 | +1.58 (2.62/-7.8/-3.9) |
+| L-noesc | 77/96 | 127/142 | 15/15 / 7/142 | $0.000516 | 557 | 0 | 45.7 | -0.42 (-1.39/9.1/1.0) ✗ wording-mismatch regionHit1 -2, wording-mismatch fileHit1 -2, false absence |
+| L-esc10 | 81/96 | 132/142 | 15/15 / 2/142 | $0.000598 | 581 | 27 | 45.6 | +1.69 (2.45/-5.5/-3.2) |
+| L-esc25 | 82/96 | 131/142 | 15/15 / 2/142 | $0.000622 | 589 | 35 | 46.2 | +1.34 (2.62/-9.7/-4.6) |
+| L-escj16 | 80/96 | 129/142 | 15/15 / 3/142 | $0.000610 | 585 | 31 | 45.8 | -0.15 (0.87/-7.6/-3.9) |
+| L-routej16 | 81/96 | 129/142 | 15/15 / 1/142 | $0.000498 | 530 | 33 | 47.1 | +3.00 (1.39/12.1/5.9) |
+| L-routej16c16 | 81/96 | 132/142 | 15/15 / 2/142 | $0.000500 | 514 | 32 | 46.1 | +4.22 (2.45/11.9/8.7) |
+| L-verdictj16 | 81/96 | 126/142 | 14/15 / 1/142 | $0.000364 | 509 | 26 | 45.7 | +4.56 (0.34/35.8/9.6) ✗ wording-mismatch regionHit1 -2, wording-mismatch fileHit1 -2 |
+| L-vshared | 83/96 | 131/142 | 15/15 / 0/142 | $0.000571 | 575 | 26 | 44.3 | +2.92 (3.14/-0.8/-2.2) |
+
+## Frontier 3 — docs levers on docs dev (`frontier-3-docs-dev`, preregistered 2026-12-18)
+
+Plan §5, §6.2, §7 Phase 3. Runs `node eval/cli.ts docs --split dev`.
+
+- **Set:** `eval/sets/docs/dspy-docs.json` and `mlx-docs.json`: 44 queries (38 positives: 22
+  wording-mismatch, 16 natural; 6 negatives), labelled from reading before any search tool saw them.
+- **Free evidence (before spend):** `sgrep` alone 16/38 `section@1`, 21/38 file@1; `dcs --mode lexical`
+  20/38, 24/38. Gold file is in the union@20 shortlist 38/38 but in its top 2 only 23/38, so routing
+  decides. With perfect routing at `f2r6`, the gold section is a candidate 37/38 with code-shaped
+  windows and 36/38 with heading sections (after fixing sections to credit every sgrep hit they
+  overlap, not only the hit's midpoint), at 46 vs 33 mean lines.
+- **Arms:** v0.1.0; `L-vshared` (code leader, no docs levers); `L2-docs` (`L-vshared` + heading
+  sections, prose cards, and docs judging on mostly-prose roots). `L2-docsmode` (docs judging only)
+  runs only if `L2-docs` and `L-vshared` differ by ≥ 3 `section@1`, to attribute the change.
+- **Predictions:** (1) every `dcs` arm beats `sgrep` on `section@1` by ≥ 4 queries; (2) `L2-docs` is
+  within ±2 `section@1` of `L-vshared`, with ≥ 15% lower verdict tokens (shorter regions); (3) no
+  `dcs` arm has more than 2 false absences on the 38 positives.
+- **Decision rule:** Phase 3 gate: `dcs` beats `sgrep` on `section@1` with a paired sign test
+  p < 0.1, or the skill keeps recommending `sgrep` for docs. Docs levers join the default only if
+  `L2-docs` has no net `section@1` or file@1 loss against `L-vshared` and its weighted gain (§2.2,
+  docs points at 0.67) is positive, and a code-dev re-run of `L2-docs` is admissible against
+  `L-vshared`.
+- **Noise floor:** 38 positives; a paired sign test needs about 5W/0L or 7W/1L for p < 0.1.
+- **Hard caps:** 2,500,000 input tokens, $0.25, 110,000 tokens/request, `dev` only;
+  `gemini-decision-2`, `jev-1.14.0`.
+
+### Frontier 3 — outcome (2026-12-18, $0.074 settled)
+
+| Arm | section@1 | section@3 | file@1 | vs `sgrep` (W/L) | abs / fAbs | $/query | p50 ms | top span (median lines) |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| `sgrep` | 16/38 | 24/38 | 21/38 | – | 0/6 / 0 | 0 | 161 | – |
+| `dcs --mode lexical` | 20/38 | 25/38 | 24/38 | 8/4 | 0/6 / 0 | 0 | 161 | – |
+| v0.1.0 | 32/38 | 33/38 | 33/38 | 16/0 | 6/6 / 1 | 0.000554 | 507 | 41 |
+| `L-vshared` | **34/38** | 35/38 | 34/38 | 18/0 | 6/6 / 1 | 0.000577 | 522 | 41 |
+| `L2-docs` | 33/38 | 33/38 | 35/38 | 18/1 | 6/6 / 0 | 0.000571 | 523 | 31 |
+
+- **Phase 3 gate: passes by a wide margin.** Every `dcs` arm beats `sgrep` on `section@1` (v0.1.0
+  16W/0L, p < 0.001), on both the wording-mismatch (19–20/22 vs 7/22) and natural strata.
+- **Predictions:** (1) held (+16 to +18); (2) held on accuracy (−1 `section@1`, +1 file@1), failed
+  on tokens: sections cut verdict tokens 5%, but prose cards add 19% to route tokens; (3) held.
+- **Decision:** the docs levers stay out of the default (one-query `section@1` loss against
+  `L-vshared`). They do return tighter answers (median top span 31 vs 41 lines), which `section@1`
+  does not reward. `L2-docsmode` did not run (the arms differ by one query, below its 3-query trigger).
+
+## Frontier 4 — one-look confirmation (`frontier-4-confirm`, preregistered 2026-12-18)
+
+Plan §7 Phase 5. Selected by §2.2 on dev: **`L-vshared`** (`f2r6` + shared route task + shared
+verdict task; Gemini route and verdict, Jev 1.14 escalation unchanged): code +2.92 weighted over v0.1.0
+(all axes) plus +2.6 from docs accuracy. No Jev 1.16 design passed §2.3.
+
+- **Sets:** (a) docs confirm: `eval/sets/docs/typesafe-docs.json` and `celery-docs.json` (32 queries:
+  26 positives, 6 negatives; only structurally validated before this run); (b) code confirm:
+  `eval/sets/confirm2/code-confirm2.json` (about 20 symptom-phrased positives from upstream fix
+  commits in caddy, hono, tokio and kubernetes, plus about 6 negatives), labelled from reading code
+  before any search tool saw the queries. Each runs once, v0.1.0 vs `L-vshared`, locked by a
+  receipt.
+- **Predictions:** (1) code: `L-vshared` ≥ v0.1.0 on `region@1` and file@1, with the dev gain
+  shrinking to 0–2 queries net; cost within ±5%; (2) docs: `L-vshared` within one `section@1` of
+  v0.1.0 or better, and both beat `sgrep` by ≥ 6 `section@1`; (3) no arm loses absence flags.
+- **Decision rule:** if `L-vshared` passes the §2.2 admissibility guards against v0.1.0 on both sets
+  (no stratum loses more than one query net; absence and false absence within one), it becomes the
+  default (v0.2.0). If it fails any guard, the result is reported as it is, v0.1.0 stays, and
+  nothing is re-tuned on these sets.
+- **Hard caps:** 1,500,000 input tokens, $0.15, `confirm` only; `gemini-decision-2`, `jev-1.14.0`.
+
+### Frontier 4 — outcome (2026-12-18, $0.066 settled)
+
+| Set | Arm | region/section@1 | file@1 | abs / fAbs | $/query | p50 ms | top span |
+|---|---|---:|---:|---:|---:|---:|---:|
+| Code confirm2 (20 + 6) | v0.1.0 | 12/20 | 17/20 | 6/6 / 1 | 0.000556 | 755 | 58.7 |
+| Code confirm2 (20 + 6) | `L-vshared` | **14/20** (2W/0L) | 17/20 | 6/6 / **0** | 0.000567 | 551 | 51.2 |
+| Docs confirm (26 + 6) | `sgrep` | 10/26 | 15/26 | 0/6 / 0 | 0 | 137 | – |
+| Docs confirm (26 + 6) | v0.1.0 | 19/26 | 21/26 | 6/6 / 4 | 0.000600 | 491 | – |
+| Docs confirm (26 + 6) | `L-vshared` | 19/26 | **22/26** | 6/6 / **1** | 0.000618 | 503 | – |
+
+- **All three predictions held.** Code: +2 `region@1`, file@1 tied, cost +1.9%; docs: tie on
+  `section@1`, both `dcs` arms +9 over `sgrep` (10W/1L, p = 0.006); no absence flag lost. Region
+  gains did not come from longer spans (51 vs 59 lines). The code p50 gap is not a stable effect at
+  this size (escalations 9 vs 7).
+- **Decision: `L-vshared` passes every admissibility guard on both sets and ships as the v0.2.0
+  default `dcs-u20-f2r6-shared-widej6`.** Receipts: `eval/docs-confirm-receipt.json`,
+  `eval/sets/confirm2/code-confirm2-receipt.json` (both `completed`).
+- **Incident (no results seen, nothing sent):** the first code-confirm launch stopped at the first
+  evidence lookup on the dev-only guard in `evidenceFor`. `evidenceFor` now takes the split its
+  caller may read (default `dev`), with a regression test, and the run resumed under the receipt's
+  `--resume` path with the same design and set digest.
+- **Version bump:** `VERSION` 0.2.0 is part of the frontier trace digest, so traces under
+  `.work/frontier/` written at 0.1.0 read as stale. Delete them and re-run the same command to
+  regenerate from the response cache at $0.
+
+**Frontier round total: $0.8777 settled of the $3.00 cap** (plus one $0.0005 end-to-end CLI smoke run of
+the shipped default outside the ledger).

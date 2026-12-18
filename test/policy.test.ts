@@ -10,7 +10,8 @@ import {
 } from "../src/policy.ts";
 import { prepareRequest } from "../src/providers/index.ts";
 import {
-  formatCompactFileCard, formatDefinitionMapCard, formatStaticFileCard, selectCandidateRegions,
+  formatCompactFileCard, formatDefinitionMapCard, formatProseCard, formatStaticFileCard, proseSections,
+  selectCandidateRegions,
 } from "../src/representations.ts";
 import { buildShortlist } from "../src/shortlist.ts";
 import type { SgrepHit } from "../src/sgrep.ts";
@@ -450,4 +451,68 @@ it("retains confidence from an escalation judging a previously seen range withou
   expect(output.answerExists).toBe(0.6);
   expect(output.candidates).toHaveLength(1);
   expect(output.results).toHaveLength(1);
+});
+
+const markdown = [
+  "---", "sidebar_position: 2", "---", "", "# Caching", "", "Intro paragraph about caching responses.", "",
+  "```python", "# not a heading", "x = 1", "```", "", "## Disk cache", "", "Disk cache stores entries on disk.",
+  "", "## Memory cache", "", "Memory cache keeps entries in process.", "",
+].join("\n");
+
+it("splits Markdown at headings outside fences and reST at adornments", () => {
+  const md = indexFileText("guide/cache.md", markdown, 0, markdown.length);
+  expect(proseSections(md).map((s) => [s.start, s.end, s.trail])).toEqual([
+    [1, 3, ""], [5, 12, "Caching"], [14, 16, "Caching > Disk cache"], [18, 20, "Caching > Memory cache"],
+  ]);
+  const rst = "=====\nTasks\n=====\n\nIntro text for tasks.\n\nCreating\n--------\n\nCreate a task here.\n";
+  const doc = indexFileText("tasks.rst", rst, 0, rst.length);
+  expect(proseSections(doc).map((s) => [s.start, s.level, s.trail])).toEqual([[1, 1, "Tasks"], [7, 2, "Tasks > Creating"]]);
+  expect(formatProseCard(doc, "create")).toBe("tasks.rst: Tasks — Intro text for tasks. | Creating");
+});
+
+it("leads a prose card with prose, not front matter or fenced code", () => {
+  const md = indexFileText("guide/cache.md", markdown, 0, markdown.length);
+  expect(formatProseCard(md, "memory cache")).toBe(
+    "guide/cache.md: Caching — Intro paragraph about caching responses. | Memory cache; Disk cache");
+});
+
+it("lets section text rank sections inside a coarse sgrep hit instead of the hit's midpoint", () => {
+  const doc = ["# Install", "", ...Array.from({ length: 8 }, (_, i) => `Install step ${i} for the package.`), "",
+    "## Platforms", "", ...Array.from({ length: 8 }, (_, i) => `Platform note ${i}.`), "",
+    "## Troubleshooting", "", "If pip finds no matching distribution, use a native Python."].join("\n");
+  const hit = { path: "install.md", start: 1, end: 24, text: doc, lexicalScore: 0, semanticScore: 1, fusedScore: 1 };
+  const local = evidence({ "install.md": doc }, "pip says no matching distribution", [hit]);
+  const [top] = selectCandidateRegions(local.corpus, [{ path: "install.md", score: 1 }], local, { maxRegions: 1, prose: true });
+  // The hit's midpoint (line 12) lies in "Platforms"; the answer is "Troubleshooting".
+  expect([top!.start, top!.end, top!.sources]).toEqual([23, 25, ["sgrep", "section"]]);
+});
+
+it("states shared route and verdict instructions once and names only the unit per question", async () => {
+  const { judge, requests } = stub((q) => q.kind === "yes" ? { kind: "yes", p: 0.7 }
+    : q.kind === "score" ? score(0.8) : choose(q, q.options[0]!.key));
+  const config: DesignConfig = {
+    ...design, route: { ...design.route!, includeKind: false, questionText: "shared" },
+    verdict: { ...design.verdict!, includeRole: false, questionText: "shared" },
+  };
+  await runPolicy(config, query, evidence(), judge);
+  const [route, verdict] = requests;
+  expect(route!.state.task).toMatch(/^For each unit, is it likely that the unit /);
+  expect(route!.questions.map((q) => q.instructions)).toEqual(route!.state.units.map((u) => `Answer the task for ${u.key}.`));
+  expect(verdict!.state.task).toContain("Direct: Direct evidence:");
+  expect(verdict!.questions[0]).toMatchObject({ instructions: "Score u0.", levels: ["Unrelated.", "Adjacent.", "Supporting.", "Direct."] });
+  await runPolicy(design, query, evidence(), judge);
+  expect(requests[2]!.state.task).toBeUndefined();
+  expect(requests[3]!.state.task).toBeUndefined();
+});
+
+it("judges a mostly-prose root as docs: docs rubric and prose cards", async () => {
+  const { judge, requests } = stub((q) => q.kind === "yes" ? { kind: "yes", p: 0.7 }
+    : q.kind === "score" ? score(0.8) : choose(q, q.options[0]!.key));
+  const config: DesignConfig = { ...design, route: { ...design.route!, includeKind: false },
+    verdict: { ...design.verdict!, includeRole: false }, docs: { sections: true, mode: "auto" } };
+  const docsQuery = "how does the memory cache keep entries?";
+  await runPolicy(config, docsQuery, evidence({ "guide/cache.md": markdown }, docsQuery), judge);
+  expect(requests[0]!.state.units[0]!.text).toMatch(/^guide\/cache\.md: Caching — /);
+  expect(requests[1]!.questions[0]!.kind === "score" && requests[1]!.questions[0]!.levels[3]).toContain("directly answers the question");
+  expect(requests[1]!.state.units[0]!.text).toContain("Section: Caching > Memory cache");
 });

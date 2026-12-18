@@ -5,7 +5,7 @@
  *
  * Run with no command for the list.
  */
-import { rmSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { rmSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { parseArgs } from "node:util";
 import { loadIndex } from "../src/corpus/index.ts";
@@ -31,16 +31,22 @@ import {
   buildBatch2cCollectionDesigns, buildBatch2cDesigns, buildBatch2cLeanCollectionDesigns, buildBatch2cLeanDesigns,
   evaluateBatch2c, parallelLocalTiming, renderBatch2cMarkdown, simulateBatch2cDesigns,
 } from "./lib/batch2c.ts";
-import { collectJudgmentTable, loadJudgmentTable, type EvidenceByQuery } from "./lib/table.ts";
-import { compileRegistry, confirmDigestOf, selectQueries, verifySourceHashes } from "./lib/registry.ts";
+import { collectJudgmentTable, evidenceFor, loadJudgmentTable, type EvidenceByQuery } from "./lib/table.ts";
+import { compileRegistry, compileSealedSet, confirmDigestOf, selectQueries, verifySourceHashes } from "./lib/registry.ts";
 import {
   BATCH3_CANDIDATES, baselineModel, compareLiveRuns, evaluateSimulationFidelity, loadParallelTimings,
   measureCliStartup, renderComparison, resolveEvalDesign, runConfirmation, runLiveDesign, withDcsCache, writeJsonAtomic,
 } from "./lib/live-eval.ts";
 import { runCsj, warmCsjCache, type CsjRun } from "./lib/csj.ts";
+import { FRONTIER_DESIGNS, fitLatency, renderSummaries, scoreTraces, summarizeArm, traceDesign, type TraceRow } from "./lib/frontier.ts";
+import { acquireConfirmLock, completeConfirmLock, type ParallelLocalTimings } from "./lib/live-eval.ts";
+import { docsEvidenceSource, loadDocsQueries, type DocsQuery } from "./lib/docs.ts";
+import { createHash } from "node:crypto";
+import { VERSION } from "../src/search.ts";
+import { runSgrepRoot } from "../src/sgrep.ts";
 import { materializeSnapshot, pinnedRepos, requireSnapshot } from "./lib/snapshots.ts";
 import { BudgetGuard, createManagedJudgePort, type CsjModel } from "./lib/spend.ts";
-import type { Registry, RegistryQuery, ScoredQueryRun } from "./lib/types.ts";
+import type { Registry, RegistryQuery, ScoredQueryRun, Split } from "./lib/types.ts";
 
 type Command = (argv: string[]) => Promise<void> | void;
 
@@ -244,7 +250,184 @@ function liveSettings(values: { batch: string; "max-concurrency": string; "retry
     maxConcurrency, retryFailedIds: retryIds(values["retry-failed"]), timeoutMs: 90_000 };
 }
 
+/** Warm local work per search root (index load + sgrep in parallel), median of three after a warm-up. */
+async function warmLocalMs(roots: Readonly<Record<string, { root: string; query: string }>>, sgrepCache: string) {
+  const warmMsByRepo: Record<string, number> = {};
+  for (const [name, { root, query }] of Object.entries(roots)) {
+    await Promise.all([loadIndex(root, false), runSgrepRoot(root, query, { cacheDir: sgrepCache })]);
+    const samples: number[] = [];
+    for (let i = 0; i < 3; i++) {
+      const t0 = performance.now();
+      await Promise.all([loadIndex(root, false), runSgrepRoot(root, query, { cacheDir: sgrepCache })]);
+      samples.push(performance.now() - t0);
+    }
+    warmMsByRepo[name] = samples.sort((a, b) => a - b)[1]!;
+  }
+  return warmMsByRepo;
+}
+
+async function runFrontier(values: {
+  designs: string; batch: string; baseline: string; "max-concurrency": string; set?: string; confirm: boolean;
+  resume: boolean;
+}) {
+  const sealed = values.set !== undefined;
+  const queries = sealed ? compileSealedSet(path.resolve(values.set!), "confirm") : devInputs().queries;
+  const ids = values.designs.split(",").map((id) => id.trim()).filter(Boolean);
+  for (const id of [values.baseline, ...ids])
+    if (!Object.hasOwn(FRONTIER_DESIGNS, id)) throw new Error("Unknown frontier design: " + id);
+  if (sealed) {
+    // One look: exactly the baseline and one candidate, locked by a receipt beside the set.
+    if (ids.length !== 1 || ids[0] === values.baseline) throw new Error("A sealed set runs --baseline and exactly one --designs candidate");
+    const digest = createHash("sha256").update(JSON.stringify(queries)).digest("hex");
+    const arms = [values.baseline, ids[0]!];
+    acquireConfirmLock({ receiptPath: values.set!.replace(/\.json$/, "-receipt.json"), confirmFlag: values.confirm,
+      resume: values.resume, confirmDigest: digest, registryDigest: digest, designId: arms.join(","),
+      designDigest: createHash("sha256").update(JSON.stringify(arms.map((id) => FRONTIER_DESIGNS[id]))).digest("hex"),
+      version: VERSION, models: [...new Set(arms.flatMap((id) => designModels(FRONTIER_DESIGNS[id]!)))], repeats: 1 });
+  }
+  const timing = workJson<ParallelLocalTimings>("batch-3-live-dev/parallel-timing.json");
+  const local = { cliStartupMs: timing.cliStartupMs,
+    warmMsByRepo: Object.fromEntries(Object.entries(timing.repos).map(([repo, t]) => [repo, t.dcsParallelWarmMs])) };
+  const judge = createManagedJudgePort({ getCodec, resolveKey: resolveApiKey, workDir: WORK_DIR,
+    batchId: values.batch, split: sealed ? "confirm" : "dev", timeoutMs: 90_000,
+    maxConcurrency: Number(values["max-concurrency"]) });
+  const { evidenceByQuery } = await withDcsCache(WORK_DIR, async () => {
+    if (sealed) {
+      const sgrepCache = await prepareIsolatedSgrepCache(path.join(WORK_DIR, "sgrep"));
+      const roots = Object.fromEntries([...new Set(queries.map((q) => q.repo))]
+        .map((repo) => [repo, { root: requireSnapshot(repo), query: queries.find((q) => q.repo === repo)!.query }]));
+      local.warmMsByRepo = await warmLocalMs(roots, sgrepCache);
+      console.error("[frontier] warm local ms " + JSON.stringify(local.warmMsByRepo));
+    }
+    return buildDevEvidenceSource(queries);
+  });
+  const devTraceDir = path.join(WORK_DIR, "frontier", "traces");
+  const traceDir = sealed ? path.join(WORK_DIR, "frontier", path.basename(values.set!, ".json") + "-traces") : devTraceDir;
+  const run = (id: string) => traceDesign({
+    queries, design: FRONTIER_DESIGNS[id]!, judge, workDir: WORK_DIR, outPath: path.join(traceDir, id + ".jsonl"),
+    evidence: (q, channel, k) => evidenceFor(evidenceByQuery, q, channel, k, sealed ? "confirm" : "dev"),
+    onRow: (_row, n) => { if (n % 25 === 0) console.error(`[frontier] ${id} ${n}/${queries.length}`); },
+  });
+  const arms = [values.baseline, ...ids.filter((id) => id !== values.baseline)];
+  const traced = new Map<string, TraceRow[]>();
+  for (const id of arms) traced.set(id, await run(id));
+  const latency = fitLatency([...new Set([devTraceDir, traceDir])].flatMap((dir) => readdirSync(dir)
+    .filter((f) => f.endsWith(".jsonl"))
+    .flatMap((f) => readFileSync(path.join(dir, f), "utf8").trim().split("\n").map((l) => JSON.parse(l) as TraceRow))));
+  console.error("[frontier] latency fit " + JSON.stringify(latency));
+  const baseScored = scoreTraces(queries, traced.get(values.baseline)!, local, latency);
+  const summaries = arms.map((id) => id === values.baseline
+    ? summarizeArm(id, traced.get(id)!, baseScored)
+    : summarizeArm(id, traced.get(id)!, scoreTraces(queries, traced.get(id)!, local, latency), baseScored));
+  const out = path.join(WORK_DIR, "frontier", values.batch + "-summary.json");
+  writeJsonAtomic(out, summaries);
+  if (sealed) completeConfirmLock(values.set!.replace(/\.json$/, "-receipt.json"), { summaries: renderSummaries(summaries),
+    byStratum: summaries.map((x) => ({ arm: x.arm, byStratum: x.byStratum })) });
+  console.log(renderSummaries(summaries));
+  console.error("[frontier] wrote " + out);
+}
+
+async function runDocs(values: { split: string; designs: string; batch: string; confirm: boolean; "max-concurrency": string }) {
+  const split = values.split as Split;
+  if (split !== "dev" && split !== "confirm") throw new Error("--split must be dev or confirm");
+  const queries = loadDocsQueries(path.join(EVAL_DIR, "sets/docs"), WORK_DIR, split);
+  const ids = values.designs.split(",").map((id) => id.trim()).filter(Boolean);
+  for (const id of ids) if (!Object.hasOwn(FRONTIER_DESIGNS, id)) throw new Error("Unknown frontier design: " + id);
+  const receiptPath = path.join(EVAL_DIR, "docs-confirm-receipt.json");
+  const digest = createHash("sha256").update(JSON.stringify(queries)).digest("hex");
+  if (split === "confirm") {
+    if (ids.length !== 2) throw new Error("Docs confirmation runs exactly two designs: baseline,candidate");
+    acquireConfirmLock({ receiptPath, confirmFlag: values.confirm, resume: false, confirmDigest: digest,
+      registryDigest: digest, designId: ids.join(","), designDigest: createHash("sha256")
+        .update(JSON.stringify(ids.map((id) => FRONTIER_DESIGNS[id]))).digest("hex"),
+      version: VERSION, models: [...new Set(ids.flatMap((id) => designModels(FRONTIER_DESIGNS[id]!)))], repeats: 1 });
+  }
+  const sgrepCache = await prepareIsolatedSgrepCache(path.join(WORK_DIR, "sgrep"));
+  const source = docsEvidenceSource(sgrepCache);
+  const timing = workJson<ParallelLocalTimings>("batch-3-live-dev/parallel-timing.json");
+  const summaries: string[] = [];
+  const rows: { arm: string; scored: ScoredQueryRun[] }[] = [];
+  await withDcsCache(WORK_DIR, async () => {
+    const warmMsByRepo = await warmLocalMs(Object.fromEntries([...new Set(queries.map((q) => q.corpus))]
+      .map((corpus) => [corpus, queries.find((item) => item.corpus === corpus)!])), sgrepCache);
+    console.error("[docs] warm local ms " + JSON.stringify(warmMsByRepo));
+    const sgrepRows: ScoredQueryRun[] = [], lexicalRows: ScoredQueryRun[] = [];
+    for (const q of queries) {
+      const b = await source.baselines(q);
+      sgrepRows.push({ ...b.sgrep, wallMs: timing.cliStartupMs + warmMsByRepo[q.corpus]! });
+      lexicalRows.push({ ...b.lexical, wallMs: timing.cliStartupMs + warmMsByRepo[q.corpus]! });
+    }
+    rows.push({ arm: "sgrep", scored: sgrepRows }, { arm: "dcs-lexical", scored: lexicalRows });
+    if (!ids.length) return;
+    const judge = createManagedJudgePort({ getCodec, resolveKey: resolveApiKey, workDir: WORK_DIR,
+      batchId: values.batch, split, timeoutMs: 90_000, maxConcurrency: Number(values["max-concurrency"]) });
+    const traceDir = path.join(WORK_DIR, "frontier", split === "dev" ? "docs-traces" : "docs-confirm-traces");
+    const traced = new Map<string, TraceRow[]>();
+    for (const id of ids) traced.set(id, await traceDesign({ queries, design: FRONTIER_DESIGNS[id]!, judge,
+      workDir: WORK_DIR, outPath: path.join(traceDir, id + ".jsonl"),
+      evidence: (q, channel, k) => source.evidence(q as DocsQuery, channel, k) }));
+    const codeTraces = path.join(WORK_DIR, "frontier", "traces");
+    const latency = fitLatency([...traced.values()].flat().concat(readdirSync(codeTraces).filter((f) => f.endsWith(".jsonl"))
+      .flatMap((f) => readFileSync(path.join(codeTraces, f), "utf8").trim().split("\n").map((l) => JSON.parse(l) as TraceRow))));
+    const local = { cliStartupMs: timing.cliStartupMs, warmMsByRepo };
+    for (const [id, trace] of traced) {
+      const scored = scoreTraces(queries, trace, local, latency);
+      rows.push({ arm: id, scored });
+      summaries.push(JSON.stringify(summarizeArm(id, trace, scored, rows[0]!.scored).anatomy));
+    }
+  });
+  const base = rows[0]!.scored;
+  const table = ["| Arm | section@1 | section@3 | file@1 | vs sgrep sec W/L (p) | abs / fAbs | $/query | p50 ms | p90 ms |",
+    "|---|---:|---:|---:|---:|---:|---:|---:|---:|"];
+  for (const { arm, scored } of rows) {
+    const m = aggregateMetrics(scored);
+    const t = arm === "sgrep" ? undefined : pairedSignTest(base, scored, "regionHit1");
+    table.push(`| ${arm} | ${m.regionHit1.hits}/${m.regionHit1.total} | ${m.regionHit3.hits}/${m.regionHit3.total} | ` +
+      `${m.fileHit1.hits}/${m.fileHit1.total} | ${t ? `${t.wins}/${t.losses} (${t.pValue.toFixed(3)})` : "–"} | ` +
+      `${m.absenceFlagged.hits}/${m.absenceFlagged.total} / ${m.falseAbsence.hits}/${m.falseAbsence.total} | ` +
+      `$${m.meanCostUsd.toFixed(6)} | ${m.medianWallMs.toFixed(0)} | ${m.p90WallMs.toFixed(0)} |`);
+  }
+  const byStratum = Object.fromEntries(rows.map(({ arm, scored }) => [arm, Object.fromEntries(
+    Object.entries(aggregateByStratum(scored)).map(([s, m]) => [s, `${m.regionHit1.hits}/${m.regionHit1.total} sec, ${m.fileHit1.hits}/${m.fileHit1.total} file`]))]));
+  const perCorpus = Object.fromEntries(rows.map(({ arm, scored }) => [arm, Object.fromEntries(
+    [...new Set(queries.map((q) => q.corpus))].map((c) => {
+      const m = aggregateMetrics(scored.filter((r) => r.repo === c));
+      return [c, `${m.regionHit1.hits}/${m.regionHit1.total} sec, ${m.fileHit1.hits}/${m.fileHit1.total} file`];
+    }))]));
+  const out = path.join(WORK_DIR, "frontier", `docs-${split}-summary.json`);
+  writeJsonAtomic(out, { split, digest, table, byStratum, perCorpus, anatomy: summaries,
+    rows: rows.map(({ arm, scored }) => ({ arm, scored })) });
+  if (split === "confirm") completeConfirmLock(receiptPath, { table, byStratum, perCorpus });
+  console.log(table.join("\n") + "\n\n" + JSON.stringify({ byStratum, perCorpus }, null, 1));
+}
+
+const designModels = (d: DesignConfig) =>
+  [d.route?.model, d.verdict?.model, d.escalation?.enabled ? d.escalation.model : undefined].filter((m) => m !== undefined);
+
 const commands: Record<string, { summary: string; run: Command }> = {
+  docs: {
+    summary: "docs-search eval --split dev|confirm [--designs a,b] [--batch id] [--confirm] (sgrep and lexical baselines are free)",
+    async run(argv) {
+      const { values } = parseArgs({ args: argv, options: {
+        split: { type: "string", default: "dev" }, designs: { type: "string", default: "" },
+        batch: { type: "string", default: "frontier-3-docs-dev" }, confirm: { type: "boolean", default: false },
+        "max-concurrency": { type: "string", default: "2" },
+      } });
+      await runDocs(values);
+    },
+  },
+  frontier: {
+    summary: "trace frontier design variants on dev through the response cache --designs a,b --batch id [--baseline id] [--max-concurrency 2]; --set FILE --confirm [--resume] runs a sealed confirm set once (baseline + one design)",
+    async run(argv) {
+      const { values } = parseArgs({ args: argv, options: {
+        designs: { type: "string", default: "" }, batch: { type: "string" },
+        baseline: { type: "string", default: "dcs-u20-f2r4-widej6" }, "max-concurrency": { type: "string", default: "2" },
+        set: { type: "string" }, confirm: { type: "boolean", default: false }, resume: { type: "boolean", default: false },
+      } });
+      if (!values.batch) throw new Error("--batch <ledger batch id> is required");
+      await runFrontier({ ...values, batch: values.batch });
+    },
+  },
   snapshots: {
     summary:
       "materialize pinned repository checkouts [--repos a,b] [--mirrors DIR]",
@@ -335,7 +518,7 @@ const commands: Record<string, { summary: string; run: Command }> = {
   },
   calibrate: {
     summary:
-      "run Batch 1 calibration [--smoke] [--models a,b] [--max-concurrency N]",
+      "run Batch 1 calibration states [--smoke] [--models a,b] [--batch ledger-id] [--out dir] [--max-concurrency N]",
     async run(argv) {
       const { values } = parseArgs({
         args: argv,
@@ -346,6 +529,8 @@ const commands: Record<string, { summary: string; run: Command }> = {
             default: "jev-1.13.0,jev-1.14.0,gemini-decision-2,gpt-6-luna",
           },
           "max-concurrency": { type: "string", default: "1" },
+          batch: { type: "string", default: "batch-1-calibration" },
+          out: { type: "string" },
         },
       });
       const registry = loadRegistry();
@@ -401,14 +586,14 @@ const commands: Record<string, { summary: string; run: Command }> = {
         resolveKey: (p) => resolveApiKey(p),
         ledgerPath: path.join(EVAL_DIR, "LEDGER.md"),
         workDir: WORK_DIR,
-        batchId: "batch-1-calibration",
+        batchId: values.batch,
         split: "dev",
         timeoutMs: 60_000,
         maxConcurrency: Number(values["max-concurrency"]),
       });
       const outDir = path.join(
         WORK_DIR,
-        values.smoke ? "batch1-smoke" : "batch1-calibration",
+        values.out ?? (values.smoke ? "batch1-smoke" : "batch1-calibration"),
       );
       rmSync(path.join(outDir, "calibration.jsonl"), { force: true });
       console.error(

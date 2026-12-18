@@ -120,9 +120,108 @@ export function formatDefinitionMapCard(file: IndexedFile, maxChars = 320): stri
   return card.slice(0, maxChars);
 }
 
-export function formatRegionCard(corpus: Corpus, span: Chunk): string {
+const PROSE = /\.(md|markdown|mdx|rst)$/i;
+export const isProse = (relPath: string): boolean => PROSE.test(relPath);
+
+/** A heading-delimited leaf section of a prose file; `trail` is its heading path. */
+export interface ProseSection extends Chunk {
+  title: string;
+  trail: string;
+  level: number;
+}
+
+const RST_ADORNMENT = /^([=\-~^"'`#*+:.])\1{2,}\s*$/;
+const sectionsCache = new WeakMap<IndexedFile, ProseSection[]>();
+
+function headingsOf(path: string, lines: readonly (string | undefined)[]) {
+  const headings: { line: number; level: number; title: string }[] = [];
+  if (/\.rst$/i.test(path)) {
+    const styles: string[] = [];
+    for (let i = 0; i + 1 < lines.length; i++) {
+      const title = lines[i]?.trim(), under = lines[i + 1];
+      if (!title || RST_ADORNMENT.test(title) || under === undefined || !RST_ADORNMENT.test(under) ||
+          under.trim().length < title.length) continue;
+      const over = i > 0 && lines[i - 1] !== undefined && RST_ADORNMENT.test(lines[i - 1]!);
+      const style = under.trim()[0]! + (over ? "o" : "");
+      if (!styles.includes(style)) styles.push(style);
+      headings.push({ line: over ? i : i + 1, level: styles.indexOf(style) + 1, title });
+    }
+    return headings;
+  }
+  let fence: string | undefined;
+  for (const [i, text] of lines.entries()) {
+    const fenceMark = text?.match(/^\s*(```|~~~)/)?.[1];
+    if (fenceMark) fence = fence === fenceMark ? undefined : fence ?? fenceMark;
+    if (fence || !text) continue;
+    const m = /^(#{1,6})\s+(.+?)\s*#*\s*$/.exec(text);
+    if (m) headings.push({ line: i + 1, level: m[1]!.length, title: m[2]! });
+  }
+  return headings;
+}
+
+/** Headings split a prose file into leaf sections; text before the first heading is its own section. */
+export function proseSections(file: IndexedFile): ProseSection[] {
+  const cached = sectionsCache.get(file);
+  if (cached) return cached;
+  const lines = sourceLines(file);
+  const last = maxLineOf(file);
+  const headings = headingsOf(file.path, lines);
+  const starts = headings[0]?.line === 1 ? headings : [{ line: 1, level: 0, title: "" }, ...headings];
+  const sections: ProseSection[] = [];
+  const trail: string[] = [];
+  for (const [i, h] of starts.entries()) {
+    if (h.level) {
+      trail.length = h.level - 1;
+      trail[h.level - 1] = h.title;
+    }
+    let end = (starts[i + 1]?.line ?? last + 1) - 1;
+    while (end > h.line && !lines[end - 1]?.trim()) end--;
+    const text = lines.slice(h.line - 1, end).join("\n");
+    if (!text.trim() || lines.slice(h.line - 1, end).includes(undefined)) continue;
+    sections.push({ path: file.path, start: h.line, end, text, title: h.title, level: h.level,
+      trail: trail.filter(Boolean).join(" > ") });
+  }
+  sectionsCache.set(file, sections);
+  return sections;
+}
+
+/** First prose sentence: skips YAML front matter, headings, fenced code, markup and reST directives. */
+function leadLine(file: IndexedFile, sections: readonly ProseSection[]): string {
+  const lines = sourceLines(file);
+  const frontMatter = lines[0]?.trim() === "---" ? lines.findIndex((l, i) => i > 0 && l?.trim() === "---") + 1 : 0;
+  let fenced = false;
+  for (const s of sections) {
+    for (const [i, raw] of s.text.split("\n").entries()) {
+      const line = raw.trim();
+      if (line.startsWith("```")) { fenced = !fenced; continue; }
+      if (fenced || (s.level && (i === 0 || line === s.title)) || s.start + i <= frontMatter) continue;
+      if (line.length > 12 && !/^[#=\-~`*|<>![]|^\.\. |^:[\w-]+:/.test(line)) return line;
+    }
+  }
+  return "";
+}
+
+/** Title, first prose line, then the headings that share the most query terms. */
+export function formatProseCard(file: IndexedFile, query: string, maxChars = 230): string {
+  const sections = proseSections(file);
+  const top = sections.find((s) => s.level) ?? sections[0];
+  const title = top?.title || file.summary;
+  const lead = leadLine(file, sections);
+  const terms = new Set(tokenize(query));
+  const heads = sections.filter((s) => s.title && s.title !== title && s.title !== "Contents")
+    .map((s, i) => ({ title: s.title, i, hits: tokenize(s.title).filter((t) => terms.has(t)).length }))
+    .sort((a, b) => b.hits - a.hits || a.i - b.i).map((h) => h.title);
+  return `${file.path}: ${title} — ${lead.slice(0, 90)} | ${heads.join("; ")}`.slice(0, maxChars);
+}
+
+export function formatRegionCard(corpus: Corpus, span: Chunk, prose = false): string {
   const file = corpus.byPath.get(span.path);
   if (!file) throw new Error(`Unknown region: ${chunkId(span)}`);
+  if (prose && isProse(span.path)) {
+    const section = proseSections(file).findLast((s) => s.start <= span.start) ?? proseSections(file)[0];
+    const body = span.text.split("\n").map((l) => l.trimEnd()).join("\n").replace(/\n{3,}/g, "\n\n");
+    return `${chunkId(span)}\nSection: ${section?.trail || file.summary}\n${body}`;
+  }
   const enclosing = file.symbols.findLast((s) =>
     s.line <= span.start && (s.end ?? file.lines) >= span.start,
   );
@@ -132,8 +231,15 @@ export function formatRegionCard(corpus: Corpus, span: Chunk): string {
   return `${chunkId(span)}\n${context}\n${compactRegion(span.path, span.text)}`;
 }
 
-const MAX_LINES = 95;
-const MAX_CHARS = 3600;
+/** How a candidate region is cut from source. The defaults are v0.1.0's. */
+export interface RegionShape {
+  maxLines: number;
+  maxChars: number;
+  /** Keep a short `sgrep` hit inside the window when it is widened to its enclosing chunk. */
+  anchorShortHits: boolean;
+}
+
+export const DEFAULT_REGION_SHAPE: RegionShape = { maxLines: 95, maxChars: 3600, anchorShortHits: false };
 
 const linesCache = new WeakMap<IndexedFile, (string | undefined)[]>();
 const bm25Cache = new WeakMap<IndexedFile, Bm25Index>();
@@ -175,22 +281,25 @@ export function sourceText(corpus: Corpus, span: Span): string {
 }
 
 // Keep complete source lines. A line larger than the entire allowance cannot be a region.
+// The window grows around `focus`: a fixed line, the line with most query terms, or the middle.
 function bounded(
   lines: readonly (string | undefined)[],
   span: Span,
-  terms?: ReadonlySet<string>,
+  focus: ReadonlySet<string> | number | undefined,
+  shape: RegionShape,
 ): Chunk | undefined {
   const { path, start, end } = span;
   if (!Number.isInteger(start) || !Number.isInteger(end) ||
       start < 1 || end < start || end > lines.length)
     throw new Error(`Invalid source range: ${chunkId(span)}`);
-  let middle = Math.floor((start + end) / 2);
-  if (terms) {
+  const { maxLines, maxChars } = shape;
+  let middle = typeof focus === "number" ? focus : Math.floor((start + end) / 2);
+  if (focus !== undefined && typeof focus !== "number") {
     let best = 0;
     for (let line = start; line <= end; line++) {
       const text = lines[line - 1];
-      if (!text || text.length > MAX_CHARS) continue;
-      const matches = tokenize(text).filter((t) => terms.has(t)).length;
+      if (!text || text.length > maxChars) continue;
+      const matches = tokenize(text).filter((t) => focus.has(t)).length;
       if (matches > best) {
         middle = line;
         best = matches;
@@ -199,13 +308,13 @@ function bounded(
   }
   let lo = middle, hi = middle;
   let length = lines[middle - 1]?.length;
-  if (length === undefined || length > MAX_CHARS) return;
-  while (hi - lo + 1 < MAX_LINES && (lo > start || hi < end)) {
+  if (length === undefined || length > maxChars) return;
+  while (hi - lo + 1 < maxLines && (lo > start || hi < end)) {
     const left = hi === end || (lo > start && middle - lo <= hi - middle);
     const adjacent = lines[left ? lo - 2 : hi];
     if (adjacent === undefined) break;
     length += 1 + adjacent.length;
-    if (length > MAX_CHARS) break;
+    if (length > maxChars) break;
     if (left) lo--;
     else hi++;
   }
@@ -213,9 +322,11 @@ function bounded(
   if (text.trim()) return { path, start: lo, end: hi, text };
 }
 
-function lexicalWindow(lines: readonly (string | undefined)[], chunk: Chunk, terms: ReadonlySet<string>) {
-  const oversized = chunk.end - chunk.start >= MAX_LINES || chunk.text.length > MAX_CHARS;
-  return bounded(lines, chunk, oversized ? terms : undefined);
+function lexicalWindow(
+  lines: readonly (string | undefined)[], chunk: Chunk, terms: ReadonlySet<string>, shape: RegionShape,
+) {
+  const oversized = chunk.end - chunk.start >= shape.maxLines || chunk.text.length > shape.maxChars;
+  return bounded(lines, chunk, oversized ? terms : undefined, shape);
 }
 
 function overlaps(a: Span, b: Span) {
@@ -228,6 +339,7 @@ function fileRegions(
   score: number,
   tokens: readonly string[],
   semantic: readonly SemanticSpan[],
+  shape: RegionShape,
 ): LocalizedRegion[] {
   const lines = sourceLines(file);
   const regions: LocalizedRegion[] = [];
@@ -242,12 +354,15 @@ function fileRegions(
   }
   for (const span of byRange.values()) {
     let target: Span = span;
+    let focus: ReadonlySet<string> | number = terms;
     if (span.end - span.start + 1 < 12) {
       const enclosing = file.chunks.find((c) => c.start <= span.start && c.end >= span.end)
         ?? file.chunks.find((c) => c.start <= span.end && c.end >= span.start);
       if (enclosing) target = { path: span.path, start: enclosing.start, end: enclosing.end };
+      if (enclosing && shape.anchorShortHits)
+        focus = Math.min(Math.max(Math.floor((span.start + span.end) / 2), enclosing.start), enclosing.end);
     }
-    const chunk = bounded(lines, target, terms);
+    const chunk = bounded(lines, target, focus, shape);
     if (!chunk) continue;
     const bonus = span.score !== undefined && maxSem > 0
       ? 0.14 + 0.08 * (span.score / maxSem)
@@ -264,7 +379,7 @@ function fileRegions(
     const local = score + 0.072 * lexical;
     // A merged chunk may contain several short definitions. Pin the matching one,
     // not simply the first declaration in the chunk.
-    while (first < file.symbols.length && file.symbols[first]!.line <= chunk.start - MAX_LINES) first++;
+    while (first < file.symbols.length && file.symbols[first]!.line <= chunk.start - shape.maxLines) first++;
     let pinned: Chunk | undefined;
     let best = 0;
     for (let j = first; lexical > 0 && j < file.symbols.length; j++) {
@@ -272,8 +387,8 @@ function fileRegions(
       if (symbol.line > chunk.end) break;
       if (symbol.kind === "class") continue;
       const range = definitionRange(file, j);
-      if (range.end < chunk.start || range.end - range.start >= MAX_LINES) continue;
-      const whole = bounded(lines, range);
+      if (range.end < chunk.start || range.end - range.start >= shape.maxLines) continue;
+      const whole = bounded(lines, range, undefined, shape);
       if (!whole || whole.start !== range.start || whole.end !== range.end) continue;
       const matches = tokenize(whole.text).filter((t) => terms.has(t)).length;
       if (matches > best) {
@@ -281,7 +396,7 @@ function fileRegions(
         pinned = whole;
       }
     }
-    const span = pinned ?? lexicalWindow(lines, chunk, terms);
+    const span = pinned ?? lexicalWindow(lines, chunk, terms, shape);
     if (span) regions.push({
       ...span, score: local, sources: pinned ? ["bm25", "whole-definition"] : ["bm25"],
     });
@@ -289,13 +404,60 @@ function fileRegions(
   return regions.sort((a, b) => b.score - a.score);
 }
 
+const proseBm25Cache = new WeakMap<IndexedFile, Bm25Index>();
+
+/** One candidate per section: local BM25 over sections plus the best semantic hit inside each. */
+function proseRegions(
+  file: IndexedFile,
+  score: number,
+  tokens: readonly string[],
+  semantic: readonly SemanticSpan[],
+  shape: RegionShape,
+): LocalizedRegion[] {
+  const sections = proseSections(file);
+  if (!sections.length) return fileRegions(file, score, tokens, semantic, shape);
+  let index = proseBm25Cache.get(file);
+  if (!index) {
+    index = new Bm25Index(sections.map((c, i) => {
+      const terms: Record<string, number> = Object.create(null);
+      for (const token of tokenize(c.trail + "\n" + c.text)) terms[token] = (terms[token] ?? 0) + 1;
+      return { id: String(i), terms };
+    }));
+    proseBm25Cache.set(file, index);
+  }
+  const hits = index.searchTokens(tokens, sections.length);
+  const weights = new Map(hits.map((hit) => [Number(hit.id), hit.score / hits[0]!.score]));
+  const maxSem = Math.max(0, ...semantic.map((s) => s.score ?? 0));
+  const lines = sourceLines(file);
+  const terms = new Set(tokens);
+  const regions: LocalizedRegion[] = [];
+  for (const [i, section] of sections.entries()) {
+    // sgrep chunks are often coarser than sections, so a hit vouches for every section it overlaps
+    // and BM25 ranks the sections within it.
+    const inside = semantic.filter((s) => s.start <= section.end && s.end >= section.start);
+    const sem = inside.length ? Math.max(...inside.map((s) =>
+      s.score !== undefined && maxSem > 0 ? 0.14 + 0.08 * (s.score / maxSem) : 0.18)) : 0;
+    const lexical = weights.get(i) ?? 0;
+    if (!sem && !lexical) continue;
+    const anchor = inside.length
+      ? Math.floor((Math.max(inside[0]!.start, section.start) + Math.min(inside[0]!.end, section.end)) / 2) : undefined;
+    const oversized = section.end - section.start >= shape.maxLines || section.text.length > shape.maxChars;
+    const span = oversized ? bounded(lines, section, anchor ?? terms, shape) : section;
+    if (span) regions.push({ path: span.path, start: span.start, end: span.end, text: span.text,
+      score: score + sem + 0.072 * lexical, sources: sem ? ["sgrep", "section"] : ["bm25", "section"] });
+  }
+  return regions.sort((a, b) => b.score - a.score || a.start - b.start);
+}
+
 export function selectCandidateRegions(
   corpus: Corpus,
   rankedFiles: readonly RankedFileScore[],
   localEvidence: LocalEvidence,
-  opts: { maxRegions: number; topFiles?: number; semanticSpans?: readonly SemanticSpan[] },
+  opts: {
+    maxRegions: number; topFiles?: number; semanticSpans?: readonly SemanticSpan[]; shape?: RegionShape; prose?: boolean;
+  },
 ): LocalizedRegion[] {
-  const { maxRegions, topFiles = 10 } = opts;
+  const { maxRegions, topFiles = 10, shape = DEFAULT_REGION_SHAPE, prose = false } = opts;
   const { retrieval, shortlistFiles, shortlistSpans, allSgrepSpans = [] } = localEvidence;
   const semantic = opts.semanticSpans ?? [
     ...allSgrepSpans.map(({ path, start, end, fusedScore }) => ({ path, start, end, score: fusedScore })),
@@ -315,8 +477,9 @@ export function selectCandidateRegions(
     if (selected.length >= maxRegions) break;
     const file = corpus.byPath.get(ranked.path);
     if (!file) throw new Error(`Unknown ranked file: ${ranked.path}`);
-    const [leader, ...rest] = fileRegions(
-      file, ranked.score, retrieval.queryTokens, semantic.filter((s) => s.path === file.path),
+    const regionsOf = prose && isProse(file.path) ? proseRegions : fileRegions;
+    const [leader, ...rest] = regionsOf(
+      file, ranked.score, retrieval.queryTokens, semantic.filter((s) => s.path === file.path), shape,
     );
     if (leader) add(leader);
     remaining.push(...rest);
@@ -336,7 +499,7 @@ export function selectCandidateRegions(
     const file = corpus.byPath.get(path);
     const chunk = file?.chunks.find((c) => chunkId(c) === hit.id);
     if (!file || !chunk) throw new Error(`Unknown lexical hit: ${hit.id}`);
-    const span = lexicalWindow(sourceLines(file), chunk, new Set(retrieval.queryTokens));
+    const span = lexicalWindow(sourceLines(file), chunk, new Set(retrieval.queryTokens), shape);
     if (span) {
       const before = selected.length;
       add({ ...span, score: 0, sources: ["lexical-escape"] });

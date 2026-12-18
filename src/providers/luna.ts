@@ -24,6 +24,7 @@ export const luna: WireFormat = {
   maxQuestions: 400,
   named: true,
   encodeState(state) {
+    if (state.task) throw new Error("The Luna codec does not send a shared task");
     const query = "Query: " + state.query;
     const units = unitText(state);
     if (state.cacheablePrefix) {

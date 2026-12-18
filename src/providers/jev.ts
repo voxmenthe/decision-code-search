@@ -19,11 +19,11 @@ export function keyedQuestion(question: Question) {
 
 export const jev: WireFormat = {
   provider: "typesafe",
-  models: ["jev-1.13.0", "jev-1.14.0"],
+  models: ["jev-1.13.0", "jev-1.14.0", "jev-1.16.0"],
   endpoint: "https://api.typesafe.ai/v1/systemone",
   contextLimit: 262_144,
-  encodeState({ query, units }) {
-    return { state: { query, units: Object.fromEntries(units.map(u => [u.key, u.text])) } };
+  encodeState({ query, task, units }) {
+    return { state: { query, ...(task && { task }), units: Object.fromEntries(units.map(u => [u.key, u.text])) } };
   },
   encodeQuestion: keyedQuestion,
   headers(combined, longest) {

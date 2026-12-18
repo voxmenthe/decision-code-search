@@ -13,13 +13,16 @@ import {
   KIND_CHOICES, rubricFor, USAGES, wantsUsages, type ArtifactKind,
 } from "../../src/corpus/artifacts.ts";
 import type { ShortlistChannel } from "../../src/shortlist.ts";
-import type { RegistryQuery } from "./types.ts";
+import type { RegistryQuery, Split } from "./types.ts";
 
 export type EvidenceByQuery = ReadonlyMap<string, LocalEvidence> |
   ((queryId: string, channel: ShortlistChannel, k: number) => LocalEvidence);
 
-export function evidenceFor(source: EvidenceByQuery, query: RegistryQuery, channel: ShortlistChannel, k: number) {
-  if (query.split !== "dev") throw new Error("Only dev queries are allowed");
+/** `split` names the only split the caller may touch: dev for tuning; a sealed confirm run names "confirm". */
+export function evidenceFor(
+  source: EvidenceByQuery, query: RegistryQuery, channel: ShortlistChannel, k: number, split: Split = "dev",
+) {
+  if (query.split !== split) throw new Error(`Only ${split} queries are allowed`);
   const local = typeof source === "function" ? source(query.id, channel, k) : source.get(query.id);
   if (!local) throw new Error("Missing evidence: " + query.id);
   return local;

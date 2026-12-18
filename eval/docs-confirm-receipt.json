@@ -1,0 +1,65 @@
+{
+  "confirmDigest": "6ee3fae13fa6c002eab4771dd84c51fd245ceec21a523c5af2affa406e17d97e",
+  "registryDigest": "6ee3fae13fa6c002eab4771dd84c51fd245ceec21a523c5af2affa406e17d97e",
+  "designId": "dcs-u20-f2r4-widej6,L-vshared",
+  "designDigest": "0dd7c7a10115b9af3213499b2840ce0384761a98401e18857ca7aa69641d4aa3",
+  "version": "0.1.0",
+  "models": [
+    "gemini-decision-2",
+    "jev-1.14.0"
+  ],
+  "repeats": 1,
+  "status": "completed",
+  "startedAt": "2026-12-18T09:38:14.788Z",
+  "completedAt": "2026-12-18T09:38:54.143Z",
+  "summary": {
+    "table": [
+      "| Arm | section@1 | section@3 | file@1 | vs sgrep sec W/L (p) | abs / fAbs | $/query | p50 ms | p90 ms |",
+      "|---|---:|---:|---:|---:|---:|---:|---:|---:|",
+      "| sgrep | 10/26 | 16/26 | 15/26 | – | 0/6 / 0/26 | $0.000000 | 137 | 150 |",
+      "| dcs-lexical | 7/26 | 9/26 | 11/26 | 2/5 (0.938) | 0/6 / 0/26 | $0.000000 | 137 | 150 |",
+      "| dcs-u20-f2r4-widej6 | 19/26 | 21/26 | 21/26 | 10/1 (0.006) | 6/6 / 4/26 | $0.000600 | 491 | 764 |",
+      "| L-vshared | 19/26 | 21/26 | 22/26 | 10/1 (0.006) | 6/6 / 1/26 | $0.000618 | 503 | 777 |"
+    ],
+    "byStratum": {
+      "sgrep": {
+        "mismatch": "4/16 sec, 6/16 file",
+        "natural": "6/10 sec, 9/10 file",
+        "negative": "0/0 sec, 0/0 file"
+      },
+      "dcs-lexical": {
+        "mismatch": "2/16 sec, 4/16 file",
+        "natural": "5/10 sec, 7/10 file",
+        "negative": "0/0 sec, 0/0 file"
+      },
+      "dcs-u20-f2r4-widej6": {
+        "mismatch": "10/16 sec, 11/16 file",
+        "natural": "9/10 sec, 10/10 file",
+        "negative": "0/0 sec, 0/0 file"
+      },
+      "L-vshared": {
+        "mismatch": "10/16 sec, 12/16 file",
+        "natural": "9/10 sec, 10/10 file",
+        "negative": "0/0 sec, 0/0 file"
+      }
+    },
+    "perCorpus": {
+      "sgrep": {
+        "typesafe-docs": "3/13 sec, 7/13 file",
+        "celery-docs": "7/13 sec, 8/13 file"
+      },
+      "dcs-lexical": {
+        "typesafe-docs": "3/13 sec, 7/13 file",
+        "celery-docs": "4/13 sec, 4/13 file"
+      },
+      "dcs-u20-f2r4-widej6": {
+        "typesafe-docs": "8/13 sec, 10/13 file",
+        "celery-docs": "11/13 sec, 11/13 file"
+      },
+      "L-vshared": {
+        "typesafe-docs": "8/13 sec, 11/13 file",
+        "celery-docs": "11/13 sec, 11/13 file"
+      }
+    }
+  }
+}

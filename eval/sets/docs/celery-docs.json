@@ -1,0 +1,171 @@
+{
+  "corpus": "celery-docs",
+  "searchRoot": "/Volumes/bdrive/repos/demoml/JEV-EXPERIMENTS/decision-code-search/.work/repos/celery/docs",
+  "note": "Browsed the tree and read user-guide, getting-started/brokers, FAQ, configuration, tutorials, django and testing pages; picked self-contained sections (mostly deep ones) whose answer appears in one place, max one per file, skipping history/changelog and reference stubs; uniqueness of each topic checked with rg after choosing.",
+  "queries": [
+    {
+      "id": "cd01",
+      "kind": "positive",
+      "style": "mismatch",
+      "query": "my background job shells out to an admin-privileged command, which silently returns nothing when the worker runs as a service",
+      "gold": [
+        { "path": "faq.rst", "start": 574, "end": 592,
+          "heading": ":command:`sudo` in a :mod:`subprocess` returns :const:`None`" }
+      ],
+      "why": "Explains that the 'Defaults requiretty' sudoers option stops tty-less daemonized workers from running sudo and says to remove that line."
+    },
+    {
+      "id": "cd02",
+      "kind": "positive",
+      "style": "mismatch",
+      "query": "secrets like API tokens passed into a job show up in plain text in worker logs and the monitoring dashboard; how do I mask them?",
+      "gold": [
+        { "path": "userguide/tasks.rst", "start": 561, "end": 591,
+          "heading": "Hiding sensitive information in arguments" }
+      ],
+      "why": "Shows the argsrepr/kwargsrepr calling options that override how arguments appear in logs and monitoring events, with a warning that the broker message still holds the real values."
+    },
+    {
+      "id": "cd03",
+      "kind": "positive",
+      "style": "mismatch",
+      "query": "while my code blocks waiting for a long job to finish, how can it get a callback for every intermediate status update the job reports?",
+      "gold": [
+        { "path": "userguide/calling.rst", "start": 206, "end": 256,
+          "heading": "On message" }
+      ],
+      "why": "Shows passing an on_message callback to result.get() so the caller receives each PROGRESS state update and the final result as they arrive."
+    },
+    {
+      "id": "cd04",
+      "kind": "positive",
+      "style": "mismatch",
+      "query": "how do I give every forked child process of my worker its own log file, and does the numbering keep growing as children get replaced?",
+      "gold": [
+        { "path": "userguide/workers.rst", "start": 419, "end": 450,
+          "heading": "Prefork pool process index" }
+      ],
+      "why": "Describes the %i / %I filename specifiers that give one log file per child process and notes the number is a process index that stays within the process limit even when children are replaced."
+    },
+    {
+      "id": "cd05",
+      "kind": "positive",
+      "style": "mismatch",
+      "query": "I want a recurring job to fire each evening right when it gets dark in a specific city, adjusting as the seasons change",
+      "gold": [
+        { "path": "userguide/periodic-tasks.rst", "start": 368, "end": 486,
+          "heading": "Solar schedules" }
+      ],
+      "why": "Documents the solar schedule type (e.g. solar('sunset', lat, lon)) with its event types such as sunset and civil dusk and how coordinates are signed."
+    },
+    {
+      "id": "cd06",
+      "kind": "positive",
+      "style": "mismatch",
+      "query": "forked worker children each end up with private copies of memory inherited from the parent even while idle; how do I keep those pages shared?",
+      "gold": [
+        { "path": "userguide/optimizing.rst", "start": 264, "end": 407,
+          "heading": "Memory sharing with the prefork pool" }
+      ],
+      "why": "Explains that cyclic garbage collection in children dirties copy-on-write pages and shows gc.collect()/gc.freeze() patterns in worker_init and related signals to preserve sharing."
+    },
+    {
+      "id": "cd07",
+      "kind": "positive",
+      "style": "mismatch",
+      "query": "how do I make sure a particular job is never running concurrently on two different workers at the same moment?",
+      "gold": [
+        { "path": "tutorials/task-cookbook.rst", "start": 12, "end": 80,
+          "heading": "Ensuring a task is only executed one at a time" }
+      ],
+      "why": "Gives a recipe that uses an atomic cache.add-based lock with an expiry so only one worker can process a given item at a time."
+    },
+    {
+      "id": "cd08",
+      "kind": "positive",
+      "style": "mismatch",
+      "query": "in my pipeline the step after a parallel fan-out sometimes receives a single value instead of a list when only one branch exists; why?",
+      "gold": [
+        { "path": "userguide/canvas.rst", "start": 850, "end": 891,
+          "heading": "Group Unrolling" }
+      ],
+      "why": "Explains that a group with a single signature is unrolled into a plain signature when chained, so the next task may get one result instead of a list."
+    },
+    {
+      "id": "cd09",
+      "kind": "positive",
+      "style": "natural",
+      "query": "how can I stop celery beat from immediately running crontab tasks that were missed while it was down for hours?",
+      "gold": [
+        { "path": "userguide/configuration.rst", "start": 4803, "end": 4821,
+          "heading": "``beat_cron_starting_deadline``" }
+      ],
+      "why": "Defines the setting limiting how many seconds beat looks back for a missed cron run; past-due runs beyond it wait for the next scheduled time instead of running immediately."
+    },
+    {
+      "id": "cd10",
+      "kind": "positive",
+      "style": "natural",
+      "query": "worker fails with InconsistencyError saying the _kombu.binding key was removed from the Redis database, how do I fix it?",
+      "gold": [
+        { "path": "getting-started/backends-and-brokers/redis.rst", "start": 373, "end": 396,
+          "heading": "Key eviction" }
+      ],
+      "why": "Attributes the error to Redis evicting keys and says to set maxmemory and a maxmemory-policy of noeviction or allkeys-lru."
+    },
+    {
+      "id": "cd11",
+      "kind": "positive",
+      "style": "natural",
+      "query": "how do I start one embedded Celery worker that stays up for the whole pytest session instead of per test?",
+      "gold": [
+        { "path": "userguide/testing.rst", "start": 348, "end": 373,
+          "heading": "``celery_session_worker`` - Embedded worker that lives throughout the session." }
+      ],
+      "why": "Describes the celery_session_worker fixture that starts a worker for the entire test session, with a conftest celery_config example."
+    },
+    {
+      "id": "cd12",
+      "kind": "positive",
+      "style": "natural",
+      "query": "how do I set a pdb breakpoint inside a task and attach to it remotely when the worker has no terminal?",
+      "gold": [
+        { "path": "userguide/debugging.rst", "start": 12, "end": 96,
+          "heading": "Basics" }
+      ],
+      "why": "Shows celery.contrib.rdb.set_trace() opening a socket you telnet into for a pdb shell, plus the CELERY_RDB_PORT/CELERY_RDB_HOST environment variables."
+    },
+    {
+      "id": "cd13",
+      "kind": "positive",
+      "style": "natural",
+      "query": "does Django 5.1's native Postgres connection pooling work with Celery prefork workers, and are connections reused between tasks?",
+      "gold": [
+        { "path": "django/first-steps-with-django.rst", "start": 223, "end": 244,
+          "heading": "Django Connection pool" }
+      ],
+      "why": "States Celery closes Django's connection pool in worker processes after each task and at process start, so pooling is safe with prefork but connections are not reused."
+    },
+    {
+      "id": "cd14",
+      "kind": "negative",
+      "style": "natural",
+      "query": "How do I export Celery task execution spans to OpenTelemetry for distributed tracing across my services?",
+      "absenceEvidence": "Run from the corpus dir: `rg -n -i 'opentelemetry' .` -> 0 hits; `rg -n -i -w 'otel' .` -> 0 hits; `rg -n -i 'traceparent|trace context|trace_id|tracer provider' .` -> 0 hits; `rg -n -i 'datadog|jaeger|zipkin|span' .` -> 1 hit (userguide/canvas.rst:1400, a stamping-visitor example that labels tasks with an external monitoring id, which says nothing about exporting traces); `rg -n -i 'distributed tracing|tracing' .` -> 2 hits (signals.rst:264, tasks.rst:1487) about the worker's internal task tracer function. Nothing covers OpenTelemetry or trace export."
+    },
+    {
+      "id": "cd15",
+      "kind": "negative",
+      "style": "natural",
+      "query": "Is there a guide for migrating an existing Dramatiq or RQ job queue project over to Celery?",
+      "absenceEvidence": "Run from the corpus dir: `rg -n -i 'dramatiq' .` -> 0 hits; `rg -n -i 'huey' .` -> 0 hits; `rg -n -i 'python-rq|\\bRQ\\b|redis queue' .` -> 0 hits; `rg -n -i 'migrat\\w* from' .` -> 3 unrelated hits (RabbitMQ mirrored-to-quorum queues, celery.contrib.migrate in whatsnew-3.0, a CI build action in changelog-5.6); `rg -n -i 'switch(ing)? from|alternative task queue|celery alternatives' .` -> only the pycurl-to-urllib3 SQS transport notes in history. No migration guide from other task queues exists."
+    },
+    {
+      "id": "cd16",
+      "kind": "negative",
+      "style": "natural",
+      "query": "How do I configure Celery to use a NATS JetStream server as its message broker?",
+      "absenceEvidence": "Run from the corpus dir: `rg -n -i -w 'nats' .` -> 0 hits; `rg -n -i 'jetstream' .` -> 0 hits; `rg -n -i 'nats\\.io|nats-server|nats broker' .` -> 0 hits; `rg -n -i 'nats://|nats-py|nats\\.py' .` -> 0 hits. NATS is not documented anywhere (the broker overview in getting-started/backends-and-brokers/index.rst does not list it)."
+    }
+  ]
+}
