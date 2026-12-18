@@ -7,12 +7,13 @@ import { DEFINITION_WEIGHT, definitionFactor } from "./corpus/inbound.ts";
 import { pathPrior } from "./corpus/retrieve.ts";
 import { chunkId, type Chunk } from "./corpus/types.ts";
 import { usedBy, type UsedBy } from "./corpus/usage.ts";
+import { isProse, isProseCorpus } from "./corpus/walk.ts";
 import type {
   Answer, JudgePort, JudgeRequest, ModelPin, Question, RequestReceipt, StateUnit,
 } from "./judge.ts";
 import {
   DEFAULT_REGION_SHAPE, definitionMap, formatCompactFileCard, formatDefinitionMapCard, formatProseCard,
-  formatRegionCard, formatStaticFileCard, isProse, selectCandidateRegions, sourceText, type LocalEvidence, type LocalizedRegion, type RankedFileScore,
+  formatRegionCard, formatStaticFileCard, selectCandidateRegions, sourceText, type LocalEvidence, type LocalizedRegion, type RankedFileScore,
 } from "./representations.ts";
 import type { ShortlistChannel } from "./shortlist.ts";
 
@@ -430,8 +431,7 @@ function validateDesign({ shortlist, mode, route, verdict, scoring, escalation }
 
 export function startPolicy(design: DesignConfig, query: string, evidence: LocalEvidence): PolicyStep {
   validateDesign(design);
-  const prose = evidence.corpus.files.filter((f) => isProse(f.path)).length;
-  const docs = design.docs?.mode === "auto" && prose >= 0.5 * evidence.corpus.files.length;
+  const docs = design.docs?.mode === "auto" && isProseCorpus(evidence.corpus.files.map((f) => f.path));
   const ctx: Context = { design, query, evidence, files: [], candidates: [], escalated: false, docs };
   if (design.mode === "one-shot-map") return askMap(ctx, design.route!);
   if (design.route) return routeFiles(ctx, design.route);

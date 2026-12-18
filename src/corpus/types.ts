@@ -41,6 +41,7 @@ export interface Corpus {
   /** Largest unindexed files, source first; see `listFiles`. */
   skipped: SkippedFile[];
   skippedSource: number;
+  skippedProse: number;
 }
 export interface Scored {
   id: string;

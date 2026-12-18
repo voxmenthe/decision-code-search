@@ -26,7 +26,7 @@ import { createLiveJudgePort } from "./requests.ts";
 import { filterSgrepHits, runSgrepRoot } from "./sgrep.ts";
 import { buildShortlist } from "./shortlist.ts";
 
-export const VERSION = "0.2.0";
+export const VERSION = "0.2.1";
 
 export interface SearchTiming {
   indexMs: number;
@@ -56,6 +56,7 @@ export interface SearchResult {
     skippedLarge: number;
     skippedBudget: number;
     skippedSource: number;
+    skippedProse: number;
   };
   skipped: string[];
   receipts: readonly RequestReceipt[];
@@ -141,6 +142,7 @@ async function loadSearchInputs(
           skippedLarge: corpus.skippedLarge,
           skippedBudget: corpus.skippedBudget,
           skippedSource: corpus.skippedSource,
+          skippedProse: corpus.skippedProse,
         };
         stored.timing = { indexMs, shortlistMs: 0, policyMs: 0, totalMs: performance.now() - started };
         return { stored };
@@ -211,6 +213,7 @@ export async function search(
         skippedLarge: corpus.skippedLarge,
         skippedBudget: corpus.skippedBudget,
         skippedSource: corpus.skippedSource,
+        skippedProse: corpus.skippedProse,
       },
       skipped: corpus.skipped.map((s) => s.path),
       receipts: [],
@@ -282,6 +285,7 @@ export async function search(
       skippedLarge: corpus.skippedLarge,
       skippedBudget: corpus.skippedBudget,
       skippedSource: corpus.skippedSource,
+      skippedProse: corpus.skippedProse,
     },
     skipped: corpus.skipped.map((s) => s.path),
     receipts,

@@ -119,6 +119,7 @@ export async function loadIndex(
     skippedBudget: listed.skippedBudget,
     skipped: listed.skipped,
     skippedSource: listed.skippedSource,
+    skippedProse: listed.skippedProse,
   };
   const index: LexicalIndex = cacheHit
     ? {

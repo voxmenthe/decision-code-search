@@ -127,6 +127,11 @@ export async function main(argv = process.argv.slice(2)): Promise<void> {
       `dcs: ${result.counts.skippedSource} source file(s) exceeded size caps and were not indexed\n`,
     );
   }
+  if (result.counts.skippedProse > 0) {
+    process.stderr.write(
+      `dcs: ${result.counts.skippedProse} Markdown/reST file(s) exceeded size caps and were not indexed; aim -d at a docs folder to index up to 192 MiB of docs, 4 MiB per file\n`,
+    );
+  }
   if (result.absent && result.counts.skippedSource === 0) {
     process.stderr.write(
       `dcs: no examined region directly answered the query (answerExists=${result.answerExists.toFixed(2)}); behavior may be absent\n`,

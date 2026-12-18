@@ -5,6 +5,7 @@ import {
   chunkId, fileOfChunkId,
   type Chunk, type Corpus, type IndexedFile, type SymbolDef,
 } from "./corpus/types.ts";
+import { isProse } from "./corpus/walk.ts";
 import type { SgrepHit } from "./sgrep.ts";
 import type { ShortlistFile, ShortlistSpan } from "./shortlist.ts";
 
@@ -119,9 +120,6 @@ export function formatDefinitionMapCard(file: IndexedFile, maxChars = 320): stri
   }
   return card.slice(0, maxChars);
 }
-
-const PROSE = /\.(md|markdown|mdx|rst)$/i;
-export const isProse = (relPath: string): boolean => PROSE.test(relPath);
 
 /** A heading-delimited leaf section of a prose file; `trail` is its heading path. */
 export interface ProseSection extends Chunk {

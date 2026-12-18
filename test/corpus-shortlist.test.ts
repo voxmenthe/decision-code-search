@@ -11,6 +11,7 @@ import {
 } from "../src/sgrep.ts";
 import { buildShortlist, expandReferences, looseUnionFiles } from "../src/shortlist.ts";
 import { listFiles, MAX_FILE_BYTES, MAX_SOURCE_FILE_BYTES } from "../src/corpus/walk.ts";
+import { main } from "../src/cli.ts";
 
 const roots: string[] = [];
 async function fixture() {
@@ -67,6 +68,54 @@ it("uses the expanded aggregate source budget by default and honors a byte overr
   await expect(listFiles(root)).rejects.toThrow(/192 MiB/);
   await expect(listFiles(root, { csjCompat: true })).rejects.toThrow(/64 MiB/);
   await expect(listFiles(root, { maxSourceBytes: MAX_SOURCE_FILE_BYTES })).rejects.toThrow(/4 MiB/);
+});
+
+it("indexes a whole docs folder and its large pages, and keeps the docs budget beside code", async () => {
+  const root = await fixture();
+  // Twenty 500 KiB pages (about 10 MiB) and one 1 MiB reference page, sparse and hard-linked.
+  const page = path.join(root, "page0.md");
+  await fs.writeFile(page, "# Page\n");
+  await fs.truncate(page, 500 * 1024);
+  for (let i = 1; i < 20; i++) await fs.link(page, path.join(root, `page${i}.md`));
+  for (const name of ["reference.md", "data.json"]) {
+    await fs.writeFile(path.join(root, name), "x");
+    await fs.truncate(path.join(root, name), 2 * MAX_FILE_BYTES);
+  }
+
+  const docs = await listFiles(root);
+  expect(docs.files).toHaveLength(21);
+  expect(docs.skippedProse).toBe(0);
+  expect(docs.skipped.map((s) => s.path)).toEqual(["data.json"]);
+  await expect(listFiles(root, { maxSourceBytes: 4 * 1024 * 1024 })).rejects.toThrow(
+    /^Docs and source exceed the search budget \(4 MiB/,
+  );
+  expect((await listFiles(root, { csjCompat: true })).files).toHaveLength(16);
+
+  // More code files than docs: the 8 MiB docs budget and 512 KiB page cap apply again.
+  await fs.mkdir(path.join(root, "src"));
+  for (let i = 0; i < 22; i++) await fs.writeFile(path.join(root, "src", `m${i}.py`), "x = 1\n");
+  const mixed = await listFiles(root);
+  expect(mixed.files.filter((f) => f.rel.endsWith(".md"))).toHaveLength(16);
+  expect(mixed.skippedProse).toBe(5);
+  expect(mixed.skippedBudget).toBe(4);
+});
+
+it("warns on stderr when Markdown or reST is left out of the index", async () => {
+  const root = await fixture();
+  await fs.writeFile(path.join(root, "app.py"), "def main():\n    return 1\n");
+  await fs.writeFile(path.join(root, "lib.py"), "x = 1\n");
+  await fs.writeFile(path.join(root, "README.md"), "# Readme\n");
+  await fs.truncate(path.join(root, "README.md"), 2 * MAX_FILE_BYTES);
+  const stderr = vi.spyOn(process.stderr, "write").mockImplementation(() => true);
+  vi.spyOn(process.stdout, "write").mockImplementation(() => true);
+  try {
+    await main(["main entry point", "-d", root, "--mode", "lexical", "--no-cache"]);
+  } finally {
+    vi.restoreAllMocks();
+  }
+  expect(stderr.mock.calls.flat().join("")).toMatch(
+    /^dcs: 1 Markdown\/reST file\(s\) exceeded size caps and were not indexed; aim -d at a docs folder/m,
+  );
 });
 
 it("runs real sgrep in an isolated cache and combines its evidence with lexical hits", async () => {

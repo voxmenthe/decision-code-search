@@ -38,7 +38,7 @@ function local(count = 20): LocalEvidence {
     return indexFileText(path, source, 0, source.length);
   });
   const corpus: Corpus = { root: "/synthetic", files, byPath: new Map(files.map(f => [f.path, f])),
-    chunks: files.flatMap(f => f.chunks), skipped: [], skippedSource: 0, skippedLarge: 0, skippedBudget: 0 };
+    chunks: files.flatMap(f => f.chunks), skipped: [], skippedSource: 0, skippedProse: 0, skippedLarge: 0, skippedBudget: 0 };
   return { corpus, inbound: {}, shortlistSpans: [], repoCacheKey: "static",
     retrieval: { byPath: new Map(), queryTokens: ["retry"], files: [], codeHits: [] },
     shortlistFiles: files.map(({ path }, i) => ({ path, rank: i + 1, channels: ["lexical"] })) };

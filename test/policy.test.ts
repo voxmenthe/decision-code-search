@@ -28,7 +28,7 @@ function evidence(sources: Record<string, string> = fixture, q = query, sgrepHit
   const corpus: Corpus = {
     root: "/fixture", files, byPath: new Map(files.map((file) => [file.path, file])),
     chunks: files.flatMap((file) => file.chunks),
-    skipped: [], skippedSource: 0, skippedBudget: 0, skippedLarge: 0,
+    skipped: [], skippedSource: 0, skippedProse: 0, skippedBudget: 0, skippedLarge: 0,
   };
   const index = buildLexicalIndex(corpus);
   const retrieval = retrieve(index, q);

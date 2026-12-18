@@ -12,6 +12,10 @@ const execFileAsync = promisify(execFile);
  * owns an engine loop was invisible under a flat 512 KiB cap. Auxiliary files
  * keep the small one, because above it they are overwhelmingly data (eval
  * sets, corpora, calibration dumps) that would crowd docs out of their budget.
+ * In a docs folder (see `isProseCorpus`) Markdown and reST are what the search
+ * is for, so they get the source cap and share the source budget: an API
+ * reference page runs to megabytes, and a 31 MiB docs mirror lost 314 of its
+ * 672 pages to the auxiliary budget without a word.
  */
 export const MAX_SOURCE_FILE_BYTES = 4 * 1024 * 1024;
 export const MAX_FILE_BYTES = 512 * 1024;
@@ -54,6 +58,14 @@ function matchesSource(file: string, extensions: ReadonlySet<string>): boolean {
 
 export function isSourceFile(file: string): boolean {
   return matchesSource(file, SOURCE_EXTENSIONS);
+}
+
+const PROSE = /\.(md|markdown|mdx|rst)$/i;
+export const isProse = (relPath: string): boolean => PROSE.test(relPath);
+
+/** A docs folder: at least half of its files are Markdown or reST. */
+export function isProseCorpus(paths: readonly string[]): boolean {
+  return paths.filter(isProse).length >= 0.5 * paths.length;
 }
 
 const SKIP_DIRS = new Set([
@@ -299,6 +311,8 @@ export async function listFiles(
   /** Source files first, then largest first; at most `MAX_REPORTED_SKIPS`. */
   skipped: SkippedFile[];
   skippedSource: number;
+  /** Markdown and reST files left out by a per-file cap or the budget. */
+  skippedProse: number;
 }> {
   const {
     csjCompat = false,
@@ -343,12 +357,14 @@ export async function listFiles(
           }
           if (!st.isFile() || st.size === 0) continue;
           const source = sourceFile(item.rel);
-          if (st.size > (source ? MAX_SOURCE_FILE_BYTES : MAX_FILE_BYTES)) {
+          // Prose keeps the small cap below unless the root is a docs folder.
+          const cap = source || isProse(item.rel) ? MAX_SOURCE_FILE_BYTES : MAX_FILE_BYTES;
+          if (st.size > cap) {
             skipped.push({ path: item.rel, size: st.size, source });
             continue;
           }
           // Deliberately excluded like `.min.js`, not a coverage gap.
-          if (st.size > MAX_FILE_BYTES) {
+          if (source && st.size > MAX_FILE_BYTES) {
             const head = await readHead(item.abs);
             if (
               looksGenerated(head) ||
@@ -367,23 +383,30 @@ export async function listFiles(
       },
     ),
   );
-  files.sort(
+  const proseRoot = !csjCompat && isProseCorpus(files.map((f) => f.rel));
+  const primary = (rel: string) => sourceFile(rel) || (proseRoot && isProse(rel));
+  const eligible = files.filter((file) => {
+    if (primary(file.rel) || file.size <= MAX_FILE_BYTES) return true;
+    skipped.push({ path: file.rel, size: file.size, source: false });
+    return false;
+  });
+  eligible.sort(
     (a, b) =>
-      Number(sourceFile(b.rel)) - Number(sourceFile(a.rel)) ||
+      Number(primary(b.rel)) - Number(primary(a.rel)) ||
       a.rel.split("/").length - b.rel.split("/").length ||
       a.rel.localeCompare(b.rel),
   );
   const selected: ListedFile[] = [];
   const skippedLarge = skipped.length;
-  let sourceBytes = 0;
+  let primaryBytes = 0;
   let auxiliaryBytes = 0;
   let skippedBudget = 0;
-  for (const file of files) {
-    if (sourceFile(file.rel)) {
-      sourceBytes += file.size;
-      if (sourceBytes > maxSourceBytes || selected.length >= MAX_FILES)
+  for (const file of eligible) {
+    if (primary(file.rel)) {
+      primaryBytes += file.size;
+      if (primaryBytes > maxSourceBytes || selected.length >= MAX_FILES)
         throw new Error(
-          `Source exceeds the search budget (${maxSourceBytes / 1024 / 1024} MiB / 50,000 files). Narrow the search with -d <subdirectory>.`,
+          `${proseRoot ? "Docs and source exceed" : "Source exceeds"} the search budget (${maxSourceBytes / 1024 / 1024} MiB / 50,000 files). Narrow the search with -d <subdirectory>.`,
         );
     } else {
       if (
@@ -411,6 +434,7 @@ export async function listFiles(
     skippedBudget,
     skipped: skipped.slice(0, MAX_REPORTED_SKIPS),
     skippedSource: skipped.filter((s) => s.source).length,
+    skippedProse: skipped.filter((s) => isProse(s.path)).length,
   };
 }
 

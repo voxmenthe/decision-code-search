@@ -147,7 +147,7 @@ it("replays all collected pools offline, clamps latency, and bills just the stag
   const evidence = (_id: string, channel: string, k: number): LocalEvidence => {
     const start = channel === "lexical" ? 0 : 16;
     return { corpus: { root: "/fixture", files, chunks: files.flatMap(f => f.chunks),
-      byPath: new Map(files.map(f => [f.path, f])), skipped: [], skippedSource: 0, skippedLarge: 0, skippedBudget: 0 },
+      byPath: new Map(files.map(f => [f.path, f])), skipped: [], skippedSource: 0, skippedProse: 0, skippedLarge: 0, skippedBudget: 0 },
       retrieval: { byPath: new Map(), files: [], queryTokens: ["find"], codeHits: [] },
       inbound: { "part1.py": 20 }, shortlistSpans: [],
       shortlistFiles: files.slice(start, start + k).map(({ path }, i) => ({ path, rank: i + 1, channels: ["lexical"] })) };

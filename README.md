@@ -12,7 +12,7 @@ Requires **Node 22.18+**, Git for Git-aware discovery, [`sgrep`](https://github.
 ## How it works
 
 1. **Parallel local indexing and semantic shortlist.** On every uncached search, `dcs` runs two local steps concurrently:
-   - A Git-aware four-channel lexical index (code, prose/comments, symbols, paths) cached under a content fingerprint, indexing source up to 192 MiB / 50,000 files.
+   - A Git-aware four-channel lexical index (code, prose/comments, symbols, paths) cached under a content fingerprint, indexing source up to 192 MiB / 50,000 files. Other files share an 8 MiB budget (512 KiB per file), except in a docs folder (at least half Markdown or reST), where Markdown and reST share the source budget and cap (4 MiB per file). `dcs` warns on stderr when it leaves Markdown or reST out.
    - Local `sgrep` semantic search over the same root (cancelled immediately if the answer cache hits).
 2. **Compact routing (`union@20`).** Builds compact query-focused file cards for the top 20 lexical + `sgrep` union files and asks `gemini-decision-2` (`yesno`) which files implement the requested behavior. The routing instruction is stated once per request; each question only names its file.
 3. **Verdict judging (`f2r6`).** Localizes candidate regions inside the top 2 routed files (combining lexical chunks and expanded `sgrep` spans, capped at 6 regions) and scores each with `gemini-decision-2` (`score4`) against one shared score scale.

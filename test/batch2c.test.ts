@@ -95,7 +95,7 @@ it("collects only fired stages and projects all 88 policies without missing cell
   const source = Array.from({ length: 4 }, (_, i) => `def find_${i}():\n${"    pass\n".repeat(5)}`).join("");
   const files = Array.from({ length: 64 }, (_, i) => indexFileText(`p${i}.py`, source, 0, source.length));
   const corpus = { root: "/fixture", files: [...files].reverse(), chunks: files.flatMap(f => f.chunks),
-    byPath: new Map(files.map(f => [f.path, f])), skipped: [], skippedSource: 0, skippedLarge: 0, skippedBudget: 0 };
+    byPath: new Map(files.map(f => [f.path, f])), skipped: [], skippedSource: 0, skippedProse: 0, skippedLarge: 0, skippedBudget: 0 };
   const evidenceByQuery = (_id: string, _channel: string, k: number): LocalEvidence => ({
     corpus, retrieval: { byPath: new Map(), files: [], queryTokens: ["find"], codeHits: [] }, inbound: {},
     shortlistSpans: [], shortlistFiles: files.slice(0, k).map(({ path }, i) => ({ path, rank: i + 1, channels: ["sgrep"] })),
