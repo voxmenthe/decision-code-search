@@ -100,6 +100,37 @@ it("indexes a whole docs folder and its large pages, and keeps the docs budget b
   expect(mixed.skippedBudget).toBe(4);
 });
 
+it("admits docs before data files in a code folder when every doc fits the shared budget", async () => {
+  const root = await fixture();
+  // Ten 500 KiB data files at the root and ten 500 KiB pages one level down: 9.8 MiB against 8 MiB.
+  const data = path.join(root, "data0.json");
+  await fs.writeFile(data, "{}\n");
+  await fs.truncate(data, 500 * 1024);
+  await fs.mkdir(path.join(root, "docs"));
+  for (let i = 1; i < 10; i++) await fs.link(data, path.join(root, `data${i}.json`));
+  for (let i = 0; i < 10; i++) await fs.link(data, path.join(root, "docs", `page${i}.md`));
+  for (let i = 0; i < 22; i++) await fs.writeFile(path.join(root, `m${i}.py`), "x = 1\n");
+  const count = (files: { rel: string }[], ext: string) => files.filter((f) => f.rel.endsWith(ext)).length;
+
+  const listed = await listFiles(root);
+  expect(count(listed.files, ".md")).toBe(10);
+  expect(count(listed.files, ".json")).toBe(6);
+  expect(listed.skippedProse).toBe(0);
+  expect(listed.skippedBudget).toBe(4);
+
+  // csj-compatible listing keeps csj's order: shallowest first, whatever the file type.
+  const legacy = await listFiles(root, { csjCompat: true });
+  expect(count(legacy.files, ".json")).toBe(10);
+  expect(count(legacy.files, ".md")).toBe(6);
+
+  // Eight more pages put the docs alone over 8 MiB: they no longer displace data files.
+  for (let i = 10; i < 18; i++) await fs.link(data, path.join(root, "docs", `page${i}.md`));
+  const overfull = await listFiles(root);
+  expect(count(overfull.files, ".json")).toBe(10);
+  expect(count(overfull.files, ".md")).toBe(6);
+  expect(overfull.skippedProse).toBe(12);
+});
+
 it("warns on stderr when Markdown or reST is left out of the index", async () => {
   const root = await fixture();
   await fs.writeFile(path.join(root, "app.py"), "def main():\n    return 1\n");

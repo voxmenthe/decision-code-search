@@ -25,21 +25,32 @@ Options:
   -h, --help            Show help
 `;
 
+/** Lexical mode has no confidence signal, so it never counts as confident. */
+function confidentTop(result: SearchResult): boolean {
+  return (
+    result.mode === "smart" &&
+    !result.absent &&
+    (result.results[0]?.direct ?? 0) >= 0.70
+  );
+}
+
+/** Skipped docs matter only when the answer may be in them, so a confident answer stays quiet. */
+export function skippedDocsWarning(result: SearchResult): string {
+  if (result.counts.skippedProse === 0 || confidentTop(result)) return "";
+  return `dcs: ${result.counts.skippedProse} Markdown/reST file(s) exceeded size caps and were not indexed; aim -d at a docs folder to index up to 192 MiB of docs, 4 MiB per file\n`;
+}
+
 export function formatTextOutput(
   result: SearchResult,
   opts: { compact?: boolean; bare?: boolean; bodies?: number } = {},
 ): string {
   const lines: string[] = [];
-  const highConfidenceTop =
-    result.mode === "smart" &&
-    !result.absent &&
-    (result.results[0]?.direct ?? 0) >= 0.70;
   const bodiesCount =
     opts.bodies !== undefined
       ? opts.bodies
       : opts.compact || opts.bare
         ? 0
-        : highConfidenceTop
+        : confidentTop(result)
           ? 1
           : 0;
 
@@ -127,11 +138,7 @@ export async function main(argv = process.argv.slice(2)): Promise<void> {
       `dcs: ${result.counts.skippedSource} source file(s) exceeded size caps and were not indexed\n`,
     );
   }
-  if (result.counts.skippedProse > 0) {
-    process.stderr.write(
-      `dcs: ${result.counts.skippedProse} Markdown/reST file(s) exceeded size caps and were not indexed; aim -d at a docs folder to index up to 192 MiB of docs, 4 MiB per file\n`,
-    );
-  }
+  process.stderr.write(skippedDocsWarning(result));
   if (result.absent && result.counts.skippedSource === 0) {
     process.stderr.write(
       `dcs: no examined region directly answered the query (answerExists=${result.answerExists.toFixed(2)}); behavior may be absent\n`,

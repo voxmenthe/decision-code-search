@@ -1,13 +1,14 @@
 import type { ChildProcess } from "node:child_process";
 import { channel } from "node:diagnostics_channel";
 import { getEventListeners, once } from "node:events";
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, rmSync, truncateSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { expect, it, onTestFinished, vi } from "vitest";
 import type { Answer, JudgePort } from "../src/judge.ts";
 import { presetDesign } from "../src/policy.ts";
-import { formatTextOutput } from "../src/cli.ts";
+import { formatTextOutput, skippedDocsWarning } from "../src/cli.ts";
+import { MAX_FILE_BYTES } from "../src/corpus/walk.ts";
 import { search, type SearchOptions } from "../src/search.ts";
 
 function makeFixtureRepo(): string {
@@ -266,4 +267,31 @@ it("runs lexical and smart walking-skeleton search, caches answers, invalidates 
   });
   expect(afterEdit.answerCacheHit).toBe(false);
   expect(stub.calls).toBeGreaterThan(callsBefore);
+});
+
+it("mentions skipped docs only when the answer is not confident", async () => {
+  const repo = makeFixtureRepo();
+  isolatedCache();
+  writeFileSync(path.join(repo, "GUIDE.md"), "# Guide\n");
+  truncateSync(path.join(repo, "GUIDE.md"), 2 * MAX_FILE_BYTES);
+  const design = {
+    ...presetDesign("better-shortlist-jev"),
+    shortlist: { channel: "lexical" as const, k: 16 },
+  };
+  const ask = (direct: number) =>
+    search("stop cleanly on keyboard interrupt", {
+      root: repo,
+      mode: "smart",
+      design,
+      judge: stubJudge(direct).judge,
+      fresh: true,
+    });
+
+  const confident = await ask(0.92);
+  expect(confident.counts.skippedProse).toBe(1);
+  expect(skippedDocsWarning(confident)).toBe("");
+
+  const weak = await ask(0.4);
+  expect(weak.absent).toBe(false);
+  expect(skippedDocsWarning(weak)).toMatch(/^dcs: 1 Markdown\/reST file\(s\) exceeded size caps/);
 });

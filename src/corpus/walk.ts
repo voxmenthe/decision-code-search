@@ -390,9 +390,19 @@ export async function listFiles(
     skipped.push({ path: file.rel, size: file.size, source: false });
     return false;
   });
+  // When every doc fits the auxiliary budget, docs claim it before data files,
+  // so none is dropped. Docs too large to fit keep the plain order: putting
+  // them first would index a fraction more of them and no config files at all.
+  const auxiliaryDocs = (rel: string) => !primary(rel) && isProse(rel);
+  const docsFit =
+    !csjCompat &&
+    eligible.reduce((n, f) => n + (auxiliaryDocs(f.rel) ? f.size : 0), 0) <=
+      MAX_AUXILIARY_BYTES;
+  const rank = (rel: string) =>
+    primary(rel) ? 2 : docsFit && auxiliaryDocs(rel) ? 1 : 0;
   eligible.sort(
     (a, b) =>
-      Number(primary(b.rel)) - Number(primary(a.rel)) ||
+      rank(b.rel) - rank(a.rel) ||
       a.rel.split("/").length - b.rel.split("/").length ||
       a.rel.localeCompare(b.rel),
   );
