@@ -7,7 +7,9 @@ npm install && npm run build
 node bin/dcs.mjs "where are retries aborted on cancellation" -d /path/to/repo
 ```
 
-Requires **Node 22.18+**, Git for Git-aware discovery, [`sgrep`](https://github.com/voxmenthe/sgrep) on `PATH` for the default hybrid shortlist, and `GEMINI_API_KEY` + `TYPESAFE_API_KEY` exported in the environment (see [.env.example](.env.example)). `--mode lexical` runs entirely offline with zero external calls.
+Requires **Node 22.18+**, Git for Git-aware discovery, [`sgrep`](https://github.com/context-dot-dev/sgrep) on `PATH` for the default hybrid shortlist, and `GEMINI_API_KEY` + `TYPESAFE_API_KEY` exported in the environment (see [.env.example](.env.example)). `--mode lexical` runs entirely offline with zero external calls.
+
+Install `sgrep` from its main branch with `cargo install --git https://github.com/context-dot-dev/sgrep --locked`. The `v0.3.0` tag lacks the `--explain`, `--cache-dir`, and `--no-cache` flags `dcs` passes, so with a build from that tag smart searches fail with `unexpected argument '--explain'`.
 
 ## How it works
 
