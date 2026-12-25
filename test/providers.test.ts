@@ -241,6 +241,13 @@ describe("Jev", () => {
   });
 });
 
+it("sends Drex the Jev wire format at Nace's endpoint, without Jev's long-context header", () => {
+  const page = prepareRequest(request("drex-max-v2.5")).pages[0]!;
+  expect(page).toMatchObject({ provider: "nace", endpoint: "https://console.nace.ai/v1/systemone", headers: {} });
+  expect(JSON.parse(page.bodyJson)).toEqual({ model: "drex-max-v2.5",
+    state: { query: "find foo", units: { u0: "café\nfoo" } }, questions: keyedQuestions });
+});
+
 describe("Gemini", () => {
   const page = prepareRequest(request("gemini-decision-2")).pages[0]!;
   const usage = { total_input_tokens: 345 };

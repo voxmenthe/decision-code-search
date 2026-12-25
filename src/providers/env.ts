@@ -7,6 +7,7 @@ const keyNames: Record<ProviderId, string> = {
   typesafe: "TYPESAFE_API_KEY",
   gemini: "GEMINI_API_KEY",
   openai: "OPENAI_API_KEY",
+  nace: "NACE_API_KEY",
 };
 
 export function parseEnvFile(text: string): Record<string, string> {

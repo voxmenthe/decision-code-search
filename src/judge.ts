@@ -3,14 +3,15 @@
  * provider codecs, live transport, cost model, and offline simulator.
  */
 
-export type ProviderId = "typesafe" | "gemini" | "openai";
+export type ProviderId = "typesafe" | "gemini" | "openai" | "nace";
 
 export type ModelPin =
   | "jev-1.13.0"
   | "jev-1.14.0"
   | "jev-1.16.0"
   | "gemini-decision-2"
-  | "gpt-6-luna";
+  | "gpt-6-luna"
+  | "drex-max-v2.5";
 
 export interface StateUnit {
   /** Short, stable ASCII key referenced inside question instructions (e.g. "u0"). */
@@ -174,6 +175,8 @@ export function providerOf(model: ModelPin): ProviderId {
       return "gemini";
     case "gpt-6-luna":
       return "openai";
+    case "drex-max-v2.5":
+      return "nace";
   }
 }
 
@@ -191,6 +194,7 @@ export const MODEL_PRICING: Readonly<Record<ModelPin, ModelPricing>> = {
   // Standard rate; the $0.021 launch promotion ends 2026-12-31.
   "jev-1.16.0": { inputPerMillionUsd: 0.042 },
   "gemini-decision-2": { inputPerMillionUsd: 0.1 },
+  "drex-max-v2.5": { inputPerMillionUsd: 0.035 },
   "gpt-6-luna": {
     inputPerMillionUsd: 0.1,
     cachedReadPerMillionUsd: 0.01,

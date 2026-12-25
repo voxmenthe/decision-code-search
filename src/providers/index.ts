@@ -15,6 +15,7 @@ import {
 import { jev } from "./jev.ts";
 import { gemini } from "./gemini.ts";
 import { luna } from "./luna.ts";
+import { nace } from "./nace.ts";
 
 type Fields = Record<string, unknown>;
 type Rates = Partial<Record<string, number>>;
@@ -265,6 +266,7 @@ const codecs = {
   typesafe: codec(jev),
   gemini: codec(gemini),
   openai: codec(luna),
+  nace: codec(nace),
 } satisfies Record<ProviderId, ProviderCodec>;
 
 export function getCodec(model: ModelPin) {
