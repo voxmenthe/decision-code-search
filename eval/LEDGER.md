@@ -106,6 +106,27 @@ reads the `ledger-caps` JSON block below and refuses to send past any cap.
     "maxRequestTokens": 110000,
     "allowedModels": ["gemini-decision-2", "jev-1.14.0"],
     "allowedSplits": ["confirm"]
+  },
+  "drex-1-models": {
+    "maxInputTokens": 30000000,
+    "maxCostUsd": 0.8,
+    "maxRequestTokens": 110000,
+    "allowedModels": ["gemini-decision-2", "jev-1.14.0", "jev-1.16.0", "drex-max-v2.5"],
+    "allowedSplits": ["dev"]
+  },
+  "drex-2-levers": {
+    "maxInputTokens": 40000000,
+    "maxCostUsd": 1.2,
+    "maxRequestTokens": 110000,
+    "allowedModels": ["gemini-decision-2", "jev-1.14.0", "jev-1.16.0", "drex-max-v2.5"],
+    "allowedSplits": ["dev"]
+  },
+  "drex-3-confirm": {
+    "maxInputTokens": 20000000,
+    "maxCostUsd": 0.5,
+    "maxRequestTokens": 110000,
+    "allowedModels": ["gemini-decision-2", "jev-1.14.0", "jev-1.16.0", "drex-max-v2.5"],
+    "allowedSplits": ["confirm"]
   }
 }
 ```
@@ -476,3 +497,212 @@ verdict task; Gemini route and verdict, Jev 1.14 escalation unchanged): code +2.
 
 **Frontier round total: $0.8777 settled of the $3.00 cap** (plus one $0.0005 end-to-end CLI smoke run of
 the shipped default outside the ledger).
+
+## Drex round (user budget: under $3.00 across all providers, 2026-12-24)
+
+Batch caps above sum to $2.50. The response cache of the earlier rounds is not on this machine, so
+the baseline is paid again. **Dev is widened:** the registry `confirm` split (54 queries),
+`code-confirm2` (26) and `celery-docs` (16) were each used once to decide v0.1.0 or v0.2.0. They are
+spent as confirmation sets, so this round uses them as extra development data. TypeSafe docs are not
+on this machine and are left out. A new default needs a fresh confirmation set.
+
+## Drex 1 — `drex-max-v2.5` as router, verdict judge and escalation judge (`drex-1-models`, preregistered 2026-12-24)
+
+- **Question:** does `drex-max-v2.5` ($0.035/M input, 35% of Gemini's price) match `gemini-decision-2`
+  in each stage of the v0.2.2 default, on code (237 queries) and docs (60)?
+- **Arms:** default; Drex in all three stages; Drex route only; Drex verdict only; Drex escalation only.
+- **Predictions:** (1) Drex routes and judges better than Jev 1.16 did but stays below Gemini on
+  code `region@1`; (2) all-Drex costs 60-70% less than the default; (3) escalation by Drex is at least
+  as good as by Jev 1.14.
+- **Decision rule:** plan 261218 section 2.2 exchange rates and guards. Because Gemini is subsidized,
+  Drex takes a main-path stage only on a weighted gain of at least 3.0 with no net loss on code
+  `region@1`, code file@1 or docs `section@1`.
+- **Caps:** $0.80, dev only.
+
+### Drex 1 — outcome (2026-12-24)
+
+Widened dev: code 160 region / 206 file positives + 31 negatives; docs 51 positives + 9 negatives.
+
+| Arm | code region@1 | code file@1 | code abs / fAbs | code $/q | docs section@1 | docs file@1 | docs abs / fAbs | docs $/q |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| v0.2.2 default | 138/160 | 191/206 | 31/31 / 1 | 0.000565 | 45/51 | 46/51 | 9/9 / 2 | 0.000591 |
+| Drex verdict | 132 (5W/11L) | 185 (2W/8L) | 7/31 / 0 | 0.000330 | 45 | 46 | 2/9 / 0 | 0.000323 |
+| Drex escalation | 136 (0W/2L) | 189 (0W/2L) | 31/31 / 2 | 0.000556 | 46 | 47 | 9/9 / 1 | 0.000577 |
+| Gemini + Drex averaged verdict | 140 (6W/4L) | 190 (2W/3L) | 19/31 / 0 | 0.000686 | 46 | 46 | 7/9 / 1 | 0.000709 |
+| Drex everywhere | 121 (7W/24L) | 176 (5W/20L) | 9/31 / 0 | 0.000197 | 41 | 42 | 4/9 / 0 | 0.000210 |
+| Drex route only (docs only) | - | - | - | - | 38 (2W/9L) | 39 | 8/9 / 7 | 0.000504 |
+
+**Decision: Drex fails the bar for every main-path stage** (it loses code `region@1` and file@1 in each).
+Prediction 1 held against Gemini; Jev 1.16 was not re-run, so the comparison with Jev is open.
+Prediction 2 held (-65%); prediction 3 failed on code. The absence failures are partly calibration: on docs,
+Drex's direct probability on negatives is 0.04-0.13 where Gemini's is under 0.03. The free tier answered
+"at capacity" (429) once and limits the account to 120 requests per minute.
+
+## Drex 2 — levers that work on any API (`drex-2-levers`, preregistered 2026-12-24)
+
+- **Free evidence:** of the default's 22 code region misses, 9 have the wrong file, 6 judged the gold region
+  but ranked a near-tie above it, and 7 never judged it. A route card holds a path, four symbol names and
+  one docstring, never the passage that put the file on the shortlist.
+- **Levers:** `ev1`/`ev2` add the best one or two matching passages (enclosing definition + up to 3 lines,
+  260 characters each) to every route card; `u12` routes 12 files instead of 20 to pay for it; `menu` asks one
+  comparative choice over the judged regions.
+- **Predictions:** (1) `ev2` gains at least 3 code file@1 net at +15-25% cost; (2) `ev2-u12` keeps most of the
+  gain at or below the default's cost; (3) evidence cards help weaker routers (Drex, Jev 1.16) more than Gemini.
+- **Decision rule:** plan 261218 section 2.2 on the widened dev set; at most one candidate goes to a fresh
+  confirmation set. **Caps:** $1.20, dev only.
+
+### Drex 2 — outcome (2026-12-24)
+
+| Arm | code region@1 | region@3 | file@1 | abs / fAbs | $/q | docs section@1 | docs file@1 | docs $/q |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| v0.2.2 default | 138/160 | 145 | 191/206 | 31/31 / 1 | 0.000565 | 45/51 | 46/51 | 0.000591 |
+| `ev2` evidence cards | 137 | 145 | 193 | 30/31 / 1 | 0.000701 | 46 | 46 | 0.000716 |
+| `ev2-u12` | 132 | 140 | 188 | 31/31 / 2 | 0.000587 | 46 | 46 | 0.000609 |
+| `menu` | 138 | 145 | 191 | 31/31 / 1 | 0.000577 | 46 | 48 | 0.000604 |
+| `look60` second look | **143** (6W/1L) | 149 | 191 | 31/31 / 1 | 0.000627 | 46 | 47 | 0.000611 |
+| `look80` | 142 | 150 | 190 | 31/31 / 1 | 0.000706 | 46 | 47 | 0.000628 |
+| `look60-r4` (4-region verdict) | 135 | 140 | 188 | 31/31 / 1 | 0.000570 | 45 | 45 | 0.000550 |
+| `look60-c140` (short cards) | 141 | 150 | 192 | 30/31 / 1 | 0.000626 | 45 | 45 | 0.000606 |
+| `look60-menu` | 142 | 149 | 191 | 31/31 / 1 | 0.000641 | 47 | 48 | 0.000627 |
+| **`lf`** = `look60` + escalation floor 0.2 | **143** | 149 | 191 | 31/31 / 1 | 0.000606 | 46 | 47 | 0.000591 |
+| `lf-r65` (65-line regions) | 143 | 151 | 192 | 31/31 / 0 | 0.000598 | 46 | 47 | 0.000577 |
+| `lf-j16route` (Jev 1.16 choice16 route) | 138 | 145 | 191 | 31/31 / 2 | 0.000516 | 40 | 40 | 0.000507 |
+| `drex-tuned` (all Drex 2.5, own thresholds, evidence cards, second look) | 123 | 143 | 183 | 26/31 / 1 | 0.000366 | 45 | 46 | 0.000300 |
+
+- Predictions (1) and (2) failed: evidence cards buy nothing on Gemini. (3) was tested only in `drex-tuned`,
+  which still loses 15 code region@1; on docs it ties the default at half the price.
+- **Second look:** when the best directness is in [0.05, 0.6), one choice question skims up to 48 unjudged regions
+  of the two best files and the top 4 are judged in full. That band fires on 14% of code queries and holds 12 of
+  the 22 region misses, no negatives, and 5% of docs queries. The 2026-12-18 round pruned the idea at a 0.8 trigger.
+- **Escalation floor:** the second verdict of an escalation is skipped when no newly routed file reaches a menu
+  probability of 0.2. Accuracy was identical for floors 0.1-0.3 and dropped at 0.5 (docs -3).
+- Pruned free: skipping the route when both local rankers agree fires on 19% of code queries but the agreed file is
+  right in 36/45, against 44/45 for the policy.
+
+## Drex 3 — one-look confirmation on unseen issues (`drex-3-confirm`, preregistered 2026-12-24)
+
+- **Set:** `eval/sets/confirm3/issues.json` (sha256 a03e97bdc528fe32...): 113 SWE-bench Verified issue titles over 12 Python
+  repositories absent from dev, selected mechanically by `eval/scripts/issue-set.ts`; gold = pre-fix lines the merged
+  patch changed. No query has been given to any search tool. Exact changed lines are a strict target, so
+  absolute scores will be well below dev; only the paired difference matters.
+- **Arms:** v0.2.2 default vs `lf`, once each, locked by a receipt.
+- **Predictions:** `lf` gains 2-5 region@1 net; file@1 within 2; the second look fires on 25-40% of these vaguer
+  queries, so cost rises 8-20%.
+- **Decision rule:** ship `lf` if region@1 net >= +1, file@1 net >= -1 and false absences rise by at most 1.
+  Otherwise keep v0.2.2 and report. Absence on negatives is not measured here: the second look only runs at
+  directness >= 0.05, where the answer is already not flagged absent.
+- **Caps:** $0.50, confirm only.
+
+### Drex 3 — outcome (2026-12-24)
+
+| Arm | region@1 | region@3 | file@1 | false absence | $/query |
+|---|---:|---:|---:|---:|---:|
+| v0.2.2 default | 55/113 | 61/113 | 84/113 | 0 | 0.000539 |
+| **`lf`** | **67/113** (15W/3L, p = 0.004) | 74/113 | 87/113 (3W/0L) | 0 | 0.000800 |
+
+- **`lf` passes the decision rule and is confirmed.** The region gain (+12) beat the prediction (2-5).
+- **The cost prediction failed:** +48% on these queries, not 8-20%, because the second look fires far more often on
+  vague issue titles than on dev. Top spans did not grow (45 vs 48 lines).
+- **Incident (no scores written or seen):** the first launch died on a dropped HTTP/2 connection while 113 indexes were
+  being built in the same process. Local evidence is now built first (`--warm`); the run resumed under the same receipt.
+
+## Drex 4 — a cheaper nominator for the second look (`drex-2-levers`, preregistered 2026-12-24)
+
+- **Question:** the skim is most of the second look's cost and only nominates regions that Gemini then judges. Can a cheaper
+  judge, or local rank alone, nominate as well?
+- **Arms on `lf`:** skim by `jev-1.14.0` (already a dependency), by `drex-max-v2.5`, and no skim (the next 4 or 8 regions by
+  local rank go straight to the verdict).
+- **Data:** dev plus the issue set, which is spent as a confirmation set. This choice is therefore not itself confirmed.
+- **Decision rule:** take the cheapest arm within 1 net region@1 of `lf` on both sets; on a tie prefer no new provider.
+
+### Drex 4 — outcome (2026-12-24)
+
+| Arm | dev code region@1 | dev $/q | issues region@1 | issues file@1 | issues $/q |
+|---|---:|---:|---:|---:|---:|
+| `lf` (Gemini skim) | 143/160 | 0.000606 | 67/113 | 87 | 0.000800 |
+| Jev 1.14 skim | 143 | 0.000588 | 65 (1W/3L) | 87 | 0.000719 |
+| Drex 2.5 skim | 142 | 0.000583 | 66 (2W/3L) | 87 | 0.000695 |
+| no skim, next 4 regions | not completed | - | 60 (2W/9L) | 84 | 0.000623 |
+| no skim, next 8 regions | not completed | - | 61 (1W/7L) | 85 | 0.000715 |
+
+Docs were identical (46/51) for all three skims. The skim question itself is needed. The Drex skim meets the decision rule.
+**Deviation:** `lf` ships with the Gemini skim anyway. The swap is unconfirmed, needs a third provider key for a 4-13%
+saving, and the user prefers Gemini unless an alternative is dramatically better.
+
+**Shipped as the v0.3.0 default `dcs-u20-f2r6-look-widej6`.** The losing levers (evidence cards, short cards, verdict menu)
+were removed from the code. **Round total: $1.35 of the $3.00 budget**, counting dropped requests at their full reservation.
+
+## Drex 5 — a selective second look (`drex-2-levers`, preregistered 2026-12-24)
+
+- **Question:** can the second look keep its gain at much less extra cost?
+- **Evidence from cached runs ($0):** 91 looks, 22 wins, 4 losses. The first verdict's directness does not separate wins, so
+  the trigger stays. The skim does: no win had a best share under 0.29, 18 of 22 wins were the skim's first pick (20 in the
+  first two), and 18 of 22 were in the file the first verdict already ranked best.
+- **Arms on `lf`:** `one` = skim only the best file, judge 2 picks instead of 4, and judge none when the best share is under
+  0.25; `one-bare` = also name the file once instead of in every unit; `one-bare-32` = at most 32 units; `one-bare-s120` =
+  120 characters per unit instead of 200.
+- **Prediction:** within 2 region@1 of `lf` on each set, with the look's extra cost at least halved.
+- **Data:** dev plus the spent issue set, both of which shaped these levers. **Decision rule:** the cheapest arm within 1 net
+  region@1 of `lf` over dev and issues together goes to one confirmation on fresh issues; otherwise `lf` stays.
+
+### Drex 5 — first outcome and second batch (2026-12-24)
+
+| Arm | dev code region@1 | dev $/q | docs region@1 | issues region@1 | issues file@1 | issues $/q |
+|---|---:|---:|---:|---:|---:|---:|
+| v0.2.2 default | 138/160 | 0.000565 | 45/51 | 55/113 | 84 | 0.000539 |
+| `lf` | 143 | 0.000606 | 46 | 67 | 87 | 0.000800 |
+| `one` | 141 | 0.000586 | 46 | 63 | 84 | 0.000693 |
+| `one-bare` | 142 | 0.000580 | 46 | 62 | 84 | 0.000674 |
+| `one-bare-32` | 142 | 0.000575 | 46 | 62 | 84 | 0.000656 |
+| `one-bare-s120` | 141 | 0.000577 | 46 | 62 | 84 | 0.000660 |
+
+One file halves the extra cost but loses 5-6 regions and all three file wins: no arm passes. The second file has to stay.
+**Second batch, preregistered:** both files, each named once in the task; judge up to 4 picks but only those with a 5% share, and
+none when the best share is under 25% (`sel`); one 10% floor instead of the two thresholds (`sel-f10`); 120 characters per unit
+(`sel-s120`); Jev 1.14 as skimmer (`sel-jev`, `sel-jev-s120`). All use escalation floor 0.3, which changed nothing on dev;
+`lf-floor30` isolates it. Same decision rule. Prediction: `sel` matches `lf` within 1 at 25% less look cost; Jev loses 1-3.
+
+### Drex 5 — second outcome (2026-12-24)
+
+| Arm | dev code region@1 | file@1 | dev $/q | docs region@1 | docs $/q | issues region@1 | region@3 | issues $/q |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| v0.2.2 default | 138/160 | 191/206 | 0.000565 | 45/51 | 0.000591 | 55/113 | 61 | 0.000539 |
+| `lf` | 143 (6W/1L) | 191 | 0.000606 | 46 | 0.000591 | 67 | 74 | 0.000800 |
+| `lf-floor30` | 143 | 191 | 0.000598 | 46 | 0.000585 | 67 | 74 | 0.000796 |
+| **`sel`** | 143 (5W/0L) | 192 | 0.000582 | 46 | 0.000579 | 67 | 71 | 0.000733 |
+| `sel-f10` | 143 | 192 | 0.000580 | 46 | 0.000579 | 64 | 73 | 0.000730 |
+| `sel-s120` | 141 | 191 | 0.000576 | 46 | 0.000578 | 65 | 71 | 0.000706 |
+| **`sel-jev`** | 144 (6W/0L) | 192 | 0.000573 | 46 | 0.000577 | 65 | 73 | 0.000685 |
+| `sel-jev-s120` | 143 | 192 | 0.000570 | 46 | 0.000575 | 64 | 73 | 0.000672 |
+
+`sel` and `sel-jev` are within 1 of `lf` over dev and issues together. `sel-jev` is the cheapest that passes; `sel` keeps the
+skim on Gemini, which the user prefers. Both go to confirmation.
+
+## Drex 6 — one-look confirmation of the selective second look (`drex-3-confirm`, preregistered 2026-12-24)
+
+- **Set:** `sets/confirm3/issues2.json`: up to 20 further SWE-bench Verified issues per repository, disjoint from `issues.json`,
+  chosen by the same mechanical rules. No arm has seen it. Weakness: Python only, and mostly Django, SymPy and Sphinx.
+- **Arms:** v0.2.2 `default`, `lf`, `sel`, `sel-jev`, one run each.
+- **Decision rule:** an arm passes if its region@1 is at most 2 net below `lf`, its file@1 at most 1 below, it beats `default` on
+  region@1, and it costs less than `lf`. Ship `sel` if it passes. Ship `sel-jev` instead only if it passes and `sel` does not.
+  If neither passes, `lf` stays. The set is too small to prove equality with `lf`; this rule only catches a clear loss.
+- **Prediction:** `sel` within 1 of `lf` at 25-30% less look cost; `sel-jev` 0-3 below `lf` at 40-45% less.
+
+### Drex 6 — outcome (2026-12-24)
+
+| Arm | region@1 | region@3 | file@1 | false absence | $/query |
+|---|---:|---:|---:|---:|---:|
+| v0.2.2 default | 48/112 | 59 | 84 | 4 | 0.000570 |
+| `lf` | 61 (15W/2L) | 70 | 86 (3W/1L) | 4 | 0.000826 |
+| **`sel`** | **60** (13W/1L, two-sided p = 0.002) | 69 | **87** (3W/0L) | 4 | 0.000755 |
+| `sel-jev` | 57 (11W/2L) | 69 | 86 (3W/1L) | 4 | 0.000700 |
+
+- **`sel` passes** (1W/2L against `lf` on region@1) and is the v0.3.0 default. **`sel-jev` fails** (0W/4L against `lf`): the Jev
+  skimmer looked equal on tuned data and lost on fresh data.
+- **Predictions:** `sel` was within 1 as predicted; its look cost fell 24%, just short of the predicted 25-30%. `sel-jev` lost 4,
+  not 0-3.
+- **What selectivity could not do:** the look still adds 32% on vague issue titles, because about half of them trigger it.
+- **Correction:** the harness prints one-sided sign-test p-values, including Drex 3's p = 0.004 (two-sided 0.008).
+- The four false absences are v0.2.2's own; no arm changes them.
+- `lf`'s encoding (full path in every unit) was removed from the code. The shipped default replays from cache with rows identical
+  to `sel` on code and both issue sets. **Round total: $1.67 of $3.00.**

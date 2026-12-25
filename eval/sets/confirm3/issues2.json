@@ -1,0 +1,3126 @@
+{
+ "note": "SWE-bench Verified issue titles; gold = pre-fix lines changed by the merged patch. Built by eval/scripts/issue-set.ts.",
+ "queries": [
+  {
+   "id": "astropy__astropy-13033",
+   "repo": "astropy/astropy",
+   "commit": "298ccb478e6bf092953bca67a3d29dc6c35f6752",
+   "query": "TimeSeries: misleading exception when required column check fails.",
+   "regions": [
+    {
+     "path": "astropy/timeseries/core.py",
+     "start": 57,
+     "end": 57
+    },
+    {
+     "path": "astropy/timeseries/core.py",
+     "start": 79,
+     "end": 81
+    }
+   ]
+  },
+  {
+   "id": "astropy__astropy-14182",
+   "repo": "astropy/astropy",
+   "commit": "a5917978be39d13cd90b517e1de4e7a539ffaa48",
+   "query": "Please support header rows in RestructuredText output",
+   "regions": [
+    {
+     "path": "astropy/io/ascii/rst.py",
+     "start": 30,
+     "end": 30
+    },
+    {
+     "path": "astropy/io/ascii/rst.py",
+     "start": 42,
+     "end": 47
+    },
+    {
+     "path": "astropy/io/ascii/rst.py",
+     "start": 60,
+     "end": 61
+    },
+    {
+     "path": "astropy/io/ascii/rst.py",
+     "start": 65,
+     "end": 65
+    },
+    {
+     "path": "astropy/io/ascii/rst.py",
+     "start": 66,
+     "end": 66
+    }
+   ]
+  },
+  {
+   "id": "astropy__astropy-14309",
+   "repo": "astropy/astropy",
+   "commit": "cdb66059a2feb44ee49021874605ba90801f9986",
+   "query": "IndexError: tuple index out of range in identify_format (io.registry)",
+   "regions": [
+    {
+     "path": "astropy/io/fits/connect.py",
+     "start": 68,
+     "end": 68
+    },
+    {
+     "path": "astropy/io/fits/connect.py",
+     "start": 70,
+     "end": 71
+    }
+   ]
+  },
+  {
+   "id": "astropy__astropy-13236",
+   "repo": "astropy/astropy",
+   "commit": "6ed769d58d89380ebaa1ef52b300691eefda8928",
+   "query": "Consider removing auto-transform of structured column into NdarrayMixin",
+   "regions": [
+    {
+     "path": "astropy/table/table.py",
+     "start": 1242,
+     "end": 1248
+    }
+   ]
+  },
+  {
+   "id": "astropy__astropy-14995",
+   "repo": "astropy/astropy",
+   "commit": "b16c7d12ccbc7b2d20364b89fb44285bcbfede54",
+   "query": "In v5.3, NDDataRef mask propagation fails when one of the operand does not have a mask",
+   "regions": [
+    {
+     "path": "astropy/nddata/mixins/ndarithmetic.py",
+     "start": 523,
+     "end": 523
+    },
+    {
+     "path": "astropy/nddata/mixins/ndarithmetic.py",
+     "start": 526,
+     "end": 526
+    }
+   ]
+  },
+  {
+   "id": "astropy__astropy-8872",
+   "repo": "astropy/astropy",
+   "commit": "b750a0e6ee76fb6b8a099a4d16ec51977be46bf6",
+   "query": "float16 quantities get upgraded to float64 automatically",
+   "regions": [
+    {
+     "path": "astropy/units/quantity.py",
+     "start": 218,
+     "end": 219
+    },
+    {
+     "path": "astropy/units/quantity.py",
+     "start": 299,
+     "end": 300
+    },
+    {
+     "path": "astropy/units/quantity.py",
+     "start": 380,
+     "end": 382
+    }
+   ]
+  },
+  {
+   "id": "astropy__astropy-7166",
+   "repo": "astropy/astropy",
+   "commit": "26d147868f8a891a6009a25cd6a8576d2e1bd747",
+   "query": "InheritDocstrings metaclass doesn't work for properties",
+   "regions": [
+    {
+     "path": "astropy/utils/misc.py",
+     "start": 7,
+     "end": 9
+    },
+    {
+     "path": "astropy/utils/misc.py",
+     "start": 30,
+     "end": 30
+    },
+    {
+     "path": "astropy/utils/misc.py",
+     "start": 531,
+     "end": 533
+    }
+   ]
+  },
+  {
+   "id": "astropy__astropy-13398",
+   "repo": "astropy/astropy",
+   "commit": "6500928dc0e57be8f06d1162eacc3ba5e2eff692",
+   "query": "A direct approach to ITRS to Observed transformations that stays within the ITRS.",
+   "regions": [
+    {
+     "path": "astropy/coordinates/builtin_frames/__init__.py",
+     "start": 50,
+     "end": 50
+    },
+    {
+     "path": "astropy/coordinates/builtin_frames/intermediate_rotation_transforms.py",
+     "start": 74,
+     "end": 74
+    },
+    {
+     "path": "astropy/coordinates/builtin_frames/intermediate_rotation_transforms.py",
+     "start": 149,
+     "end": 149
+    },
+    {
+     "path": "astropy/coordinates/builtin_frames/intermediate_rotation_transforms.py",
+     "start": 151,
+     "end": 151
+    },
+    {
+     "path": "astropy/coordinates/builtin_frames/intermediate_rotation_transforms.py",
+     "start": 164,
+     "end": 164
+    },
+    {
+     "path": "astropy/coordinates/builtin_frames/intermediate_rotation_transforms.py",
+     "start": 166,
+     "end": 166
+    },
+    {
+     "path": "astropy/coordinates/builtin_frames/intermediate_rotation_transforms.py",
+     "start": 199,
+     "end": 199
+    },
+    {
+     "path": "astropy/coordinates/builtin_frames/intermediate_rotation_transforms.py",
+     "start": 201,
+     "end": 201
+    },
+    {
+     "path": "astropy/coordinates/builtin_frames/intermediate_rotation_transforms.py",
+     "start": 214,
+     "end": 214
+    },
+    {
+     "path": "astropy/coordinates/builtin_frames/intermediate_rotation_transforms.py",
+     "start": 216,
+     "end": 216
+    },
+    {
+     "path": "astropy/coordinates/builtin_frames/itrs.py",
+     "start": 6,
+     "end": 7
+    },
+    {
+     "path": "astropy/coordinates/builtin_frames/itrs.py",
+     "start": 10,
+     "end": 10
+    },
+    {
+     "path": "astropy/coordinates/builtin_frames/itrs.py",
+     "start": 12,
+     "end": 12
+    },
+    {
+     "path": "astropy/coordinates/builtin_frames/itrs.py",
+     "start": 17,
+     "end": 17
+    },
+    {
+     "path": "astropy/coordinates/builtin_frames/itrs.py",
+     "start": 19,
+     "end": 19
+    },
+    {
+     "path": "astropy/coordinates/builtin_frames/itrs.py",
+     "start": 25,
+     "end": 25
+    }
+   ]
+  },
+  {
+   "id": "astropy__astropy-14539",
+   "repo": "astropy/astropy",
+   "commit": "c0a24c1dc957a3b565294213f435fefb2ec99714",
+   "query": "`io.fits.FITSDiff` may sometimes report differences between identical files",
+   "regions": [
+    {
+     "path": "astropy/io/fits/diff.py",
+     "start": 1452,
+     "end": 1452
+    }
+   ]
+  },
+  {
+   "id": "django__django-13279",
+   "repo": "django/django",
+   "commit": "6e9c5ee88fc948e05b4a7d9f82a8861ed2b0343d",
+   "query": "Session data cannot be decoded during the transition to Django 3.1.",
+   "regions": [
+    {
+     "path": "django/contrib/sessions/backends/base.py",
+     "start": 110,
+     "end": 110
+    },
+    {
+     "path": "django/contrib/sessions/backends/base.py",
+     "start": 123,
+     "end": 123
+    }
+   ]
+  },
+  {
+   "id": "django__django-11964",
+   "repo": "django/django",
+   "commit": "fc2b1cc926e34041953738e58fa6ad3053059b22",
+   "query": "The value of a TextChoices/IntegerChoices field has a differing type",
+   "regions": [
+    {
+     "path": "django/db/models/enums.py",
+     "start": 63,
+     "end": 63
+    }
+   ]
+  },
+  {
+   "id": "django__django-11790",
+   "repo": "django/django",
+   "commit": "b1d6b35e146aea83b171c1b921178bbaae2795ed",
+   "query": "AuthenticationForm's username field doesn't set maxlength HTML attribute.",
+   "regions": [
+    {
+     "path": "django/contrib/auth/forms.py",
+     "start": 194,
+     "end": 194
+    }
+   ]
+  },
+  {
+   "id": "django__django-12754",
+   "repo": "django/django",
+   "commit": "18759b2209ff556aed7f20d83cbf23e3d234e41c",
+   "query": "FieldError when migrating field to new model subclass.",
+   "regions": [
+    {
+     "path": "django/db/migrations/autodetector.py",
+     "start": 565,
+     "end": 565
+    }
+   ]
+  },
+  {
+   "id": "django__django-15280",
+   "repo": "django/django",
+   "commit": "973fa566521037ac140dcece73fceae50ee522f1",
+   "query": "Deferred fields incorrect when following prefetches back to the \"parent\" object",
+   "regions": [
+    {
+     "path": "django/db/models/fields/related_descriptors.py",
+     "start": 649,
+     "end": 650
+    }
+   ]
+  },
+  {
+   "id": "django__django-13121",
+   "repo": "django/django",
+   "commit": "ec5aa2161d8015a3fe57dcbbfe14200cd18f0a16",
+   "query": "durations-only expressions doesn't work on SQLite and MySQL",
+   "regions": [
+    {
+     "path": "django/db/backends/base/operations.py",
+     "start": 102,
+     "end": 107
+    },
+    {
+     "path": "django/db/backends/mysql/operations.py",
+     "start": 6,
+     "end": 6
+    },
+    {
+     "path": "django/db/backends/mysql/operations.py",
+     "start": 143,
+     "end": 145
+    },
+    {
+     "path": "django/db/backends/sqlite3/operations.py",
+     "start": 14,
+     "end": 14
+    },
+    {
+     "path": "django/db/backends/sqlite3/operations.py",
+     "start": 77,
+     "end": 79
+    },
+    {
+     "path": "django/db/models/expressions.py",
+     "start": 59,
+     "end": 62
+    },
+    {
+     "path": "django/db/models/expressions.py",
+     "start": 445,
+     "end": 445
+    },
+    {
+     "path": "django/db/models/expressions.py",
+     "start": 447,
+     "end": 447
+    },
+    {
+     "path": "django/db/models/expressions.py",
+     "start": 449,
+     "end": 449
+    },
+    {
+     "path": "django/db/models/expressions.py",
+     "start": 451,
+     "end": 454
+    },
+    {
+     "path": "django/db/models/expressions.py",
+     "start": 456,
+     "end": 458
+    },
+    {
+     "path": "django/db/models/expressions.py",
+     "start": 483,
+     "end": 491
+    },
+    {
+     "path": "django/db/models/expressions.py",
+     "start": 712,
+     "end": 719
+    }
+   ]
+  },
+  {
+   "id": "django__django-14122",
+   "repo": "django/django",
+   "commit": "bc04941bf811d1ea2c79fb7fc20457ed2c7e3410",
+   "query": "Meta.ordering fields must not be included in GROUP BY clause",
+   "regions": [
+    {
+     "path": "django/db/models/sql/compiler.py",
+     "start": 128,
+     "end": 132
+    }
+   ]
+  },
+  {
+   "id": "django__django-12276",
+   "repo": "django/django",
+   "commit": "53d8646f799de7f92ab9defe9dc56c6125448102",
+   "query": "FileInput shouldn't display required attribute when initial data exists.",
+   "regions": [
+    {
+     "path": "django/forms/widgets.py",
+     "start": 389,
+     "end": 389
+    },
+    {
+     "path": "django/forms/widgets.py",
+     "start": 454,
+     "end": 456
+    }
+   ]
+  },
+  {
+   "id": "django__django-11555",
+   "repo": "django/django",
+   "commit": "8dd5877f58f84f2b11126afbd0813e24545919ed",
+   "query": "order_by() a parent model crash when Meta.ordering contains expressions.",
+   "regions": [
+    {
+     "path": "django/db/models/sql/compiler.py",
+     "start": 724,
+     "end": 724
+    }
+   ]
+  },
+  {
+   "id": "django__django-13820",
+   "repo": "django/django",
+   "commit": "98ad327864aed8df245fd19ea9d2743279e11643",
+   "query": "Permit migrations in non-namespace packages that don't have __file__",
+   "regions": [
+    {
+     "path": "django/db/migrations/loader.py",
+     "start": 91,
+     "end": 95
+    },
+    {
+     "path": "django/db/migrations/loader.py",
+     "start": 99,
+     "end": 99
+    }
+   ]
+  },
+  {
+   "id": "django__django-13410",
+   "repo": "django/django",
+   "commit": "580a4341cb0b4cbfc215a70afc004875a7e815f4",
+   "query": "Bug in posix implementation of django/core/files/locks.py",
+   "regions": [
+    {
+     "path": "django/core/files/locks.py",
+     "start": 110,
+     "end": 111
+    },
+    {
+     "path": "django/core/files/locks.py",
+     "start": 114,
+     "end": 115
+    }
+   ]
+  },
+  {
+   "id": "django__django-12663",
+   "repo": "django/django",
+   "commit": "fa5e7e46d875d4143510944f19d79df7b1739bab",
+   "query": "Using SimpleLazyObject with a nested subquery annotation fails.",
+   "regions": [
+    {
+     "path": "django/db/models/sql/query.py",
+     "start": 236,
+     "end": 236
+    }
+   ]
+  },
+  {
+   "id": "django__django-13807",
+   "repo": "django/django",
+   "commit": "89fc144dedc737a79929231438f035b1d4a993c9",
+   "query": "loaddata crashes on SQLite when table names are SQL keywords.",
+   "regions": [
+    {
+     "path": "django/db/backends/sqlite3/base.py",
+     "start": 330,
+     "end": 330
+    },
+    {
+     "path": "django/db/backends/sqlite3/base.py",
+     "start": 336,
+     "end": 336
+    },
+    {
+     "path": "django/db/backends/sqlite3/base.py",
+     "start": 342,
+     "end": 342
+    }
+   ]
+  },
+  {
+   "id": "django__django-14539",
+   "repo": "django/django",
+   "commit": "6a5ef557f80a8eb6a758ebe99c8bb477ca47459e",
+   "query": "urlize() does not handle html escaped string and trailing punctuation correctly",
+   "regions": [
+    {
+     "path": "django/utils/html.py",
+     "start": 286,
+     "end": 287
+    }
+   ]
+  },
+  {
+   "id": "django__django-14580",
+   "repo": "django/django",
+   "commit": "36fa071d6ebd18a61c4d7f1b5c9d17106134bd44",
+   "query": "Missing import statement in generated migration (NameError: name 'models' is not defined)",
+   "regions": [
+    {
+     "path": "django/db/migrations/serializer.py",
+     "start": 276,
+     "end": 276
+    }
+   ]
+  },
+  {
+   "id": "django__django-16136",
+   "repo": "django/django",
+   "commit": "19e6efa50b603af325e7f62058364f278596758f",
+   "query": "object HttpResponseNotAllowed can't be used in 'await' expression",
+   "regions": [
+    {
+     "path": "django/views/generic/base.py",
+     "start": 151,
+     "end": 151
+    }
+   ]
+  },
+  {
+   "id": "django__django-11087",
+   "repo": "django/django",
+   "commit": "8180ffba21bf10f4be905cb0d4890dc2bcff2788",
+   "query": "Optimize .delete() to use only required fields.",
+   "regions": [
+    {
+     "path": "django/db/models/deletion.py",
+     "start": 1,
+     "end": 1
+    },
+    {
+     "path": "django/db/models/deletion.py",
+     "start": 118,
+     "end": 118
+    },
+    {
+     "path": "django/db/models/deletion.py",
+     "start": 138,
+     "end": 140
+    },
+    {
+     "path": "django/db/models/deletion.py",
+     "start": 223,
+     "end": 224
+    }
+   ]
+  },
+  {
+   "id": "django__django-15277",
+   "repo": "django/django",
+   "commit": "30613d6a748fce18919ff8b0da166d9fda2ed9bc",
+   "query": "Micro-optimisation for Value._resolve_output_field (by modifying CharField.__init__)",
+   "regions": [
+    {
+     "path": "django/db/models/fields/__init__.py",
+     "start": 1013,
+     "end": 1013
+    }
+   ]
+  },
+  {
+   "id": "django__django-17084",
+   "repo": "django/django",
+   "commit": "f8c43aca467b7b0c4bb0a7fa41362f90b610b8df",
+   "query": "Cannot use aggregate over window functions since 4.2",
+   "regions": [
+    {
+     "path": "django/db/models/sql/query.py",
+     "start": 405,
+     "end": 405
+    },
+    {
+     "path": "django/db/models/sql/query.py",
+     "start": 421,
+     "end": 421
+    },
+    {
+     "path": "django/db/models/sql/query.py",
+     "start": 453,
+     "end": 453
+    }
+   ]
+  },
+  {
+   "id": "django__django-13344",
+   "repo": "django/django",
+   "commit": "e39e727ded673e74016b5d3658d23cbe20234d11",
+   "query": "Coroutine passed to the first middleware's process_response() instead of HttpResponse.",
+   "regions": [
+    {
+     "path": "django/contrib/sessions/middleware.py",
+     "start": 16,
+     "end": 18
+    },
+    {
+     "path": "django/middleware/cache.py",
+     "start": 67,
+     "end": 67
+    },
+    {
+     "path": "django/middleware/cache.py",
+     "start": 73,
+     "end": 73
+    },
+    {
+     "path": "django/middleware/cache.py",
+     "start": 131,
+     "end": 131
+    },
+    {
+     "path": "django/middleware/cache.py",
+     "start": 135,
+     "end": 135
+    },
+    {
+     "path": "django/middleware/cache.py",
+     "start": 176,
+     "end": 177
+    },
+    {
+     "path": "django/middleware/cache.py",
+     "start": 186,
+     "end": 186
+    },
+    {
+     "path": "django/middleware/cache.py",
+     "start": 188,
+     "end": 190
+    },
+    {
+     "path": "django/middleware/cache.py",
+     "start": 194,
+     "end": 194
+    },
+    {
+     "path": "django/middleware/cache.py",
+     "start": 196,
+     "end": 197
+    },
+    {
+     "path": "django/middleware/cache.py",
+     "start": 199,
+     "end": 201
+    },
+    {
+     "path": "django/middleware/cache.py",
+     "start": 203,
+     "end": 203
+    },
+    {
+     "path": "django/middleware/security.py",
+     "start": 12,
+     "end": 12
+    },
+    {
+     "path": "django/middleware/security.py",
+     "start": 22,
+     "end": 22
+    }
+   ]
+  },
+  {
+   "id": "matplotlib__matplotlib-23299",
+   "repo": "matplotlib/matplotlib",
+   "commit": "3eadeacc06c9f2ddcdac6ae39819faa9fbee9e39",
+   "query": "[Bug]: get_backend() clears figures from Gcf.figs if they were created under rc_context",
+   "regions": [
+    {
+     "path": "lib/matplotlib/__init__.py",
+     "start": 1061,
+     "end": 1061
+    },
+    {
+     "path": "lib/matplotlib/__init__.py",
+     "start": 1090,
+     "end": 1090
+    }
+   ]
+  },
+  {
+   "id": "matplotlib__matplotlib-25287",
+   "repo": "matplotlib/matplotlib",
+   "commit": "f8ffce6d44127d4ea7d6491262ab30046b03294b",
+   "query": "[Bug]: offsetText is colored based on tick.color instead of tick.labelcolor",
+   "regions": [
+    {
+     "path": "lib/matplotlib/axis.py",
+     "start": 2255,
+     "end": 2255
+    },
+    {
+     "path": "lib/matplotlib/axis.py",
+     "start": 2262,
+     "end": 2262
+    },
+    {
+     "path": "lib/matplotlib/axis.py",
+     "start": 2514,
+     "end": 2514
+    },
+    {
+     "path": "lib/matplotlib/axis.py",
+     "start": 2522,
+     "end": 2522
+    }
+   ]
+  },
+  {
+   "id": "matplotlib__matplotlib-23476",
+   "repo": "matplotlib/matplotlib",
+   "commit": "33a0599711d26dc2b79f851c6daed4947df7c167",
+   "query": "[Bug]: DPI of a figure is doubled after unpickling on M1 Mac",
+   "regions": [
+    {
+     "path": "lib/matplotlib/figure.py",
+     "start": 3025,
+     "end": 3025
+    }
+   ]
+  },
+  {
+   "id": "matplotlib__matplotlib-25775",
+   "repo": "matplotlib/matplotlib",
+   "commit": "26224d96066b5c60882296c551f54ca7732c0af0",
+   "query": "[ENH]: Add get/set_antialiased to Text objects",
+   "regions": [
+    {
+     "path": "lib/matplotlib/backends/backend_agg.py",
+     "start": 209,
+     "end": 209
+    },
+    {
+     "path": "lib/matplotlib/backends/backend_cairo.py",
+     "start": 28,
+     "end": 28
+    },
+    {
+     "path": "lib/matplotlib/backends/backend_cairo.py",
+     "start": 207,
+     "end": 209
+    },
+    {
+     "path": "lib/matplotlib/backends/backend_cairo.py",
+     "start": 314,
+     "end": 314
+    },
+    {
+     "path": "lib/matplotlib/text.py",
+     "start": 117,
+     "end": 117
+    },
+    {
+     "path": "lib/matplotlib/text.py",
+     "start": 137,
+     "end": 137
+    },
+    {
+     "path": "lib/matplotlib/text.py",
+     "start": 151,
+     "end": 151
+    },
+    {
+     "path": "lib/matplotlib/text.py",
+     "start": 169,
+     "end": 169
+    },
+    {
+     "path": "lib/matplotlib/text.py",
+     "start": 189,
+     "end": 189
+    },
+    {
+     "path": "lib/matplotlib/text.py",
+     "start": 311,
+     "end": 311
+    },
+    {
+     "path": "lib/matplotlib/text.py",
+     "start": 324,
+     "end": 324
+    },
+    {
+     "path": "lib/matplotlib/text.py",
+     "start": 739,
+     "end": 739
+    }
+   ]
+  },
+  {
+   "id": "matplotlib__matplotlib-24627",
+   "repo": "matplotlib/matplotlib",
+   "commit": "9d22ab09d52d279b125d8770967569de070913b2",
+   "query": "cla(), clf() should unset the `.axes` and `.figure` attributes of deparented artists",
+   "regions": [
+    {
+     "path": "lib/matplotlib/axes/_base.py",
+     "start": 1318,
+     "end": 1318
+    }
+   ]
+  },
+  {
+   "id": "matplotlib__matplotlib-24637",
+   "repo": "matplotlib/matplotlib",
+   "commit": "a9ba9d5d3fe9d5ac15fbdb06127f97d381148dd0",
+   "query": "AnnotationBbox gid not passed to renderer",
+   "regions": [
+    {
+     "path": "lib/matplotlib/offsetbox.py",
+     "start": 1448,
+     "end": 1448
+    },
+    {
+     "path": "lib/matplotlib/offsetbox.py",
+     "start": 1455,
+     "end": 1455
+    }
+   ]
+  },
+  {
+   "id": "matplotlib__matplotlib-20826",
+   "repo": "matplotlib/matplotlib",
+   "commit": "a0d2e399729d36499a1924e5ca5bc067c8396810",
+   "query": "ax.clear() adds extra ticks, un-hides shared-axis tick labels",
+   "regions": [
+    {
+     "path": "lib/matplotlib/axis.py",
+     "start": 809,
+     "end": 810
+    }
+   ]
+  },
+  {
+   "id": "matplotlib__matplotlib-24177",
+   "repo": "matplotlib/matplotlib",
+   "commit": "493d608e39d32a67173c23a7bbc47d6bfedcef61",
+   "query": "[Bug]: ax.hist density not auto-scaled when using histtype='step'",
+   "regions": [
+    {
+     "path": "lib/matplotlib/axes/_base.py",
+     "start": 2437,
+     "end": 2437
+    }
+   ]
+  },
+  {
+   "id": "matplotlib__matplotlib-24870",
+   "repo": "matplotlib/matplotlib",
+   "commit": "6091437be9776139d3672cde28a19cbe6c09dcd5",
+   "query": "[ENH]: Auto-detect bool arrays passed to contour()?",
+   "regions": [
+    {
+     "path": "lib/matplotlib/contour.py",
+     "start": 1120,
+     "end": 1120
+    },
+    {
+     "path": "lib/matplotlib/contour.py",
+     "start": 1125,
+     "end": 1127
+    },
+    {
+     "path": "lib/matplotlib/contour.py",
+     "start": 1128,
+     "end": 1128
+    },
+    {
+     "path": "lib/matplotlib/contour.py",
+     "start": 1450,
+     "end": 1450
+    },
+    {
+     "path": "lib/matplotlib/contour.py",
+     "start": 1452,
+     "end": 1452
+    },
+    {
+     "path": "lib/matplotlib/contour.py",
+     "start": 1454,
+     "end": 1455
+    },
+    {
+     "path": "lib/matplotlib/contour.py",
+     "start": 1465,
+     "end": 1465
+    },
+    {
+     "path": "lib/matplotlib/contour.py",
+     "start": 1468,
+     "end": 1468
+    },
+    {
+     "path": "lib/matplotlib/contour.py",
+     "start": 1473,
+     "end": 1473
+    },
+    {
+     "path": "lib/matplotlib/contour.py",
+     "start": 1478,
+     "end": 1478
+    },
+    {
+     "path": "lib/matplotlib/tri/_tricontour.py",
+     "start": 56,
+     "end": 56
+    },
+    {
+     "path": "lib/matplotlib/tri/_tricontour.py",
+     "start": 77,
+     "end": 77
+    }
+   ]
+  },
+  {
+   "id": "matplotlib__matplotlib-26208",
+   "repo": "matplotlib/matplotlib",
+   "commit": "f0f133943d3e4f1e2e665291fe1c8f658a84cc09",
+   "query": "[Bug]: dataLims get replaced by inf for charts with twinx if ax1 is a stackplot",
+   "regions": [
+    {
+     "path": "lib/matplotlib/axes/_base.py",
+     "start": 4443,
+     "end": 4443
+    },
+    {
+     "path": "lib/matplotlib/axes/_base.py",
+     "start": 4472,
+     "end": 4472
+    }
+   ]
+  },
+  {
+   "id": "matplotlib__matplotlib-23314",
+   "repo": "matplotlib/matplotlib",
+   "commit": "97fc1154992f64cfb2f86321155a7404efeb2d8a",
+   "query": "[Bug]: set_visible() not working for 3d projection",
+   "regions": [
+    {
+     "path": "lib/mpl_toolkits/mplot3d/axes3d.py",
+     "start": 389,
+     "end": 389
+    }
+   ]
+  },
+  {
+   "id": "matplotlib__matplotlib-25960",
+   "repo": "matplotlib/matplotlib",
+   "commit": "1d0d255b79e84dfc9f2123c5eb85a842d342f72b",
+   "query": "[Bug]: wspace and hspace in subfigures not working",
+   "regions": [
+    {
+     "path": "lib/matplotlib/figure.py",
+     "start": 1567,
+     "end": 1568
+    },
+    {
+     "path": "lib/matplotlib/figure.py",
+     "start": 1583,
+     "end": 1583
+    },
+    {
+     "path": "lib/matplotlib/figure.py",
+     "start": 1589,
+     "end": 1589
+    }
+   ]
+  },
+  {
+   "id": "matplotlib__matplotlib-26466",
+   "repo": "matplotlib/matplotlib",
+   "commit": "3dd06a46750d174f821df5377996f493f1af4ebb",
+   "query": "Updating an array passed as the xy parameter to annotate updates the anottation",
+   "regions": [
+    {
+     "path": "lib/matplotlib/text.py",
+     "start": 1392,
+     "end": 1392
+    },
+    {
+     "path": "lib/matplotlib/text.py",
+     "start": 1410,
+     "end": 1416
+    },
+    {
+     "path": "lib/matplotlib/text.py",
+     "start": 1446,
+     "end": 1450
+    },
+    {
+     "path": "lib/matplotlib/text.py",
+     "start": 1459,
+     "end": 1459
+    }
+   ]
+  },
+  {
+   "id": "matplotlib__matplotlib-25311",
+   "repo": "matplotlib/matplotlib",
+   "commit": "430fb1db88843300fb4baae3edc499bbfe073b0c",
+   "query": "[Bug]: Unable to pickle figure with draggable legend",
+   "regions": [
+    {
+     "path": "lib/matplotlib/offsetbox.py",
+     "start": 1508,
+     "end": 1508
+    },
+    {
+     "path": "lib/matplotlib/offsetbox.py",
+     "start": 1516,
+     "end": 1516
+    }
+   ]
+  },
+  {
+   "id": "matplotlib__matplotlib-26113",
+   "repo": "matplotlib/matplotlib",
+   "commit": "5ca694b38d861c0e24cd8743753427dda839b90b",
+   "query": "Inconsistent behavior of hexbins mincnt parameter, depending on C parameter",
+   "regions": [
+    {
+     "path": "lib/matplotlib/axes/_axes.py",
+     "start": 5017,
+     "end": 5017
+    }
+   ]
+  },
+  {
+   "id": "matplotlib__matplotlib-26291",
+   "repo": "matplotlib/matplotlib",
+   "commit": "fa68f46289adf4a8a4bc7ba97ded8258ec9d079c",
+   "query": "[Bug]: Error while creating inset axes using `mpl_toolkits.axes_grid1.inset_locator.inset_axes`",
+   "regions": [
+    {
+     "path": "lib/mpl_toolkits/axes_grid1/inset_locator.py",
+     "start": 71,
+     "end": 71
+    }
+   ]
+  },
+  {
+   "id": "matplotlib__matplotlib-22719",
+   "repo": "matplotlib/matplotlib",
+   "commit": "a2a1b0a11b993fe5f8fab64b6161e99243a6393c",
+   "query": "[Bug]: Confusing deprecation warning when empty data passed to axis with category units",
+   "regions": [
+    {
+     "path": "lib/matplotlib/category.py",
+     "start": 61,
+     "end": 61
+    },
+    {
+     "path": "lib/matplotlib/category.py",
+     "start": 233,
+     "end": 233
+    }
+   ]
+  },
+  {
+   "id": "matplotlib__matplotlib-23412",
+   "repo": "matplotlib/matplotlib",
+   "commit": "f06c2c3abdaf4b90285ce5ca7fedbb8ace715911",
+   "query": "[Bug]: offset dash linestyle has no effect in patch objects",
+   "regions": [
+    {
+     "path": "lib/matplotlib/patches.py",
+     "start": 589,
+     "end": 591
+    }
+   ]
+  },
+  {
+   "id": "pydata__xarray-6744",
+   "repo": "pydata/xarray",
+   "commit": "7cc6cc991e586a6158bb656b8001234ccda25407",
+   "query": "\"center\" kwarg ignored when manually iterating over DataArrayRolling",
+   "regions": [
+    {
+     "path": "xarray/core/rolling.py",
+     "start": 270,
+     "end": 270
+    },
+    {
+     "path": "xarray/core/rolling.py",
+     "start": 273,
+     "end": 275
+    },
+    {
+     "path": "xarray/core/rolling.py",
+     "start": 277,
+     "end": 277
+    },
+    {
+     "path": "xarray/core/rolling.py",
+     "start": 279,
+     "end": 279
+    }
+   ]
+  },
+  {
+   "id": "pydata__xarray-7393",
+   "repo": "pydata/xarray",
+   "commit": "41fef6f1352be994cd90056d47440fe9aa4c068f",
+   "query": "stack casts int32 dtype coordinate to int64",
+   "regions": [
+    {
+     "path": "xarray/core/indexing.py",
+     "start": 1533,
+     "end": 1533
+    },
+    {
+     "path": "xarray/core/indexing.py",
+     "start": 1535,
+     "end": 1535
+    }
+   ]
+  },
+  {
+   "id": "pydata__xarray-3993",
+   "repo": "pydata/xarray",
+   "commit": "8cc34cb412ba89ebca12fc84f76a9e452628f1bc",
+   "query": "DataArray.integrate has a 'dim' arg, but Dataset.integrate has a 'coord' arg",
+   "regions": [
+    {
+     "path": "xarray/core/dataarray.py",
+     "start": 3484,
+     "end": 3484
+    },
+    {
+     "path": "xarray/core/dataarray.py",
+     "start": 3486,
+     "end": 3486
+    },
+    {
+     "path": "xarray/core/dataarray.py",
+     "start": 3489,
+     "end": 3489
+    },
+    {
+     "path": "xarray/core/dataarray.py",
+     "start": 3493,
+     "end": 3493
+    },
+    {
+     "path": "xarray/core/dataarray.py",
+     "start": 3496,
+     "end": 3498
+    },
+    {
+     "path": "xarray/core/dataarray.py",
+     "start": 3505,
+     "end": 3505
+    },
+    {
+     "path": "xarray/core/dataarray.py",
+     "start": 3531,
+     "end": 3531
+    },
+    {
+     "path": "xarray/core/dataset.py",
+     "start": 5966,
+     "end": 5967
+    },
+    {
+     "path": "xarray/core/dataset.py",
+     "start": 5975,
+     "end": 5975
+    },
+    {
+     "path": "xarray/core/dataset.py",
+     "start": 5977,
+     "end": 5979
+    }
+   ]
+  },
+  {
+   "id": "pydata__xarray-4075",
+   "repo": "pydata/xarray",
+   "commit": "19b088636eb7d3f65ab7a1046ac672e0689371d8",
+   "query": "[bug] when passing boolean weights to weighted mean",
+   "regions": [
+    {
+     "path": "xarray/core/weighted.py",
+     "start": 145,
+     "end": 145
+    }
+   ]
+  },
+  {
+   "id": "pydata__xarray-6599",
+   "repo": "pydata/xarray",
+   "commit": "6bb2b855498b5c68d7cca8cceb710365d58e6048",
+   "query": "`polyval` with timedelta64 coordinates produces wrong results",
+   "regions": [
+    {
+     "path": "xarray/core/computation.py",
+     "start": 1936,
+     "end": 1936
+    },
+    {
+     "path": "xarray/core/computation.py",
+     "start": 1943,
+     "end": 1943
+    }
+   ]
+  },
+  {
+   "id": "pytest-dev__pytest-6197",
+   "repo": "pytest-dev/pytest",
+   "commit": "e856638ba086fcf5bebf1bebea32d5cf78de87b4",
+   "query": "Regression in 5.2.3: pytest tries to collect random __init__.py files",
+   "regions": [
+    {
+     "path": "src/_pytest/python.py",
+     "start": 254,
+     "end": 261
+    },
+    {
+     "path": "src/_pytest/python.py",
+     "start": 268,
+     "end": 268
+    },
+    {
+     "path": "src/_pytest/python.py",
+     "start": 435,
+     "end": 442
+    },
+    {
+     "path": "src/_pytest/python.py",
+     "start": 642,
+     "end": 642
+    }
+   ]
+  },
+  {
+   "id": "pytest-dev__pytest-7236",
+   "repo": "pytest-dev/pytest",
+   "commit": "c98bc4cd3d687fe9b392d8eecd905627191d4f06",
+   "query": "unittest.TestCase.tearDown executed on skipped tests when running --pdb",
+   "regions": [
+    {
+     "path": "src/_pytest/unittest.py",
+     "start": 44,
+     "end": 44
+    },
+    {
+     "path": "src/_pytest/unittest.py",
+     "start": 92,
+     "end": 92
+    },
+    {
+     "path": "src/_pytest/unittest.py",
+     "start": 223,
+     "end": 223
+    },
+    {
+     "path": "src/_pytest/unittest.py",
+     "start": 303,
+     "end": 303
+    }
+   ]
+  },
+  {
+   "id": "pytest-dev__pytest-10081",
+   "repo": "pytest-dev/pytest",
+   "commit": "da9a2b584eb7a6c7e924b2621ed0ddaeca0a7bea",
+   "query": "unittest.TestCase.tearDown executed for classes marked with `unittest.skip` when running --pdb",
+   "regions": [
+    {
+     "path": "src/_pytest/unittest.py",
+     "start": 319,
+     "end": 319
+    }
+   ]
+  },
+  {
+   "id": "pytest-dev__pytest-7324",
+   "repo": "pytest-dev/pytest",
+   "commit": "19ad5889353c7f5f2b65cc2acd346b7a9e95dfcd",
+   "query": "Pytest crashes the interpreter on debug build for 3.8+",
+   "regions": [
+    {
+     "path": "src/_pytest/mark/expression.py",
+     "start": 129,
+     "end": 129
+    },
+    {
+     "path": "src/_pytest/mark/expression.py",
+     "start": 164,
+     "end": 164
+    },
+    {
+     "path": "src/_pytest/mark/expression.py",
+     "start": 175,
+     "end": 175
+    }
+   ]
+  },
+  {
+   "id": "pytest-dev__pytest-8399",
+   "repo": "pytest-dev/pytest",
+   "commit": "6e7dc8bac831cd8cf7a53b08efa366bd84f0c0fe",
+   "query": "Starting v6.2.0, unittest setUpClass fixtures are no longer \"private\"",
+   "regions": [
+    {
+     "path": "src/_pytest/python.py",
+     "start": 531,
+     "end": 531
+    },
+    {
+     "path": "src/_pytest/python.py",
+     "start": 560,
+     "end": 560
+    },
+    {
+     "path": "src/_pytest/python.py",
+     "start": 812,
+     "end": 812
+    },
+    {
+     "path": "src/_pytest/python.py",
+     "start": 841,
+     "end": 841
+    },
+    {
+     "path": "src/_pytest/unittest.py",
+     "start": 147,
+     "end": 147
+    }
+   ]
+  },
+  {
+   "id": "pytest-dev__pytest-5840",
+   "repo": "pytest-dev/pytest",
+   "commit": "73c5b7f4b11a81e971f7d1bb18072e06a87060f4",
+   "query": "5.1.2 ImportError while loading conftest (windows import folder casing issues)",
+   "regions": [
+    {
+     "path": "src/_pytest/config/__init__.py",
+     "start": 33,
+     "end": 33
+    },
+    {
+     "path": "src/_pytest/config/__init__.py",
+     "start": 370,
+     "end": 370
+    },
+    {
+     "path": "src/_pytest/config/__init__.py",
+     "start": 409,
+     "end": 410
+    },
+    {
+     "path": "src/_pytest/config/__init__.py",
+     "start": 415,
+     "end": 415
+    },
+    {
+     "path": "src/_pytest/config/__init__.py",
+     "start": 435,
+     "end": 435
+    },
+    {
+     "path": "src/_pytest/config/__init__.py",
+     "start": 438,
+     "end": 438
+    },
+    {
+     "path": "src/_pytest/config/__init__.py",
+     "start": 440,
+     "end": 440
+    },
+    {
+     "path": "src/_pytest/config/__init__.py",
+     "start": 457,
+     "end": 457
+    },
+    {
+     "path": "src/_pytest/pathlib.py",
+     "start": 14,
+     "end": 14
+    },
+    {
+     "path": "src/_pytest/pathlib.py",
+     "start": 338,
+     "end": 346
+    }
+   ]
+  },
+  {
+   "id": "scikit-learn__scikit-learn-13328",
+   "repo": "scikit-learn/scikit-learn",
+   "commit": "37b0e66c871e8fb032a9c7086b2a1d5419838154",
+   "query": "TypeError when supplying a boolean X to HuberRegressor fit",
+   "regions": [
+    {
+     "path": "sklearn/linear_model/huber.py",
+     "start": 254,
+     "end": 254
+    }
+   ]
+  },
+  {
+   "id": "scikit-learn__scikit-learn-14087",
+   "repo": "scikit-learn/scikit-learn",
+   "commit": "a5743ed36fbd3fbc8e351bdab16561fbfca7dfa1",
+   "query": "IndexError thrown with LogisticRegressionCV and refit=False",
+   "regions": [
+    {
+     "path": "sklearn/linear_model/logistic.py",
+     "start": 2173,
+     "end": 2173
+    },
+    {
+     "path": "sklearn/linear_model/logistic.py",
+     "start": 2183,
+     "end": 2184
+    }
+   ]
+  },
+  {
+   "id": "scikit-learn__scikit-learn-10844",
+   "repo": "scikit-learn/scikit-learn",
+   "commit": "97523985b39ecde369d83352d7c3baf403b60a22",
+   "query": "fowlkes_mallows_score returns RuntimeWarning when variables get too big",
+   "regions": [
+    {
+     "path": "sklearn/metrics/cluster/supervised.py",
+     "start": 855,
+     "end": 855
+    },
+    {
+     "path": "sklearn/metrics/cluster/supervised.py",
+     "start": 859,
+     "end": 859
+    }
+   ]
+  },
+  {
+   "id": "scikit-learn__scikit-learn-14983",
+   "repo": "scikit-learn/scikit-learn",
+   "commit": "06632c0d185128a53c57ccc73b25b6408e90bb89",
+   "query": "RepeatedKFold and RepeatedStratifiedKFold do not show correct __repr__ string",
+   "regions": [
+    {
+     "path": "sklearn/model_selection/_split.py",
+     "start": 1165,
+     "end": 1165
+    },
+    {
+     "path": "sklearn/model_selection/_split.py",
+     "start": 2160,
+     "end": 2160
+    }
+   ]
+  },
+  {
+   "id": "scikit-learn__scikit-learn-12585",
+   "repo": "scikit-learn/scikit-learn",
+   "commit": "bfc4a566423e036fbdc9fb02765fd893e4860c85",
+   "query": "clone fails for parameters that are estimator types",
+   "regions": [
+    {
+     "path": "sklearn/base.py",
+     "start": 51,
+     "end": 51
+    }
+   ]
+  },
+  {
+   "id": "scikit-learn__scikit-learn-13124",
+   "repo": "scikit-learn/scikit-learn",
+   "commit": "9f0b959a8c9195d1b6e203f08b698e052b426ca9",
+   "query": "sklearn.model_selection.StratifiedKFold either shuffling is wrong or documentation is misleading",
+   "regions": [
+    {
+     "path": "sklearn/model_selection/_split.py",
+     "start": 579,
+     "end": 580
+    },
+    {
+     "path": "sklearn/model_selection/_split.py",
+     "start": 623,
+     "end": 623
+    }
+   ]
+  },
+  {
+   "id": "scikit-learn__scikit-learn-11310",
+   "repo": "scikit-learn/scikit-learn",
+   "commit": "553b5fb8f84ba05c8397f26dd079deece2b05029",
+   "query": "Retrieving time to refit the estimator in BaseSearchCV",
+   "regions": [
+    {
+     "path": "sklearn/model_selection/_search.py",
+     "start": 19,
+     "end": 19
+    },
+    {
+     "path": "sklearn/model_selection/_search.py",
+     "start": 768,
+     "end": 768
+    },
+    {
+     "path": "sklearn/model_selection/_search.py",
+     "start": 772,
+     "end": 772
+    },
+    {
+     "path": "sklearn/model_selection/_search.py",
+     "start": 1078,
+     "end": 1078
+    },
+    {
+     "path": "sklearn/model_selection/_search.py",
+     "start": 1389,
+     "end": 1389
+    }
+   ]
+  },
+  {
+   "id": "scikit-learn__scikit-learn-25973",
+   "repo": "scikit-learn/scikit-learn",
+   "commit": "10dbc142bd17ccf7bd38eec2ac04b52ce0d1009e",
+   "query": "Unable to pass splits to SequentialFeatureSelector",
+   "regions": [
+    {
+     "path": "sklearn/feature_selection/_sequential.py",
+     "start": 11,
+     "end": 11
+    },
+    {
+     "path": "sklearn/feature_selection/_sequential.py",
+     "start": 16,
+     "end": 16
+    },
+    {
+     "path": "sklearn/feature_selection/_sequential.py",
+     "start": 261,
+     "end": 261
+    },
+    {
+     "path": "sklearn/feature_selection/_sequential.py",
+     "start": 278,
+     "end": 278
+    },
+    {
+     "path": "sklearn/feature_selection/_sequential.py",
+     "start": 294,
+     "end": 294
+    },
+    {
+     "path": "sklearn/feature_selection/_sequential.py",
+     "start": 312,
+     "end": 312
+    }
+   ]
+  },
+  {
+   "id": "scikit-learn__scikit-learn-10908",
+   "repo": "scikit-learn/scikit-learn",
+   "commit": "67d06b18c68ee4452768f8a1e868565dd4354abf",
+   "query": "CountVectorizer's get_feature_names raise not NotFittedError when the vocabulary parameter is provided",
+   "regions": [
+    {
+     "path": "sklearn/feature_extraction/text.py",
+     "start": 973,
+     "end": 973
+    }
+   ]
+  },
+  {
+   "id": "scikit-learn__scikit-learn-12682",
+   "repo": "scikit-learn/scikit-learn",
+   "commit": "d360ffa7c5896a91ae498b3fb9cf464464ce8f34",
+   "query": "`SparseCoder` doesn't expose `max_iter` for `Lasso`",
+   "regions": [
+    {
+     "path": "examples/decomposition/plot_sparse_coding.py",
+     "start": 30,
+     "end": 32
+    },
+    {
+     "path": "sklearn/decomposition/dict_learning.py",
+     "start": 76,
+     "end": 76
+    },
+    {
+     "path": "sklearn/decomposition/dict_learning.py",
+     "start": 130,
+     "end": 130
+    },
+    {
+     "path": "sklearn/decomposition/dict_learning.py",
+     "start": 249,
+     "end": 249
+    },
+    {
+     "path": "sklearn/decomposition/dict_learning.py",
+     "start": 331,
+     "end": 331
+    },
+    {
+     "path": "sklearn/decomposition/dict_learning.py",
+     "start": 426,
+     "end": 426
+    },
+    {
+     "path": "sklearn/decomposition/dict_learning.py",
+     "start": 500,
+     "end": 500
+    },
+    {
+     "path": "sklearn/decomposition/dict_learning.py",
+     "start": 580,
+     "end": 580
+    },
+    {
+     "path": "sklearn/decomposition/dict_learning.py",
+     "start": 617,
+     "end": 617
+    },
+    {
+     "path": "sklearn/decomposition/dict_learning.py",
+     "start": 645,
+     "end": 645
+    },
+    {
+     "path": "sklearn/decomposition/dict_learning.py",
+     "start": 713,
+     "end": 713
+    },
+    {
+     "path": "sklearn/decomposition/dict_learning.py",
+     "start": 809,
+     "end": 809
+    },
+    {
+     "path": "sklearn/decomposition/dict_learning.py",
+     "start": 846,
+     "end": 846
+    },
+    {
+     "path": "sklearn/decomposition/dict_learning.py",
+     "start": 868,
+     "end": 868
+    },
+    {
+     "path": "sklearn/decomposition/dict_learning.py",
+     "start": 872,
+     "end": 872
+    },
+    {
+     "path": "sklearn/decomposition/dict_learning.py",
+     "start": 902,
+     "end": 903
+    },
+    {
+     "path": "sklearn/decomposition/dict_learning.py",
+     "start": 976,
+     "end": 976
+    },
+    {
+     "path": "sklearn/decomposition/dict_learning.py",
+     "start": 994,
+     "end": 994
+    },
+    {
+     "path": "sklearn/decomposition/dict_learning.py",
+     "start": 999,
+     "end": 999
+    },
+    {
+     "path": "sklearn/decomposition/dict_learning.py",
+     "start": 1124,
+     "end": 1124
+    },
+    {
+     "path": "sklearn/decomposition/dict_learning.py",
+     "start": 1154,
+     "end": 1155
+    },
+    {
+     "path": "sklearn/decomposition/dict_learning.py",
+     "start": 1160,
+     "end": 1160
+    },
+    {
+     "path": "sklearn/decomposition/dict_learning.py",
+     "start": 1197,
+     "end": 1197
+    },
+    {
+     "path": "sklearn/decomposition/dict_learning.py",
+     "start": 1307,
+     "end": 1307
+    },
+    {
+     "path": "sklearn/decomposition/dict_learning.py",
+     "start": 1340,
+     "end": 1341
+    },
+    {
+     "path": "sklearn/decomposition/dict_learning.py",
+     "start": 1344,
+     "end": 1344
+    },
+    {
+     "path": "sklearn/decomposition/dict_learning.py",
+     "start": 1349,
+     "end": 1349
+    },
+    {
+     "path": "sklearn/decomposition/dict_learning.py",
+     "start": 1383,
+     "end": 1383
+    },
+    {
+     "path": "sklearn/decomposition/dict_learning.py",
+     "start": 1432,
+     "end": 1432
+    }
+   ]
+  },
+  {
+   "id": "scikit-learn__scikit-learn-9288",
+   "repo": "scikit-learn/scikit-learn",
+   "commit": "3eacf948e0f95ef957862568d87ce082f378e186",
+   "query": "KMeans gives slightly different result for n_jobs=1 vs. n_jobs > 1",
+   "regions": [
+    {
+     "path": "sklearn/cluster/k_means_.py",
+     "start": 362,
+     "end": 362
+    },
+    {
+     "path": "sklearn/cluster/k_means_.py",
+     "start": 366,
+     "end": 366
+    },
+    {
+     "path": "sklearn/cluster/k_means_.py",
+     "start": 372,
+     "end": 372
+    },
+    {
+     "path": "sklearn/cluster/k_means_.py",
+     "start": 381,
+     "end": 381
+    }
+   ]
+  },
+  {
+   "id": "scikit-learn__scikit-learn-25102",
+   "repo": "scikit-learn/scikit-learn",
+   "commit": "f9a1cf072da9d7375d6c2163f68a6038b13b310f",
+   "query": "Preserving dtypes for DataFrame output by transformers that do not modify the input values",
+   "regions": [
+    {
+     "path": "sklearn/base.py",
+     "start": 500,
+     "end": 500
+    },
+    {
+     "path": "sklearn/base.py",
+     "start": 545,
+     "end": 545
+    },
+    {
+     "path": "sklearn/base.py",
+     "start": 577,
+     "end": 577
+    },
+    {
+     "path": "sklearn/base.py",
+     "start": 580,
+     "end": 580
+    },
+    {
+     "path": "sklearn/base.py",
+     "start": 583,
+     "end": 583
+    },
+    {
+     "path": "sklearn/feature_selection/_base.py",
+     "start": 17,
+     "end": 17
+    },
+    {
+     "path": "sklearn/feature_selection/_base.py",
+     "start": 20,
+     "end": 20
+    },
+    {
+     "path": "sklearn/feature_selection/_base.py",
+     "start": 80,
+     "end": 80
+    },
+    {
+     "path": "sklearn/feature_selection/_base.py",
+     "start": 87,
+     "end": 87
+    },
+    {
+     "path": "sklearn/feature_selection/_base.py",
+     "start": 100,
+     "end": 100
+    },
+    {
+     "path": "sklearn/feature_selection/_base.py",
+     "start": 102,
+     "end": 104
+    }
+   ]
+  },
+  {
+   "id": "scikit-learn__scikit-learn-26323",
+   "repo": "scikit-learn/scikit-learn",
+   "commit": "586f4318ffcdfbd9a1093f35ad43e81983740b66",
+   "query": "`ColumnTransformer.set_output` ignores the `remainder` if it's an estimator",
+   "regions": [
+    {
+     "path": "sklearn/compose/_column_transformer.py",
+     "start": 295,
+     "end": 295
+    },
+    {
+     "path": "sklearn/compose/_column_transformer.py",
+     "start": 305,
+     "end": 305
+    }
+   ]
+  },
+  {
+   "id": "scikit-learn__scikit-learn-15100",
+   "repo": "scikit-learn/scikit-learn",
+   "commit": "af8a6e592a1a15d92d77011856d5aa0ec4db4c6c",
+   "query": "strip_accents_unicode fails to strip accents from strings that are already in NFKD form",
+   "regions": [
+    {
+     "path": "sklearn/feature_extraction/text.py",
+     "start": 132,
+     "end": 133
+    },
+    {
+     "path": "sklearn/feature_extraction/text.py",
+     "start": 135,
+     "end": 135
+    }
+   ]
+  },
+  {
+   "id": "sphinx-doc__sphinx-7910",
+   "repo": "sphinx-doc/sphinx",
+   "commit": "27ac10de04697e2372d31db5548e56a7c6d9265d",
+   "query": "Decorated __init__ doesn't show up in docs",
+   "regions": [
+    {
+     "path": "sphinx/ext/napoleon/__init__.py",
+     "start": 15,
+     "end": 15
+    },
+    {
+     "path": "sphinx/ext/napoleon/__init__.py",
+     "start": 441,
+     "end": 441
+    }
+   ]
+  },
+  {
+   "id": "sphinx-doc__sphinx-8459",
+   "repo": "sphinx-doc/sphinx",
+   "commit": "68aa4fb29e7dfe521749e1e14f750d7afabb3481",
+   "query": "autodoc_type_aliases doesn't work when autodoc_typehints is set to \"description\"",
+   "regions": [
+    {
+     "path": "sphinx/ext/autodoc/typehints.py",
+     "start": 30,
+     "end": 30
+    }
+   ]
+  },
+  {
+   "id": "sphinx-doc__sphinx-8548",
+   "repo": "sphinx-doc/sphinx",
+   "commit": "dd1615c59dc6fff633e27dbb3861f2d27e1fb976",
+   "query": "autodoc inherited-members won't work for inherited attributes (data members).",
+   "regions": [
+    {
+     "path": "sphinx/ext/autodoc/__init__.py",
+     "start": 1587,
+     "end": 1587
+    },
+    {
+     "path": "sphinx/ext/autodoc/importer.py",
+     "start": 17,
+     "end": 17
+    },
+    {
+     "path": "sphinx/ext/autodoc/importer.py",
+     "start": 254,
+     "end": 255
+    },
+    {
+     "path": "sphinx/ext/autodoc/importer.py",
+     "start": 300,
+     "end": 316
+    }
+   ]
+  },
+  {
+   "id": "sphinx-doc__sphinx-8035",
+   "repo": "sphinx-doc/sphinx",
+   "commit": "5e6da19f0e44a0ae83944fb6ce18f18f781e1a6e",
+   "query": "Support defining specific `:private-members:` for autodoc",
+   "regions": [
+    {
+     "path": "sphinx/ext/autodoc/__init__.py",
+     "start": 127,
+     "end": 127
+    },
+    {
+     "path": "sphinx/ext/autodoc/__init__.py",
+     "start": 138,
+     "end": 138
+    },
+    {
+     "path": "sphinx/ext/autodoc/__init__.py",
+     "start": 651,
+     "end": 652
+    },
+    {
+     "path": "sphinx/ext/autodoc/__init__.py",
+     "start": 658,
+     "end": 660
+    },
+    {
+     "path": "sphinx/ext/autodoc/__init__.py",
+     "start": 862,
+     "end": 862
+    },
+    {
+     "path": "sphinx/ext/autodoc/__init__.py",
+     "start": 868,
+     "end": 868
+    },
+    {
+     "path": "sphinx/ext/autodoc/__init__.py",
+     "start": 1282,
+     "end": 1282
+    },
+    {
+     "path": "sphinx/ext/autodoc/__init__.py",
+     "start": 1290,
+     "end": 1290
+    }
+   ]
+  },
+  {
+   "id": "sphinx-doc__sphinx-9281",
+   "repo": "sphinx-doc/sphinx",
+   "commit": "8ec06e9a1bd862cd713b9db748e039ccc7b3e15b",
+   "query": "Python Enum values (used to show default values in function signatures) are rendered ugly.",
+   "regions": [
+    {
+     "path": "sphinx/util/inspect.py",
+     "start": 445,
+     "end": 445
+    },
+    {
+     "path": "sphinx/util/inspect.py",
+     "start": 452,
+     "end": 452
+    },
+    {
+     "path": "sphinx/util/inspect.py",
+     "start": 459,
+     "end": 459
+    }
+   ]
+  },
+  {
+   "id": "sphinx-doc__sphinx-9658",
+   "repo": "sphinx-doc/sphinx",
+   "commit": "232dbe41c5250eb7d559d40438c4743483e95f15",
+   "query": "Inherited classes not correctly documented when mocked",
+   "regions": [
+    {
+     "path": "sphinx/ext/autodoc/mock.py",
+     "start": 28,
+     "end": 28
+    },
+    {
+     "path": "sphinx/ext/autodoc/mock.py",
+     "start": 43,
+     "end": 43
+    },
+    {
+     "path": "sphinx/ext/autodoc/mock.py",
+     "start": 75,
+     "end": 75
+    }
+   ]
+  },
+  {
+   "id": "sphinx-doc__sphinx-9698",
+   "repo": "sphinx-doc/sphinx",
+   "commit": "f050a7775dfc9000f55d023d36d925a8d02ccfa8",
+   "query": "An index entry with parens was registered for `py:method` directive with `:property:` option",
+   "regions": [
+    {
+     "path": "sphinx/domains/python.py",
+     "start": 799,
+     "end": 799
+    }
+   ]
+  },
+  {
+   "id": "sphinx-doc__sphinx-9591",
+   "repo": "sphinx-doc/sphinx",
+   "commit": "9ed054279aeffd5b1d0642e2d24a8800389de29f",
+   "query": "Cross-references don't work in property's type annotations",
+   "regions": [
+    {
+     "path": "sphinx/domains/python.py",
+     "start": 864,
+     "end": 864
+    }
+   ]
+  },
+  {
+   "id": "sphinx-doc__sphinx-7590",
+   "repo": "sphinx-doc/sphinx",
+   "commit": "2e506c5ab457cba743bb47eb5b8c8eb9dd51d23d",
+   "query": "C++ User Defined Literals not supported",
+   "regions": [
+    {
+     "path": "sphinx/domains/c.py",
+     "start": 34,
+     "end": 34
+    },
+    {
+     "path": "sphinx/domains/c.py",
+     "start": 2079,
+     "end": 2079
+    },
+    {
+     "path": "sphinx/domains/c.py",
+     "start": 2081,
+     "end": 2081
+    },
+    {
+     "path": "sphinx/domains/c.py",
+     "start": 2083,
+     "end": 2084
+    },
+    {
+     "path": "sphinx/domains/cpp.py",
+     "start": 37,
+     "end": 37
+    },
+    {
+     "path": "sphinx/domains/cpp.py",
+     "start": 298,
+     "end": 298
+    },
+    {
+     "path": "sphinx/domains/cpp.py",
+     "start": 610,
+     "end": 611
+    },
+    {
+     "path": "sphinx/domains/cpp.py",
+     "start": 626,
+     "end": 626
+    },
+    {
+     "path": "sphinx/domains/cpp.py",
+     "start": 832,
+     "end": 832
+    },
+    {
+     "path": "sphinx/domains/cpp.py",
+     "start": 876,
+     "end": 876
+    },
+    {
+     "path": "sphinx/domains/cpp.py",
+     "start": 884,
+     "end": 884
+    },
+    {
+     "path": "sphinx/domains/cpp.py",
+     "start": 4653,
+     "end": 4653
+    },
+    {
+     "path": "sphinx/domains/cpp.py",
+     "start": 4661,
+     "end": 4661
+    },
+    {
+     "path": "sphinx/domains/cpp.py",
+     "start": 4663,
+     "end": 4663
+    },
+    {
+     "path": "sphinx/domains/cpp.py",
+     "start": 4665,
+     "end": 4667
+    },
+    {
+     "path": "sphinx/domains/cpp.py",
+     "start": 4671,
+     "end": 4671
+    },
+    {
+     "path": "sphinx/domains/cpp.py",
+     "start": 4678,
+     "end": 4678
+    },
+    {
+     "path": "sphinx/domains/cpp.py",
+     "start": 4684,
+     "end": 4685
+    },
+    {
+     "path": "sphinx/util/cfamily.py",
+     "start": 43,
+     "end": 43
+    },
+    {
+     "path": "sphinx/util/cfamily.py",
+     "start": 55,
+     "end": 55
+    },
+    {
+     "path": "sphinx/util/cfamily.py",
+     "start": 72,
+     "end": 72
+    }
+   ]
+  },
+  {
+   "id": "sphinx-doc__sphinx-9461",
+   "repo": "sphinx-doc/sphinx",
+   "commit": "939c7bb7ff7c53a4d27df067cea637540f0e1dad",
+   "query": "Methods decorated with @classmethod and @property do not get documented.",
+   "regions": [
+    {
+     "path": "sphinx/domains/python.py",
+     "start": 854,
+     "end": 854
+    },
+    {
+     "path": "sphinx/domains/python.py",
+     "start": 868,
+     "end": 868
+    },
+    {
+     "path": "sphinx/domains/python.py",
+     "start": 870,
+     "end": 870
+    },
+    {
+     "path": "sphinx/domains/python.py",
+     "start": 871,
+     "end": 871
+    },
+    {
+     "path": "sphinx/ext/autodoc/__init__.py",
+     "start": 721,
+     "end": 721
+    },
+    {
+     "path": "sphinx/ext/autodoc/__init__.py",
+     "start": 2664,
+     "end": 2664
+    },
+    {
+     "path": "sphinx/ext/autodoc/__init__.py",
+     "start": 2677,
+     "end": 2677
+    },
+    {
+     "path": "sphinx/util/inspect.py",
+     "start": 248,
+     "end": 248
+    },
+    {
+     "path": "sphinx/util/inspect.py",
+     "start": 253,
+     "end": 253
+    },
+    {
+     "path": "sphinx/util/inspect.py",
+     "start": 839,
+     "end": 839
+    }
+   ]
+  },
+  {
+   "id": "sphinx-doc__sphinx-7757",
+   "repo": "sphinx-doc/sphinx",
+   "commit": "212fd67b9f0b4fae6a7c3501fdf1a9a5b2801329",
+   "query": "The default value for positional only argument has vanished",
+   "regions": [
+    {
+     "path": "sphinx/util/inspect.py",
+     "start": 520,
+     "end": 520
+    },
+    {
+     "path": "sphinx/util/inspect.py",
+     "start": 521,
+     "end": 521
+    },
+    {
+     "path": "sphinx/util/inspect.py",
+     "start": 524,
+     "end": 524
+    },
+    {
+     "path": "sphinx/util/inspect.py",
+     "start": 527,
+     "end": 527
+    },
+    {
+     "path": "sphinx/util/inspect.py",
+     "start": 530,
+     "end": 532
+    },
+    {
+     "path": "sphinx/util/inspect.py",
+     "start": 533,
+     "end": 533
+    }
+   ]
+  },
+  {
+   "id": "sphinx-doc__sphinx-7889",
+   "repo": "sphinx-doc/sphinx",
+   "commit": "ec9af606c6cfa515f946d74da9b51574f2f9b16f",
+   "query": "Autodoc extension's mock file throws TypeError for generic-typed classes.",
+   "regions": [
+    {
+     "path": "sphinx/ext/autodoc/mock.py",
+     "start": 55,
+     "end": 56
+    }
+   ]
+  },
+  {
+   "id": "sphinx-doc__sphinx-8551",
+   "repo": "sphinx-doc/sphinx",
+   "commit": "57ed10c68057c96491acbd3e62254ccfaf9e3861",
+   "query": ":type: and :rtype: gives false ambiguous class lookup warnings",
+   "regions": [
+    {
+     "path": "sphinx/domains/python.py",
+     "start": 274,
+     "end": 274
+    },
+    {
+     "path": "sphinx/util/docfields.py",
+     "start": 297,
+     "end": 297
+    }
+   ]
+  },
+  {
+   "id": "sphinx-doc__sphinx-10449",
+   "repo": "sphinx-doc/sphinx",
+   "commit": "36367765fe780f962bba861bf368a765380bbc68",
+   "query": "`autodoc_typehints = \"description\"` causes autoclass to put a return type",
+   "regions": [
+    {
+     "path": "sphinx/ext/autodoc/typehints.py",
+     "start": 62,
+     "end": 62
+    },
+    {
+     "path": "sphinx/ext/autodoc/typehints.py",
+     "start": 86,
+     "end": 86
+    },
+    {
+     "path": "sphinx/ext/autodoc/typehints.py",
+     "start": 126,
+     "end": 126
+    }
+   ]
+  },
+  {
+   "id": "sphinx-doc__sphinx-10435",
+   "repo": "sphinx-doc/sphinx",
+   "commit": "f1061c012e214f16fd8790dec3c283d787e3daa8",
+   "query": "LaTeX: new Inline code highlighting from #10251 adds whitespace at start and end in pdf output",
+   "regions": [
+    {
+     "path": "sphinx/writers/latex.py",
+     "start": 1713,
+     "end": 1713
+    },
+    {
+     "path": "sphinx/writers/latex.py",
+     "start": 1715,
+     "end": 1715
+    },
+    {
+     "path": "sphinx/writers/latex.py",
+     "start": 1717,
+     "end": 1717
+    }
+   ]
+  },
+  {
+   "id": "sphinx-doc__sphinx-11510",
+   "repo": "sphinx-doc/sphinx",
+   "commit": "6cb783c0024a873722952a67ebb9f41771c8eb6d",
+   "query": "source-read event does not modify include'd files source",
+   "regions": [
+    {
+     "path": "sphinx/directives/other.py",
+     "start": 10,
+     "end": 10
+    },
+    {
+     "path": "sphinx/directives/other.py",
+     "start": 19,
+     "end": 19
+    },
+    {
+     "path": "sphinx/directives/other.py",
+     "start": 371,
+     "end": 371
+    }
+   ]
+  },
+  {
+   "id": "sphinx-doc__sphinx-9602",
+   "repo": "sphinx-doc/sphinx",
+   "commit": "6c38f68dae221e8cfc70c137974b8b88bd3baaab",
+   "query": "Nitpick flags Literal annotation values as missing py:class",
+   "regions": [
+    {
+     "path": "sphinx/domains/python.py",
+     "start": 126,
+     "end": 126
+    },
+    {
+     "path": "sphinx/domains/python.py",
+     "start": 151,
+     "end": 151
+    },
+    {
+     "path": "sphinx/domains/python.py",
+     "start": 182,
+     "end": 182
+    }
+   ]
+  },
+  {
+   "id": "sphinx-doc__sphinx-8593",
+   "repo": "sphinx-doc/sphinx",
+   "commit": "07983a5a8704ad91ae855218ecbda1c8598200ca",
+   "query": "autodoc: `:meta public:` does not effect to variables",
+   "regions": [
+    {
+     "path": "sphinx/ext/autodoc/__init__.py",
+     "start": 28,
+     "end": 29
+    },
+    {
+     "path": "sphinx/ext/autodoc/__init__.py",
+     "start": 1045,
+     "end": 1045
+    },
+    {
+     "path": "sphinx/ext/autodoc/__init__.py",
+     "start": 1046,
+     "end": 1046
+    },
+    {
+     "path": "sphinx/ext/autodoc/__init__.py",
+     "start": 1048,
+     "end": 1048
+    },
+    {
+     "path": "sphinx/ext/autodoc/__init__.py",
+     "start": 1052,
+     "end": 1052
+    },
+    {
+     "path": "sphinx/ext/autodoc/__init__.py",
+     "start": 1054,
+     "end": 1059
+    },
+    {
+     "path": "sphinx/ext/autodoc/__init__.py",
+     "start": 1061,
+     "end": 1061
+    },
+    {
+     "path": "sphinx/ext/autodoc/__init__.py",
+     "start": 1066,
+     "end": 1069
+    },
+    {
+     "path": "sphinx/ext/autodoc/importer.py",
+     "start": 16,
+     "end": 16
+    },
+    {
+     "path": "sphinx/ext/autodoc/importer.py",
+     "start": 143,
+     "end": 143
+    }
+   ]
+  },
+  {
+   "id": "sphinx-doc__sphinx-9229",
+   "repo": "sphinx-doc/sphinx",
+   "commit": "876fa81e0a038cda466925b85ccf6c5452e0f685",
+   "query": "Inconsistent behaviour with type alias documentation (not overwriting all the default messages, just some)",
+   "regions": [
+    {
+     "path": "sphinx/ext/autodoc/__init__.py",
+     "start": 1679,
+     "end": 1679
+    },
+    {
+     "path": "sphinx/ext/autodoc/__init__.py",
+     "start": 1723,
+     "end": 1723
+    },
+    {
+     "path": "sphinx/ext/autodoc/__init__.py",
+     "start": 1726,
+     "end": 1726
+    }
+   ]
+  },
+  {
+   "id": "sphinx-doc__sphinx-7462",
+   "repo": "sphinx-doc/sphinx",
+   "commit": "b3e26a6c851133b82b50f4b68b53692076574d13",
+   "query": "`IndexError: pop from empty list` for empty tuple type annotation",
+   "regions": [
+    {
+     "path": "sphinx/domains/python.py",
+     "start": 108,
+     "end": 112
+    },
+    {
+     "path": "sphinx/pycode/ast.py",
+     "start": 117,
+     "end": 117
+    }
+   ]
+  },
+  {
+   "id": "sympy__sympy-20916",
+   "repo": "sympy/sympy",
+   "commit": "82298df6a51491bfaad0c6d1980e7e3ca808ae93",
+   "query": "pprint unicode does not format subscripts on Greek letters",
+   "regions": [
+    {
+     "path": "sympy/printing/conventions.py",
+     "start": 10,
+     "end": 10
+    },
+    {
+     "path": "sympy/printing/conventions.py",
+     "start": 63,
+     "end": 63
+    }
+   ]
+  },
+  {
+   "id": "sympy__sympy-15345",
+   "repo": "sympy/sympy",
+   "commit": "9ef28fba5b4d6d0168237c9c005a550e6dc27d81",
+   "query": "mathematica_code gives wrong output with Max",
+   "regions": [
+    {
+     "path": "sympy/printing/mathematica.py",
+     "start": 34,
+     "end": 34
+    },
+    {
+     "path": "sympy/printing/mathematica.py",
+     "start": 103,
+     "end": 103
+    }
+   ]
+  },
+  {
+   "id": "sympy__sympy-19783",
+   "repo": "sympy/sympy",
+   "commit": "586a43201d0357e92e8c93548d69a9f42bf548f4",
+   "query": "Dagger() * IdentityOperator() is not simplified",
+   "regions": [
+    {
+     "path": "sympy/physics/quantum/dagger.py",
+     "start": 3,
+     "end": 5
+    },
+    {
+     "path": "sympy/physics/quantum/dagger.py",
+     "start": 87,
+     "end": 87
+    },
+    {
+     "path": "sympy/physics/quantum/operator.py",
+     "start": 310,
+     "end": 310
+    }
+   ]
+  },
+  {
+   "id": "sympy__sympy-15976",
+   "repo": "sympy/sympy",
+   "commit": "701441853569d370506514083b995d11f9a130bd",
+   "query": "A symbol ending with a number is made invisible when printing with MathML",
+   "regions": [
+    {
+     "path": "sympy/printing/mathml.py",
+     "start": 746,
+     "end": 750
+    },
+    {
+     "path": "sympy/printing/mathml.py",
+     "start": 784,
+     "end": 784
+    },
+    {
+     "path": "sympy/printing/mathml.py",
+     "start": 786,
+     "end": 789
+    },
+    {
+     "path": "sympy/printing/mathml.py",
+     "start": 792,
+     "end": 795
+    },
+    {
+     "path": "sympy/printing/mathml.py",
+     "start": 797,
+     "end": 801
+    }
+   ]
+  },
+  {
+   "id": "sympy__sympy-19495",
+   "repo": "sympy/sympy",
+   "commit": "25fbcce5b1a4c7e3956e6062930f4a44ce95a632",
+   "query": "Strange/wrong? behaviour of subs with ConditionSet / ImageSet",
+   "regions": [
+    {
+     "path": "sympy/sets/conditionset.py",
+     "start": 83,
+     "end": 85
+    },
+    {
+     "path": "sympy/sets/conditionset.py",
+     "start": 105,
+     "end": 105
+    },
+    {
+     "path": "sympy/sets/conditionset.py",
+     "start": 115,
+     "end": 115
+    },
+    {
+     "path": "sympy/sets/conditionset.py",
+     "start": 243,
+     "end": 247
+    }
+   ]
+  },
+  {
+   "id": "sympy__sympy-15017",
+   "repo": "sympy/sympy",
+   "commit": "6810dee426943c1a2fe85b5002dd0d4cf2246a05",
+   "query": "`len` of rank-0 arrays returns 0",
+   "regions": [
+    {
+     "path": "sympy/tensor/array/dense_ndim_array.py",
+     "start": 152,
+     "end": 152
+    }
+   ]
+  },
+  {
+   "id": "sympy__sympy-24661",
+   "repo": "sympy/sympy",
+   "commit": "a36caf5c74fe654cedc488e8a8a05fad388f8406",
+   "query": "The evaluate=False parameter to `parse_expr` is ignored for relationals",
+   "regions": [
+    {
+     "path": "sympy/parsing/sympy_parser.py",
+     "start": 1121,
+     "end": 1121
+    }
+   ]
+  },
+  {
+   "id": "sympy__sympy-17630",
+   "repo": "sympy/sympy",
+   "commit": "58e78209c8577b9890e957b624466e5beed7eb08",
+   "query": "Exception when multiplying BlockMatrix containing ZeroMatrix blocks",
+   "regions": [
+    {
+     "path": "sympy/matrices/expressions/matexpr.py",
+     "start": 629,
+     "end": 629
+    }
+   ]
+  },
+  {
+   "id": "sympy__sympy-22714",
+   "repo": "sympy/sympy",
+   "commit": "3ff4717b6aef6086e78f01cdfa06f64ae23aed7e",
+   "query": "simpify gives `Imaginary coordinates are not permitted.` with evaluate(False)",
+   "regions": [
+    {
+     "path": "sympy/geometry/point.py",
+     "start": 155,
+     "end": 155
+    }
+   ]
+  },
+  {
+   "id": "sympy__sympy-12481",
+   "repo": "sympy/sympy",
+   "commit": "c807dfe7569692cad24f02a08477b70c1679a4dd",
+   "query": "`Permutation` constructor fails with non-disjoint cycles",
+   "regions": [
+    {
+     "path": "sympy/combinatorics/permutations.py",
+     "start": 898,
+     "end": 903
+    }
+   ]
+  },
+  {
+   "id": "sympy__sympy-12419",
+   "repo": "sympy/sympy",
+   "commit": "479939f8c65c8c2908bbedc959549a257a7c0b0b",
+   "query": "Sum of the elements of an identity matrix is zero",
+   "regions": [
+    {
+     "path": "sympy/matrices/expressions/matexpr.py",
+     "start": 5,
+     "end": 5
+    },
+    {
+     "path": "sympy/matrices/expressions/matexpr.py",
+     "start": 9,
+     "end": 9
+    },
+    {
+     "path": "sympy/matrices/expressions/matexpr.py",
+     "start": 378,
+     "end": 378
+    },
+    {
+     "path": "sympy/matrices/expressions/matexpr.py",
+     "start": 479,
+     "end": 479
+    },
+    {
+     "path": "sympy/matrices/expressions/matexpr.py",
+     "start": 481,
+     "end": 481
+    },
+    {
+     "path": "sympy/matrices/expressions/matexpr.py",
+     "start": 482,
+     "end": 482
+    }
+   ]
+  },
+  {
+   "id": "sympy__sympy-13615",
+   "repo": "sympy/sympy",
+   "commit": "50d8a102f0735da8e165a0369bbb994c7d0592a6",
+   "query": "Complement doesn't work when input is a mixture of Symbols and numbers",
+   "regions": [
+    {
+     "path": "sympy/sets/sets.py",
+     "start": 220,
+     "end": 220
+    }
+   ]
+  },
+  {
+   "id": "sympy__sympy-23262",
+   "repo": "sympy/sympy",
+   "commit": "fdc707f73a65a429935c01532cd3970d3355eab6",
+   "query": "Python code printer not respecting tuple with one element",
+   "regions": [
+    {
+     "path": "sympy/utilities/lambdify.py",
+     "start": 959,
+     "end": 959
+    },
+    {
+     "path": "sympy/utilities/lambdify.py",
+     "start": 961,
+     "end": 961
+    }
+   ]
+  },
+  {
+   "id": "sympy__sympy-21379",
+   "repo": "sympy/sympy",
+   "commit": "624217179aaf8d094e6ff75b7493ad1ee47599b0",
+   "query": "Unexpected `PolynomialError` when using simple `subs()` for particular expressions",
+   "regions": [
+    {
+     "path": "sympy/core/mod.py",
+     "start": 42,
+     "end": 42
+    },
+    {
+     "path": "sympy/core/mod.py",
+     "start": 169,
+     "end": 172
+    }
+   ]
+  },
+  {
+   "id": "sympy__sympy-13091",
+   "repo": "sympy/sympy",
+   "commit": "d1320814eda6549996190618a21eaf212cfd4d1e",
+   "query": "Return NotImplemented, not False, upon rich comparison with unknown type",
+   "regions": [
+    {
+     "path": "sympy/core/basic.py",
+     "start": 316,
+     "end": 316
+    },
+    {
+     "path": "sympy/core/basic.py",
+     "start": 332,
+     "end": 332
+    },
+    {
+     "path": "sympy/core/basic.py",
+     "start": 1183,
+     "end": 1183
+    },
+    {
+     "path": "sympy/core/exprtools.py",
+     "start": 800,
+     "end": 800
+    },
+    {
+     "path": "sympy/core/exprtools.py",
+     "start": 912,
+     "end": 912
+    },
+    {
+     "path": "sympy/core/numbers.py",
+     "start": 1261,
+     "end": 1261
+    },
+    {
+     "path": "sympy/core/numbers.py",
+     "start": 1279,
+     "end": 1279
+    },
+    {
+     "path": "sympy/core/numbers.py",
+     "start": 1287,
+     "end": 1287
+    },
+    {
+     "path": "sympy/core/numbers.py",
+     "start": 1301,
+     "end": 1301
+    },
+    {
+     "path": "sympy/core/numbers.py",
+     "start": 1315,
+     "end": 1315
+    },
+    {
+     "path": "sympy/core/numbers.py",
+     "start": 1329,
+     "end": 1329
+    },
+    {
+     "path": "sympy/core/numbers.py",
+     "start": 1722,
+     "end": 1722
+    },
+    {
+     "path": "sympy/core/numbers.py",
+     "start": 1737,
+     "end": 1737
+    },
+    {
+     "path": "sympy/core/numbers.py",
+     "start": 1745,
+     "end": 1745
+    },
+    {
+     "path": "sympy/core/numbers.py",
+     "start": 1763,
+     "end": 1763
+    },
+    {
+     "path": "sympy/core/numbers.py",
+     "start": 1781,
+     "end": 1781
+    },
+    {
+     "path": "sympy/core/numbers.py",
+     "start": 1800,
+     "end": 1800
+    },
+    {
+     "path": "sympy/core/numbers.py",
+     "start": 2115,
+     "end": 2115
+    },
+    {
+     "path": "sympy/core/numbers.py",
+     "start": 3342,
+     "end": 3342
+    },
+    {
+     "path": "sympy/core/numbers.py",
+     "start": 3351,
+     "end": 3351
+    },
+    {
+     "path": "sympy/geometry/entity.py",
+     "start": 107,
+     "end": 107
+    },
+    {
+     "path": "sympy/physics/optics/medium.py",
+     "start": 186,
+     "end": 186
+    },
+    {
+     "path": "sympy/physics/optics/medium.py",
+     "start": 192,
+     "end": 192
+    },
+    {
+     "path": "sympy/physics/vector/dyadic.py",
+     "start": 150,
+     "end": 150
+    },
+    {
+     "path": "sympy/physics/vector/frame.py",
+     "start": 73,
+     "end": 73
+    },
+    {
+     "path": "sympy/physics/vector/vector.py",
+     "start": 169,
+     "end": 169
+    },
+    {
+     "path": "sympy/polys/agca/modules.py",
+     "start": 253,
+     "end": 253
+    },
+    {
+     "path": "sympy/polys/domains/domain.py",
+     "start": 346,
+     "end": 346
+    },
+    {
+     "path": "sympy/polys/domains/expressiondomain.py",
+     "start": 122,
+     "end": 122
+    },
+    {
+     "path": "sympy/polys/domains/pythonrational.py",
+     "start": 251,
+     "end": 251
+    },
+    {
+     "path": "sympy/polys/domains/quotientring.py",
+     "start": 88,
+     "end": 88
+    },
+    {
+     "path": "sympy/polys/fields.py",
+     "start": 154,
+     "end": 154
+    },
+    {
+     "path": "sympy/polys/fields.py",
+     "start": 305,
+     "end": 305
+    },
+    {
+     "path": "sympy/polys/monomials.py",
+     "start": 449,
+     "end": 449
+    },
+    {
+     "path": "sympy/polys/polyclasses.py",
+     "start": 1003,
+     "end": 1003
+    },
+    {
+     "path": "sympy/polys/polyclasses.py",
+     "start": 1007,
+     "end": 1007
+    },
+    {
+     "path": "sympy/polys/polyclasses.py",
+     "start": 1021,
+     "end": 1021
+    },
+    {
+     "path": "sympy/polys/polyclasses.py",
+     "start": 1025,
+     "end": 1025
+    },
+    {
+     "path": "sympy/polys/polyclasses.py",
+     "start": 1029,
+     "end": 1029
+    },
+    {
+     "path": "sympy/polys/polyclasses.py",
+     "start": 1033,
+     "end": 1033
+    },
+    {
+     "path": "sympy/polys/polyclasses.py",
+     "start": 1468,
+     "end": 1468
+    },
+    {
+     "path": "sympy/polys/polyclasses.py",
+     "start": 1472,
+     "end": 1472
+    },
+    {
+     "path": "sympy/polys/polyclasses.py",
+     "start": 1476,
+     "end": 1476
+    },
+    {
+     "path": "sympy/polys/polyclasses.py",
+     "start": 1480,
+     "end": 1480
+    },
+    {
+     "path": "sympy/polys/polyclasses.py",
+     "start": 1733,
+     "end": 1733
+    },
+    {
+     "path": "sympy/polys/polyclasses.py",
+     "start": 1737,
+     "end": 1737
+    },
+    {
+     "path": "sympy/polys/polyclasses.py",
+     "start": 1741,
+     "end": 1741
+    },
+    {
+     "path": "sympy/polys/polyclasses.py",
+     "start": 1745,
+     "end": 1745
+    },
+    {
+     "path": "sympy/polys/polytools.py",
+     "start": 4112,
+     "end": 4112
+    },
+    {
+     "path": "sympy/polys/polytools.py",
+     "start": 4121,
+     "end": 4121
+    },
+    {
+     "path": "sympy/polys/polytools.py",
+     "start": 6703,
+     "end": 6703
+    },
+    {
+     "path": "sympy/polys/rings.py",
+     "start": 289,
+     "end": 289
+    },
+    {
+     "path": "sympy/polys/rings.py",
+     "start": 668,
+     "end": 668
+    },
+    {
+     "path": "sympy/polys/rootoftools.py",
+     "start": 712,
+     "end": 712
+    },
+    {
+     "path": "sympy/tensor/array/ndim_array.py",
+     "start": 370,
+     "end": 370
+    },
+    {
+     "path": "sympy/utilities/enumerative.py",
+     "start": 132,
+     "end": 132
+    }
+   ]
+  },
+  {
+   "id": "sympy__sympy-21612",
+   "repo": "sympy/sympy",
+   "commit": "b4777fdcef467b7132c055f8ac2c9a5059e6a145",
+   "query": "Latex parsing of fractions yields wrong expression due to missing brackets",
+   "regions": [
+    {
+     "path": "sympy/printing/str.py",
+     "start": 336,
+     "end": 336
+    }
+   ]
+  },
+  {
+   "id": "sympy__sympy-13757",
+   "repo": "sympy/sympy",
+   "commit": "a5e6a101869e027e7930e694f8b1cfb082603453",
+   "query": "Multiplying an expression by a Poly does not evaluate when the expression is on the left side of the multiplication",
+   "regions": [
+    {
+     "path": "sympy/polys/polytools.py",
+     "start": 108,
+     "end": 108
+    }
+   ]
+  },
+  {
+   "id": "sympy__sympy-18189",
+   "repo": "sympy/sympy",
+   "commit": "1923822ddf8265199dbd9ef9ce09641d3fd042b9",
+   "query": "diophantine: incomplete results depending on syms order with permute=True",
+   "regions": [
+    {
+     "path": "sympy/solvers/diophantine.py",
+     "start": 185,
+     "end": 185
+    }
+   ]
+  },
+  {
+   "id": "sympy__sympy-21930",
+   "repo": "sympy/sympy",
+   "commit": "de446c6d85f633271dfec1452f6f28ea783e293f",
+   "query": "Issues with Latex printing output in second quantization module",
+   "regions": [
+    {
+     "path": "sympy/physics/secondquant.py",
+     "start": 221,
+     "end": 221
+    },
+    {
+     "path": "sympy/physics/secondquant.py",
+     "start": 481,
+     "end": 481
+    },
+    {
+     "path": "sympy/physics/secondquant.py",
+     "start": 942,
+     "end": 942
+    }
+   ]
+  },
+  {
+   "id": "sympy__sympy-24066",
+   "repo": "sympy/sympy",
+   "commit": "514579c655bf22e2af14f0743376ae1d7befe345",
+   "query": "SI._collect_factor_and_dimension() cannot properly detect that exponent is dimensionless",
+   "regions": [
+    {
+     "path": "sympy/physics/units/unitsystem.py",
+     "start": 193,
+     "end": 196
+    }
+   ]
+  }
+ ]
+}

@@ -2,6 +2,25 @@
 
 Every paid experiment was preregistered in [eval/LEDGER.md](LEDGER.md) with hard pre-send token and USD caps, content-addressed response caching, zero silent paid retries, and public repositories only. Total paid spend across all seven batches (Phase 0 through Batch 4 confirmation and Linux stress): **`$1.7848` USD**. The v0.2.0 frontier round below added **`$0.8777`** under a user-set $3.00 cap.
 
+## v0.3.0 round (2026-12-24, $1.67)
+
+Preregistrations and full tables: [LEDGER.md](LEDGER.md), Drex 1-6. **Selected: `dcs-u20-f2r6-look-widej6`**, v0.2.0 plus a
+second look inside the best files when the best directness is in [0.05, 0.6), and no second verdict when a wide search finds nothing.
+The look skims 48 passages in one question, then judges only picks with a 5% share, and none when the best share is under 25%.
+
+| Set | v0.2.0 region@1 · file@1 · $/q | v0.3.0 region@1 · file@1 · $/q |
+|---|---|---|
+| **Issues, sealed (112 SWE-bench Verified titles)** | 48 · 84 · $0.000570 | **60** (13W/1L, two-sided p = 0.002) · **87** · $0.000755 |
+| Issues, spent on tuning (113 other titles) | 55 · 84 · $0.000539 | **67** (14W/2L) · **87** · $0.000733 |
+| Code dev, widened (160 region, 206 file) | 138 · 191 · $0.000565 | **143** (5W/0L) · **192** · $0.000582 |
+| Docs dev, widened (51) | 45 · 46 · $0.000591 | **46** · **47** · $0.000579 |
+
+An earlier build of the look (`lf`: always judge 4 picks) scored 61 on the sealed set at $0.000826. The issue sets are Python only.
+
+`drex-max-v2.5` everywhere cost 65% less but lost 17 code region@1 (15 after tuning); tuned, it tied on docs at half the price.
+`jev-1.16.0` as router tied on code and lost 6 of 46 docs sections. Latency was not measured (the machine was loaded); a
+second look adds two sequential requests to the queries that trigger it.
+
 ## v0.2.0 frontier round (2026-12-18)
 
 Axes in priority order: code accuracy, docs accuracy, cost, latency. Preregistrations and outcomes: [LEDGER.md](LEDGER.md), Frontier 1–4. Arms were traced through the product policy core and the response cache (`node eval/cli.ts frontier` / `docs`), so only requests no earlier run had sent were paid.

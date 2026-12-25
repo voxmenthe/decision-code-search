@@ -1,0 +1,2494 @@
+{
+ "note": "SWE-bench Verified issue titles; gold = pre-fix lines changed by the merged patch. Built by eval/scripts/issue-set.ts.",
+ "queries": [
+  {
+   "id": "astropy__astropy-13453",
+   "repo": "astropy/astropy",
+   "commit": "19cc80471739bcb67b7e8099246b391c355023ee",
+   "query": "ASCII table output to HTML does not support supplied \"formats\"",
+   "regions": [
+    {
+     "path": "astropy/io/ascii/html.py",
+     "start": 351,
+     "end": 351
+    },
+    {
+     "path": "astropy/io/ascii/html.py",
+     "start": 356,
+     "end": 356
+    }
+   ]
+  },
+  {
+   "id": "astropy__astropy-8707",
+   "repo": "astropy/astropy",
+   "commit": "a85a0747c54bac75e9c3b2fe436b105ea029d6cf",
+   "query": "Header.fromstring does not accept Python 3 bytes",
+   "regions": [
+    {
+     "path": "astropy/io/fits/card.py",
+     "start": 556,
+     "end": 556
+    },
+    {
+     "path": "astropy/io/fits/header.py",
+     "start": 37,
+     "end": 37
+    },
+    {
+     "path": "astropy/io/fits/header.py",
+     "start": 337,
+     "end": 338
+    },
+    {
+     "path": "astropy/io/fits/header.py",
+     "start": 343,
+     "end": 343
+    },
+    {
+     "path": "astropy/io/fits/header.py",
+     "start": 359,
+     "end": 359
+    },
+    {
+     "path": "astropy/io/fits/header.py",
+     "start": 377,
+     "end": 377
+    },
+    {
+     "path": "astropy/io/fits/header.py",
+     "start": 380,
+     "end": 380
+    },
+    {
+     "path": "astropy/io/fits/header.py",
+     "start": 383,
+     "end": 383
+    },
+    {
+     "path": "astropy/io/fits/header.py",
+     "start": 387,
+     "end": 387
+    },
+    {
+     "path": "astropy/io/fits/header.py",
+     "start": 395,
+     "end": 395
+    }
+   ]
+  },
+  {
+   "id": "astropy__astropy-14369",
+   "repo": "astropy/astropy",
+   "commit": "fa4e8d1cd279acf9b24560813c8652494ccd5922",
+   "query": "Incorrect units read from MRT (CDS format) files with astropy.table",
+   "regions": [
+    {
+     "path": "astropy/units/format/cds.py",
+     "start": 141,
+     "end": 142
+    },
+    {
+     "path": "astropy/units/format/cds.py",
+     "start": 185,
+     "end": 185
+    },
+    {
+     "path": "astropy/units/format/cds_parsetab.py",
+     "start": 20,
+     "end": 20
+    },
+    {
+     "path": "astropy/units/format/cds_parsetab.py",
+     "start": 22,
+     "end": 22
+    },
+    {
+     "path": "astropy/units/format/cds_parsetab.py",
+     "start": 31,
+     "end": 31
+    },
+    {
+     "path": "astropy/units/format/cds_parsetab.py",
+     "start": 41,
+     "end": 67
+    }
+   ]
+  },
+  {
+   "id": "astropy__astropy-13579",
+   "repo": "astropy/astropy",
+   "commit": "0df94ff7097961e92fd7812036a24b145bc13ca8",
+   "query": "Inconsistent behavior of `world_to_pixel` in `SlicedLowLevelWCS`",
+   "regions": [
+    {
+     "path": "astropy/wcs/wcsapi/wrappers/sliced_wcs.py",
+     "start": 245,
+     "end": 245
+    },
+    {
+     "path": "astropy/wcs/wcsapi/wrappers/sliced_wcs.py",
+     "start": 254,
+     "end": 254
+    }
+   ]
+  },
+  {
+   "id": "astropy__astropy-7606",
+   "repo": "astropy/astropy",
+   "commit": "3cedd79e6c121910220f8e6df77c54a0b344ea94",
+   "query": "Unit equality comparison with None raises TypeError for UnrecognizedUnit",
+   "regions": [
+    {
+     "path": "astropy/units/core.py",
+     "start": 731,
+     "end": 731
+    },
+    {
+     "path": "astropy/units/core.py",
+     "start": 1713,
+     "end": 1714
+    }
+   ]
+  },
+  {
+   "id": "astropy__astropy-7336",
+   "repo": "astropy/astropy",
+   "commit": "732d89c2940156bdc0e200bb36dc38b5e424bcba",
+   "query": "units.quantity_input decorator fails for constructors with type hinted return value -> None",
+   "regions": [
+    {
+     "path": "astropy/units/decorators.py",
+     "start": 223,
+     "end": 223
+    }
+   ]
+  },
+  {
+   "id": "astropy__astropy-14365",
+   "repo": "astropy/astropy",
+   "commit": "7269fa3e33e8d02485a647da91a5a2a60a06af61",
+   "query": "ascii.qdp Table format assumes QDP commands are upper case",
+   "regions": [
+    {
+     "path": "astropy/io/ascii/qdp.py",
+     "start": 71,
+     "end": 71
+    },
+    {
+     "path": "astropy/io/ascii/qdp.py",
+     "start": 309,
+     "end": 309
+    }
+   ]
+  },
+  {
+   "id": "astropy__astropy-14598",
+   "repo": "astropy/astropy",
+   "commit": "80c3854a5f4f4a6ab86c03d9db7854767fcd83c1",
+   "query": "Inconsistency in double single-quote ('') management in FITS Card",
+   "regions": [
+    {
+     "path": "astropy/io/fits/card.py",
+     "start": 69,
+     "end": 69
+    },
+    {
+     "path": "astropy/io/fits/card.py",
+     "start": 862,
+     "end": 862
+    }
+   ]
+  },
+  {
+   "id": "astropy__astropy-14096",
+   "repo": "astropy/astropy",
+   "commit": "1a4462d72eb03f30dc83a879b1dd57aac8b2c18b",
+   "query": "Subclassed SkyCoord gives misleading attribute access message",
+   "regions": [
+    {
+     "path": "astropy/coordinates/sky_coordinate.py",
+     "start": 897,
+     "end": 900
+    }
+   ]
+  },
+  {
+   "id": "astropy__astropy-12907",
+   "repo": "astropy/astropy",
+   "commit": "d16bfe05a744909de4b27f5875fe0d4ed41ce607",
+   "query": "Modeling's `separability_matrix` does not compute separability correctly for nested CompoundModels",
+   "regions": [
+    {
+     "path": "astropy/modeling/separable.py",
+     "start": 245,
+     "end": 245
+    }
+   ]
+  },
+  {
+   "id": "astropy__astropy-14508",
+   "repo": "astropy/astropy",
+   "commit": "a3f4ae6cd24d5ecdf49f213d77b3513dd509a06c",
+   "query": "`io.fits.Card` may use a string representation of floats that is larger than necessary",
+   "regions": [
+    {
+     "path": "astropy/io/fits/card.py",
+     "start": 1301,
+     "end": 1315
+    },
+    {
+     "path": "astropy/io/fits/card.py",
+     "start": 1318,
+     "end": 1320
+    },
+    {
+     "path": "astropy/io/fits/card.py",
+     "start": 1322,
+     "end": 1322
+    },
+    {
+     "path": "astropy/io/fits/card.py",
+     "start": 1323,
+     "end": 1323
+    },
+    {
+     "path": "astropy/io/fits/card.py",
+     "start": 1325,
+     "end": 1325
+    }
+   ]
+  },
+  {
+   "id": "astropy__astropy-13977",
+   "repo": "astropy/astropy",
+   "commit": "5250b2442501e6c671c6b380536f1edb352602d1",
+   "query": "Should `Quantity.__array_ufunc__()` return `NotImplemented` instead of raising `ValueError` if the inputs are incompatible?",
+   "regions": [
+    {
+     "path": "astropy/units/quantity.py",
+     "start": 636,
+     "end": 636
+    },
+    {
+     "path": "astropy/units/quantity.py",
+     "start": 643,
+     "end": 643
+    },
+    {
+     "path": "astropy/units/quantity.py",
+     "start": 645,
+     "end": 663
+    },
+    {
+     "path": "astropy/units/quantity.py",
+     "start": 665,
+     "end": 682
+    }
+   ]
+  },
+  {
+   "id": "django__django-16100",
+   "repo": "django/django",
+   "commit": "c6350d594c359151ee17b0c4f354bb44f28ff69e",
+   "query": "Add transaction handling to Changelist list_editable processing.",
+   "regions": [
+    {
+     "path": "django/contrib/admin/options.py",
+     "start": 2014,
+     "end": 2022
+    }
+   ]
+  },
+  {
+   "id": "django__django-11880",
+   "repo": "django/django",
+   "commit": "06909fe084f87a65459a83bd69d7cdbe4fce9a7c",
+   "query": "Form Field’s __deepcopy__ does not (deep)copy the error messages.",
+   "regions": [
+    {
+     "path": "django/forms/fields.py",
+     "start": 201,
+     "end": 201
+    }
+   ]
+  },
+  {
+   "id": "django__django-13809",
+   "repo": "django/django",
+   "commit": "bef6f7584280f1cc80e5e2d80b7ad073a93d26ec",
+   "query": "Add --skip-checks option to the runserver command.",
+   "regions": [
+    {
+     "path": "django/core/management/commands/runserver.py",
+     "start": 53,
+     "end": 53
+    },
+    {
+     "path": "django/core/management/commands/runserver.py",
+     "start": 117,
+     "end": 118
+    }
+   ]
+  },
+  {
+   "id": "django__django-11740",
+   "repo": "django/django",
+   "commit": "003bb34b218adb23d1a7e67932a6ba9b3c4dcc81",
+   "query": "Change uuid field to FK does not create dependency",
+   "regions": [
+    {
+     "path": "django/db/migrations/autodetector.py",
+     "start": 914,
+     "end": 914
+    },
+    {
+     "path": "django/db/migrations/autodetector.py",
+     "start": 941,
+     "end": 941
+    },
+    {
+     "path": "django/db/migrations/autodetector.py",
+     "start": 973,
+     "end": 973
+    }
+   ]
+  },
+  {
+   "id": "django__django-15731",
+   "repo": "django/django",
+   "commit": "93cedc82f29076c824d476354527af1150888e4f",
+   "query": "inspect.signature() returns incorrect signature on manager methods.",
+   "regions": [
+    {
+     "path": "django/db/models/manager.py",
+     "start": 2,
+     "end": 2
+    },
+    {
+     "path": "django/db/models/manager.py",
+     "start": 83,
+     "end": 83
+    },
+    {
+     "path": "django/db/models/manager.py",
+     "start": 87,
+     "end": 88
+    }
+   ]
+  },
+  {
+   "id": "django__django-16454",
+   "repo": "django/django",
+   "commit": "1250483ebf73f7a82ff820b94092c63ce4238264",
+   "query": "Management command subparsers don’t retain error formatting",
+   "regions": [
+    {
+     "path": "django/core/management/base.py",
+     "start": 8,
+     "end": 8
+    },
+    {
+     "path": "django/core/management/base.py",
+     "start": 73,
+     "end": 73
+    }
+   ]
+  },
+  {
+   "id": "django__django-15695",
+   "repo": "django/django",
+   "commit": "647480166bfe7532e8c471fef0146e3a17e6c0c9",
+   "query": "RenameIndex() crashes when unnamed index is moving backward and forward.",
+   "regions": [
+    {
+     "path": "django/db/migrations/operations/models.py",
+     "start": 962,
+     "end": 962
+    }
+   ]
+  },
+  {
+   "id": "django__django-15563",
+   "repo": "django/django",
+   "commit": "9ffd4eae2ce7a7100c98f681e2b6ab818df384a4",
+   "query": "Wrong behavior on queryset update when multiple inheritance",
+   "regions": [
+    {
+     "path": "django/db/models/sql/compiler.py",
+     "start": 1839,
+     "end": 1839
+    },
+    {
+     "path": "django/db/models/sql/compiler.py",
+     "start": 1853,
+     "end": 1853
+    },
+    {
+     "path": "django/db/models/sql/compiler.py",
+     "start": 1855,
+     "end": 1855
+    },
+    {
+     "path": "django/db/models/sql/compiler.py",
+     "start": 1857,
+     "end": 1857
+    },
+    {
+     "path": "django/db/models/sql/subqueries.py",
+     "start": 137,
+     "end": 137
+    }
+   ]
+  },
+  {
+   "id": "django__django-16502",
+   "repo": "django/django",
+   "commit": "246eb4836a6fb967880f838aa0d22ecfdca8b6f1",
+   "query": "After #26052 runserver returns response body for HTTP HEAD requests",
+   "regions": [
+    {
+     "path": "django/core/servers/basehttp.py",
+     "start": 13,
+     "end": 13
+    },
+    {
+     "path": "django/core/servers/basehttp.py",
+     "start": 132,
+     "end": 132
+    },
+    {
+     "path": "django/core/servers/basehttp.py",
+     "start": 136,
+     "end": 136
+    },
+    {
+     "path": "django/core/servers/basehttp.py",
+     "start": 149,
+     "end": 149
+    }
+   ]
+  },
+  {
+   "id": "django__django-12774",
+   "repo": "django/django",
+   "commit": "67f9d076cfc1858b94f9ed6d1a5ce2327dcc8d0d",
+   "query": "Allow QuerySet.in_bulk() for fields with total UniqueConstraints.",
+   "regions": [
+    {
+     "path": "django/db/models/query.py",
+     "start": 692,
+     "end": 692
+    }
+   ]
+  },
+  {
+   "id": "django__django-13512",
+   "repo": "django/django",
+   "commit": "b79088306513d5ed76d31ac40ab3c15f858946ea",
+   "query": "Admin doesn't display properly unicode chars in JSONFields.",
+   "regions": [
+    {
+     "path": "django/contrib/admin/utils.py",
+     "start": 2,
+     "end": 2
+    },
+    {
+     "path": "django/contrib/admin/utils.py",
+     "start": 403,
+     "end": 403
+    },
+    {
+     "path": "django/forms/fields.py",
+     "start": 1261,
+     "end": 1261
+    }
+   ]
+  },
+  {
+   "id": "django__django-15957",
+   "repo": "django/django",
+   "commit": "f387d024fc75569d2a4a338bfda76cc2f328f627",
+   "query": "Prefetch objects don't work with slices",
+   "regions": [
+    {
+     "path": "django/db/models/fields/related_descriptors.py",
+     "start": 67,
+     "end": 68
+    },
+    {
+     "path": "django/db/models/fields/related_descriptors.py",
+     "start": 83,
+     "end": 83
+    },
+    {
+     "path": "django/db/models/fields/related_descriptors.py",
+     "start": 721,
+     "end": 722
+    },
+    {
+     "path": "django/db/models/fields/related_descriptors.py",
+     "start": 1053,
+     "end": 1055
+    }
+   ]
+  },
+  {
+   "id": "matplotlib__matplotlib-24026",
+   "repo": "matplotlib/matplotlib",
+   "commit": "14c96b510ebeba40f573e512299b1976f35b620e",
+   "query": "stackplot should not change Axes cycler",
+   "regions": [
+    {
+     "path": "lib/matplotlib/stackplot.py",
+     "start": 8,
+     "end": 8
+    },
+    {
+     "path": "lib/matplotlib/stackplot.py",
+     "start": 73,
+     "end": 73
+    },
+    {
+     "path": "lib/matplotlib/stackplot.py",
+     "start": 111,
+     "end": 111
+    },
+    {
+     "path": "lib/matplotlib/stackplot.py",
+     "start": 113,
+     "end": 113
+    },
+    {
+     "path": "lib/matplotlib/stackplot.py",
+     "start": 120,
+     "end": 120
+    },
+    {
+     "path": "lib/matplotlib/stackplot.py",
+     "start": 122,
+     "end": 122
+    }
+   ]
+  },
+  {
+   "id": "matplotlib__matplotlib-24570",
+   "repo": "matplotlib/matplotlib",
+   "commit": "8f0003ae902952372824c9917975fb372c026a42",
+   "query": "[Bug]: `align` in `HPacker` is reversed",
+   "regions": [
+    {
+     "path": "lib/matplotlib/offsetbox.py",
+     "start": 169,
+     "end": 169
+    },
+    {
+     "path": "lib/matplotlib/offsetbox.py",
+     "start": 172,
+     "end": 172
+    }
+   ]
+  },
+  {
+   "id": "matplotlib__matplotlib-25332",
+   "repo": "matplotlib/matplotlib",
+   "commit": "66ba515e671638971bd11a34cff12c107a437e0b",
+   "query": "[Bug]: Unable to pickle figure with aligned labels",
+   "regions": [
+    {
+     "path": "lib/matplotlib/cbook.py",
+     "start": 790,
+     "end": 790
+    }
+   ]
+  },
+  {
+   "id": "matplotlib__matplotlib-14623",
+   "repo": "matplotlib/matplotlib",
+   "commit": "d65c9ca20ddf81ef91199e6d819f9d3506ef477c",
+   "query": "Inverting an axis using its limits does not work for log scale",
+   "regions": [
+    {
+     "path": "lib/matplotlib/axes/_base.py",
+     "start": 3264,
+     "end": 3264
+    },
+    {
+     "path": "lib/matplotlib/axes/_base.py",
+     "start": 3266,
+     "end": 3266
+    },
+    {
+     "path": "lib/matplotlib/axes/_base.py",
+     "start": 3644,
+     "end": 3644
+    },
+    {
+     "path": "lib/matplotlib/axes/_base.py",
+     "start": 3646,
+     "end": 3646
+    },
+    {
+     "path": "lib/matplotlib/ticker.py",
+     "start": 1524,
+     "end": 1525
+    },
+    {
+     "path": "lib/mpl_toolkits/mplot3d/axes3d.py",
+     "start": 625,
+     "end": 625
+    },
+    {
+     "path": "lib/mpl_toolkits/mplot3d/axes3d.py",
+     "start": 627,
+     "end": 627
+    },
+    {
+     "path": "lib/mpl_toolkits/mplot3d/axes3d.py",
+     "start": 683,
+     "end": 683
+    },
+    {
+     "path": "lib/mpl_toolkits/mplot3d/axes3d.py",
+     "start": 685,
+     "end": 685
+    },
+    {
+     "path": "lib/mpl_toolkits/mplot3d/axes3d.py",
+     "start": 741,
+     "end": 741
+    },
+    {
+     "path": "lib/mpl_toolkits/mplot3d/axes3d.py",
+     "start": 743,
+     "end": 743
+    }
+   ]
+  },
+  {
+   "id": "matplotlib__matplotlib-20676",
+   "repo": "matplotlib/matplotlib",
+   "commit": "6786f437df54ca7780a047203cbcfaa1db8dc542",
+   "query": "interactive SpanSelector incorrectly forces axes limits to include 0",
+   "regions": [
+    {
+     "path": "lib/matplotlib/widgets.py",
+     "start": 2159,
+     "end": 2159
+    }
+   ]
+  },
+  {
+   "id": "matplotlib__matplotlib-22871",
+   "repo": "matplotlib/matplotlib",
+   "commit": "a7b7260bf06c20d408215d95ce20a1a01c12e5b1",
+   "query": "[Bug]: ConciseDateFormatter not showing year anywhere when plotting <12 months",
+   "regions": [
+    {
+     "path": "lib/matplotlib/dates.py",
+     "start": 799,
+     "end": 800
+    }
+   ]
+  },
+  {
+   "id": "matplotlib__matplotlib-25122",
+   "repo": "matplotlib/matplotlib",
+   "commit": "5ec2bd279729ff534719b8bf238dbbca907b93c5",
+   "query": "[Bug]: Windows correction is not correct in `mlab._spectral_helper`",
+   "regions": [
+    {
+     "path": "lib/matplotlib/mlab.py",
+     "start": 398,
+     "end": 398
+    },
+    {
+     "path": "lib/matplotlib/mlab.py",
+     "start": 403,
+     "end": 403
+    },
+    {
+     "path": "lib/matplotlib/mlab.py",
+     "start": 427,
+     "end": 427
+    },
+    {
+     "path": "lib/matplotlib/mlab.py",
+     "start": 430,
+     "end": 430
+    }
+   ]
+  },
+  {
+   "id": "matplotlib__matplotlib-22865",
+   "repo": "matplotlib/matplotlib",
+   "commit": "c6c7ec1978c22ae2c704555a873d0ec6e1e2eaa8",
+   "query": "[Bug]: Colorbar with drawedges=True and extend='both' does not draw edges at extremities",
+   "regions": [
+    {
+     "path": "lib/matplotlib/colorbar.py",
+     "start": 654,
+     "end": 655
+    }
+   ]
+  },
+  {
+   "id": "matplotlib__matplotlib-21568",
+   "repo": "matplotlib/matplotlib",
+   "commit": "f0632c0fc7339f68e992ed63ae4cfac76cd41aad",
+   "query": "[Bug]: Datetime axis with usetex is unclear",
+   "regions": [
+    {
+     "path": "lib/matplotlib/dates.py",
+     "start": 598,
+     "end": 599
+    }
+   ]
+  },
+  {
+   "id": "matplotlib__matplotlib-20859",
+   "repo": "matplotlib/matplotlib",
+   "commit": "64619e53e9d0ed417daba287ac0d3a06943a54d5",
+   "query": "Adding a legend to a `SubFigure` doesn't work",
+   "regions": [
+    {
+     "path": "lib/matplotlib/legend.py",
+     "start": 363,
+     "end": 363
+    },
+    {
+     "path": "lib/matplotlib/legend.py",
+     "start": 437,
+     "end": 437
+    },
+    {
+     "path": "lib/matplotlib/legend.py",
+     "start": 441,
+     "end": 441
+    }
+   ]
+  },
+  {
+   "id": "matplotlib__matplotlib-24149",
+   "repo": "matplotlib/matplotlib",
+   "commit": "af39f1edffcd828f05cfdd04f2e59506bb4a27bc",
+   "query": "[Bug]: ax.bar raises for all-nan data on matplotlib 3.6.1",
+   "regions": [
+    {
+     "path": "lib/matplotlib/axes/_axes.py",
+     "start": 2184,
+     "end": 2184
+    },
+    {
+     "path": "lib/matplotlib/axes/_axes.py",
+     "start": 2189,
+     "end": 2189
+    }
+   ]
+  },
+  {
+   "id": "matplotlib__matplotlib-13989",
+   "repo": "matplotlib/matplotlib",
+   "commit": "a3e2897bfaf9eaac1d6649da535c4e721c89fa69",
+   "query": "hist() no longer respects range=... when density=True",
+   "regions": [
+    {
+     "path": "lib/matplotlib/axes/_axes.py",
+     "start": 6689,
+     "end": 6689
+    }
+   ]
+  },
+  {
+   "id": "mwaskom__seaborn-3187",
+   "repo": "mwaskom/seaborn",
+   "commit": "22cdfb0c93f8ec78492d87edb810f10cb7f57a31",
+   "query": "Wrong legend values of large ranges",
+   "regions": [
+    {
+     "path": "seaborn/_core/scales.py",
+     "start": 380,
+     "end": 380
+    },
+    {
+     "path": "seaborn/utils.py",
+     "start": 701,
+     "end": 701
+    }
+   ]
+  },
+  {
+   "id": "mwaskom__seaborn-3069",
+   "repo": "mwaskom/seaborn",
+   "commit": "54cab15bdacfaa05a88fbc5502a5b322d99f148e",
+   "query": "Nominal scale should be drawn the same way as categorical scales",
+   "regions": [
+    {
+     "path": "seaborn/_core/plot.py",
+     "start": 28,
+     "end": 28
+    },
+    {
+     "path": "seaborn/_core/plot.py",
+     "start": 1241,
+     "end": 1241
+    },
+    {
+     "path": "seaborn/_core/plot.py",
+     "start": 1633,
+     "end": 1633
+    },
+    {
+     "path": "seaborn/_core/plot.py",
+     "start": 1646,
+     "end": 1646
+    }
+   ]
+  },
+  {
+   "id": "pallets__flask-5014",
+   "repo": "pallets/flask",
+   "commit": "7ee9ceb71e868944a46e1ff00b506772a53a4f1d",
+   "query": "Require a non-empty name for Blueprints",
+   "regions": [
+    {
+     "path": "src/flask/blueprints.py",
+     "start": 192,
+     "end": 192
+    }
+   ]
+  },
+  {
+   "id": "psf__requests-2931",
+   "repo": "psf/requests",
+   "commit": "5f7a3a74aab1625c2bb65f643197ee885e3da576",
+   "query": "Request with binary payload fails due to calling to_native_string",
+   "regions": [
+    {
+     "path": "requests/models.py",
+     "start": 84,
+     "end": 84
+    },
+    {
+     "path": "requests/models.py",
+     "start": 387,
+     "end": 387
+    }
+   ]
+  },
+  {
+   "id": "psf__requests-1142",
+   "repo": "psf/requests",
+   "commit": "22623bd8c265b78b161542663ee980738441c307",
+   "query": "requests.get is ALWAYS sending content length",
+   "regions": [
+    {
+     "path": "requests/models.py",
+     "start": 389,
+     "end": 389
+    },
+    {
+     "path": "requests/models.py",
+     "start": 395,
+     "end": 395
+    }
+   ]
+  },
+  {
+   "id": "psf__requests-1921",
+   "repo": "psf/requests",
+   "commit": "3c88e520da24ae6f736929a750876e7654accc3d",
+   "query": "Removing a default header of a session",
+   "regions": [
+    {
+     "path": "requests/sessions.py",
+     "start": 61,
+     "end": 61
+    }
+   ]
+  },
+  {
+   "id": "psf__requests-1766",
+   "repo": "psf/requests",
+   "commit": "847735553aeda6e6633f2b32e14ba14ba86887a4",
+   "query": "quote qop options in Digest Auth",
+   "regions": [
+    {
+     "path": "requests/auth.py",
+     "start": 108,
+     "end": 108
+    },
+    {
+     "path": "requests/auth.py",
+     "start": 147,
+     "end": 147
+    }
+   ]
+  },
+  {
+   "id": "psf__requests-1724",
+   "repo": "psf/requests",
+   "commit": "1ba83c47ce7b177efe90d5f51f7760680f72eda0",
+   "query": "Unicode method names cause UnicodeDecodeError for some requests in Python 2.7.2",
+   "regions": [
+    {
+     "path": "requests/sessions.py",
+     "start": 15,
+     "end": 15
+    },
+    {
+     "path": "requests/sessions.py",
+     "start": 311,
+     "end": 311
+    }
+   ]
+  },
+  {
+   "id": "pydata__xarray-4356",
+   "repo": "pydata/xarray",
+   "commit": "e05fddea852d08fc0845f954b79deb9e9f9ff883",
+   "query": "sum: min_count is not available for reduction with more than one dimensions",
+   "regions": [
+    {
+     "path": "xarray/core/nanops.py",
+     "start": 29,
+     "end": 32
+    },
+    {
+     "path": "xarray/core/nanops.py",
+     "start": 35,
+     "end": 35
+    }
+   ]
+  },
+  {
+   "id": "pydata__xarray-3677",
+   "repo": "pydata/xarray",
+   "commit": "ef6e6a7b86f8479b9a1fecf15ad5b88a2326b31e",
+   "query": "Merging dataArray into dataset using dataset method fails",
+   "regions": [
+    {
+     "path": "xarray/core/dataset.py",
+     "start": 3606,
+     "end": 3606
+    }
+   ]
+  },
+  {
+   "id": "pydata__xarray-3095",
+   "repo": "pydata/xarray",
+   "commit": "1757dffac2fa493d7b9a074b84cf8c830a706688",
+   "query": "REGRESSION: copy(deep=True) casts unicode indices to object",
+   "regions": [
+    {
+     "path": "xarray/core/indexing.py",
+     "start": 6,
+     "end": 6
+    },
+    {
+     "path": "xarray/core/indexing.py",
+     "start": 11,
+     "end": 11
+    },
+    {
+     "path": "xarray/core/indexing.py",
+     "start": 1230,
+     "end": 1230
+    },
+    {
+     "path": "xarray/core/indexing.py",
+     "start": 1232,
+     "end": 1232
+    },
+    {
+     "path": "xarray/core/indexing.py",
+     "start": 1243,
+     "end": 1243
+    },
+    {
+     "path": "xarray/core/indexing.py",
+     "start": 1247,
+     "end": 1247
+    },
+    {
+     "path": "xarray/core/indexing.py",
+     "start": 1250,
+     "end": 1250
+    },
+    {
+     "path": "xarray/core/indexing.py",
+     "start": 1261,
+     "end": 1261
+    },
+    {
+     "path": "xarray/core/indexing.py",
+     "start": 1265,
+     "end": 1265
+    },
+    {
+     "path": "xarray/core/indexing.py",
+     "start": 1302,
+     "end": 1302
+    },
+    {
+     "path": "xarray/core/indexing.py",
+     "start": 1305,
+     "end": 1305
+    },
+    {
+     "path": "xarray/core/indexing.py",
+     "start": 1307,
+     "end": 1307
+    },
+    {
+     "path": "xarray/core/variable.py",
+     "start": 1945,
+     "end": 1952
+    }
+   ]
+  },
+  {
+   "id": "pydata__xarray-6721",
+   "repo": "pydata/xarray",
+   "commit": "cc183652bf6e1273e985e1c4b3cba79c896c1193",
+   "query": "Accessing chunks on zarr backed xarray seems to load entire array into memory",
+   "regions": [
+    {
+     "path": "xarray/core/common.py",
+     "start": 2026,
+     "end": 2026
+    }
+   ]
+  },
+  {
+   "id": "pydata__xarray-6992",
+   "repo": "pydata/xarray",
+   "commit": "45c0a114e2b7b27b83c9618bc05b36afac82183c",
+   "query": "index refactor: more `_coord_names` than `_variables` on Dataset",
+   "regions": [
+    {
+     "path": "xarray/core/dataset.py",
+     "start": 4029,
+     "end": 4031
+    },
+    {
+     "path": "xarray/core/dataset.py",
+     "start": 4032,
+     "end": 4032
+    },
+    {
+     "path": "xarray/core/dataset.py",
+     "start": 4047,
+     "end": 4047
+    },
+    {
+     "path": "xarray/core/dataset.py",
+     "start": 4049,
+     "end": 4050
+    },
+    {
+     "path": "xarray/core/dataset.py",
+     "start": 4052,
+     "end": 4052
+    },
+    {
+     "path": "xarray/core/dataset.py",
+     "start": 4056,
+     "end": 4056
+    },
+    {
+     "path": "xarray/core/dataset.py",
+     "start": 4067,
+     "end": 4067
+    },
+    {
+     "path": "xarray/core/dataset.py",
+     "start": 4071,
+     "end": 4071
+    },
+    {
+     "path": "xarray/core/dataset.py",
+     "start": 4085,
+     "end": 4085
+    },
+    {
+     "path": "xarray/core/dataset.py",
+     "start": 4087,
+     "end": 4087
+    },
+    {
+     "path": "xarray/core/dataset.py",
+     "start": 4102,
+     "end": 4102
+    },
+    {
+     "path": "xarray/core/dataset.py",
+     "start": 4142,
+     "end": 4144
+    },
+    {
+     "path": "xarray/core/dataset.py",
+     "start": 4146,
+     "end": 4146
+    },
+    {
+     "path": "xarray/core/dataset.py",
+     "start": 4150,
+     "end": 4167
+    },
+    {
+     "path": "xarray/core/dataset.py",
+     "start": 4169,
+     "end": 4170
+    },
+    {
+     "path": "xarray/core/dataset.py",
+     "start": 4180,
+     "end": 4180
+    },
+    {
+     "path": "xarray/core/dataset.py",
+     "start": 4182,
+     "end": 4182
+    },
+    {
+     "path": "xarray/core/indexes.py",
+     "start": 719,
+     "end": 719
+    },
+    {
+     "path": "xarray/core/indexes.py",
+     "start": 721,
+     "end": 721
+    }
+   ]
+  },
+  {
+   "id": "pydata__xarray-4629",
+   "repo": "pydata/xarray",
+   "commit": "a41edc7bf5302f2ea327943c0c48c532b12009bc",
+   "query": "merge(combine_attrs='override') does not copy attrs but instead references attrs from the first object",
+   "regions": [
+    {
+     "path": "xarray/core/merge.py",
+     "start": 504,
+     "end": 504
+    }
+   ]
+  },
+  {
+   "id": "pydata__xarray-4695",
+   "repo": "pydata/xarray",
+   "commit": "51ef2a66c4e0896eab7d2b03e3dfb3963e338e3c",
+   "query": "Naming a dimension \"method\" throws error when calling \".loc\"",
+   "regions": [
+    {
+     "path": "xarray/core/dataarray.py",
+     "start": 199,
+     "end": 199
+    }
+   ]
+  },
+  {
+   "id": "pydata__xarray-3151",
+   "repo": "pydata/xarray",
+   "commit": "118f4d996e7711c9aced916e6049af9f28d5ec66",
+   "query": "xr.combine_by_coords raises ValueError if identical coordinates are non-monotonic",
+   "regions": [
+    {
+     "path": "xarray/core/combine.py",
+     "start": 504,
+     "end": 511
+    }
+   ]
+  },
+  {
+   "id": "pydata__xarray-2905",
+   "repo": "pydata/xarray",
+   "commit": "7c4e2ac83f7b4306296ff9b7b51aaf016e5ad614",
+   "query": "Variable.__setitem__ coercing types on objects with a values property",
+   "regions": [
+    {
+     "path": "xarray/core/variable.py",
+     "start": 221,
+     "end": 221
+    }
+   ]
+  },
+  {
+   "id": "pydata__xarray-4966",
+   "repo": "pydata/xarray",
+   "commit": "37522e991a32ee3c0ad1a5ff8afe8e3eb1885550",
+   "query": "Handling of signed bytes from OPeNDAP via pydap",
+   "regions": [
+    {
+     "path": "xarray/coding/variables.py",
+     "start": 318,
+     "end": 318
+    }
+   ]
+  },
+  {
+   "id": "pydata__xarray-6461",
+   "repo": "pydata/xarray",
+   "commit": "851dadeb0338403e5021c3fbe80cbc9127ee672d",
+   "query": "xr.where with scalar as second argument fails with keep_attrs=True",
+   "regions": [
+    {
+     "path": "xarray/core/computation.py",
+     "start": 1828,
+     "end": 1828
+    },
+    {
+     "path": "xarray/core/computation.py",
+     "start": 1832,
+     "end": 1832
+    }
+   ]
+  },
+  {
+   "id": "pydata__xarray-7233",
+   "repo": "pydata/xarray",
+   "commit": "51d37d1be95547059251076b3fadaa317750aab3",
+   "query": "ds.Coarsen.construct demotes non-dimensional coordinates to variables",
+   "regions": [
+    {
+     "path": "xarray/core/rolling.py",
+     "start": 976,
+     "end": 976
+    }
+   ]
+  },
+  {
+   "id": "pylint-dev__pylint-6386",
+   "repo": "pylint-dev/pylint",
+   "commit": "754b487f4d892e3d4872b6fc7468a71db4e31c13",
+   "query": "Argument expected for short verbose option",
+   "regions": [
+    {
+     "path": "pylint/config/argument.py",
+     "start": 459,
+     "end": 459
+    },
+    {
+     "path": "pylint/config/argument.py",
+     "start": 469,
+     "end": 469
+    },
+    {
+     "path": "pylint/config/arguments_manager.py",
+     "start": 220,
+     "end": 220
+    },
+    {
+     "path": "pylint/config/utils.py",
+     "start": 73,
+     "end": 73
+    },
+    {
+     "path": "pylint/config/utils.py",
+     "start": 209,
+     "end": 209
+    },
+    {
+     "path": "pylint/config/utils.py",
+     "start": 221,
+     "end": 221
+    },
+    {
+     "path": "pylint/lint/base_options.py",
+     "start": 546,
+     "end": 546
+    },
+    {
+     "path": "pylint/lint/base_options.py",
+     "start": 556,
+     "end": 556
+    }
+   ]
+  },
+  {
+   "id": "pylint-dev__pylint-4970",
+   "repo": "pylint-dev/pylint",
+   "commit": "40cc2ffd7887959157aaf469e09585ec2be7f528",
+   "query": "Setting `min-similarity-lines` to `0` should stop pylint from checking duplicate code",
+   "regions": [
+    {
+     "path": "pylint/checkers/similar.py",
+     "start": 392,
+     "end": 392
+    }
+   ]
+  },
+  {
+   "id": "pylint-dev__pylint-6903",
+   "repo": "pylint-dev/pylint",
+   "commit": "ca80f03a43bc39e4cc2c67dc99817b3c9f13b8a6",
+   "query": "Running pylint in Kubernetes Pod with --jobs=0 fails",
+   "regions": [
+    {
+     "path": "pylint/lint/run.py",
+     "start": 60,
+     "end": 60
+    }
+   ]
+  },
+  {
+   "id": "pylint-dev__pylint-4661",
+   "repo": "pylint-dev/pylint",
+   "commit": "1d1619ef913b99b06647d2030bddff4800abdf63",
+   "query": "Make pylint XDG Base Directory Specification compliant",
+   "regions": [
+    {
+     "path": "pylint/config/__init__.py",
+     "start": 38,
+     "end": 38
+    },
+    {
+     "path": "pylint/config/__init__.py",
+     "start": 66,
+     "end": 66
+    },
+    {
+     "path": "setup.cfg",
+     "start": 44,
+     "end": 44
+    },
+    {
+     "path": "setup.cfg",
+     "start": 77,
+     "end": 77
+    },
+    {
+     "path": "setup.cfg",
+     "start": 84,
+     "end": 84
+    }
+   ]
+  },
+  {
+   "id": "pylint-dev__pylint-4551",
+   "repo": "pylint-dev/pylint",
+   "commit": "99589b08de8c5a2c6cc61e13a37420a868c80599",
+   "query": "Use Python type hints for UML generation",
+   "regions": [
+    {
+     "path": "pylint/pyreverse/diagrams.py",
+     "start": 125,
+     "end": 125
+    },
+    {
+     "path": "pylint/pyreverse/inspector.py",
+     "start": 208,
+     "end": 224
+    },
+    {
+     "path": "pylint/pyreverse/inspector.py",
+     "start": 232,
+     "end": 237
+    },
+    {
+     "path": "pylint/pyreverse/utils.py",
+     "start": 21,
+     "end": 21
+    },
+    {
+     "path": "pylint/pyreverse/utils.py",
+     "start": 215,
+     "end": 215
+    },
+    {
+     "path": "pylint/pyreverse/writer.py",
+     "start": 22,
+     "end": 22
+    },
+    {
+     "path": "pylint/pyreverse/writer.py",
+     "start": 136,
+     "end": 136
+    },
+    {
+     "path": "pylint/pyreverse/writer.py",
+     "start": 138,
+     "end": 138
+    },
+    {
+     "path": "pylint/pyreverse/writer.py",
+     "start": 141,
+     "end": 141
+    }
+   ]
+  },
+  {
+   "id": "pylint-dev__pylint-6528",
+   "repo": "pylint-dev/pylint",
+   "commit": "273a8b25620467c1e5686aa8d2a1dbb8c02c78d0",
+   "query": "Pylint does not respect ignores in `--recursive=y` mode",
+   "regions": [
+    {
+     "path": "pylint/lint/expand_modules.py",
+     "start": 48,
+     "end": 48
+    },
+    {
+     "path": "pylint/lint/expand_modules.py",
+     "start": 64,
+     "end": 67
+    },
+    {
+     "path": "pylint/lint/pylinter.py",
+     "start": 34,
+     "end": 34
+    },
+    {
+     "path": "pylint/lint/pylinter.py",
+     "start": 567,
+     "end": 568
+    },
+    {
+     "path": "pylint/lint/pylinter.py",
+     "start": 581,
+     "end": 581
+    }
+   ]
+  },
+  {
+   "id": "pylint-dev__pylint-8898",
+   "repo": "pylint-dev/pylint",
+   "commit": "1f8c4d9eb185c16a2c1d881c054f015e1c2eb334",
+   "query": "bad-names-rgxs mangles regular expressions with commas",
+   "regions": [
+    {
+     "path": "pylint/config/argument.py",
+     "start": 117,
+     "end": 117
+    },
+    {
+     "path": "pylint/utils/__init__.py",
+     "start": 16,
+     "end": 16
+    },
+    {
+     "path": "pylint/utils/__init__.py",
+     "start": 34,
+     "end": 34
+    },
+    {
+     "path": "pylint/utils/utils.py",
+     "start": 25,
+     "end": 25
+    },
+    {
+     "path": "pylint/utils/utils.py",
+     "start": 255,
+     "end": 255
+    }
+   ]
+  },
+  {
+   "id": "pylint-dev__pylint-7277",
+   "repo": "pylint-dev/pylint",
+   "commit": "684a1d6aa0a6791e20078bc524f97c8906332390",
+   "query": "`pylint` removes first item from `sys.path` when running from `runpy`.",
+   "regions": [
+    {
+     "path": "pylint/__init__.py",
+     "start": 99,
+     "end": 100
+    },
+    {
+     "path": "pylint/__init__.py",
+     "start": 101,
+     "end": 101
+    }
+   ]
+  },
+  {
+   "id": "pylint-dev__pylint-4604",
+   "repo": "pylint-dev/pylint",
+   "commit": "1e55ae64624d28c5fe8b63ad7979880ee2e6ef3f",
+   "query": "unused-import false positive for a module used in a type comment",
+   "regions": [
+    {
+     "path": "pylint/checkers/variables.py",
+     "start": 1828,
+     "end": 1828
+    },
+    {
+     "path": "pylint/constants.py",
+     "start": 3,
+     "end": 3
+    },
+    {
+     "path": "pylint/constants.py",
+     "start": 13,
+     "end": 13
+    }
+   ]
+  },
+  {
+   "id": "pytest-dev__pytest-5631",
+   "repo": "pytest-dev/pytest",
+   "commit": "cb828ebe70b4fa35cd5f9a7ee024272237eab351",
+   "query": "ValueError when collecting tests that patch an array",
+   "regions": [
+    {
+     "path": "src/_pytest/compat.py",
+     "start": 67,
+     "end": 73
+    }
+   ]
+  },
+  {
+   "id": "pytest-dev__pytest-7982",
+   "repo": "pytest-dev/pytest",
+   "commit": "a7e38c5c61928033a2dc1915cbee8caa8544a4d0",
+   "query": "Symlinked directories not collected since pytest 6.1.0",
+   "regions": [
+    {
+     "path": "src/_pytest/pathlib.py",
+     "start": 561,
+     "end": 561
+    }
+   ]
+  },
+  {
+   "id": "pytest-dev__pytest-7432",
+   "repo": "pytest-dev/pytest",
+   "commit": "e6e300e729dd33956e5448d8be9a0b1540b4e53a",
+   "query": "skipping: --runxfail breaks pytest.mark.skip location reporting",
+   "regions": [
+    {
+     "path": "src/_pytest/skipping.py",
+     "start": 294,
+     "end": 294
+    }
+   ]
+  },
+  {
+   "id": "pytest-dev__pytest-5809",
+   "repo": "pytest-dev/pytest",
+   "commit": "8aba863a634f40560e25055d179220f0eefabe9a",
+   "query": "Lexer \"python3\" in --pastebin feature causes HTTP errors",
+   "regions": [
+    {
+     "path": "src/_pytest/pastebin.py",
+     "start": 80,
+     "end": 84
+    }
+   ]
+  },
+  {
+   "id": "pytest-dev__pytest-7521",
+   "repo": "pytest-dev/pytest",
+   "commit": "41d211c24a6781843b174379d6d6538f5c17adb9",
+   "query": "pytest 6.0.0rc1: capfd.readouterr() converts \\r to \\n",
+   "regions": [
+    {
+     "path": "src/_pytest/capture.py",
+     "start": 390,
+     "end": 390
+    }
+   ]
+  },
+  {
+   "id": "pytest-dev__pytest-5262",
+   "repo": "pytest-dev/pytest",
+   "commit": "58e6a09db49f34886ff13f3b7520dd0bcd7063cd",
+   "query": "_pytest.capture.EncodedFile mode should not include `b` (binary)",
+   "regions": [
+    {
+     "path": "src/_pytest/capture.py",
+     "start": 449,
+     "end": 449
+    }
+   ]
+  },
+  {
+   "id": "pytest-dev__pytest-10356",
+   "repo": "pytest-dev/pytest",
+   "commit": "3c1534944cbd34e8a41bc9e76818018fadefc9a1",
+   "query": "Consider MRO when obtaining marks for classes",
+   "regions": [
+    {
+     "path": "src/_pytest/mark/structures.py",
+     "start": 358,
+     "end": 363
+    },
+    {
+     "path": "src/_pytest/mark/structures.py",
+     "start": 391,
+     "end": 391
+    }
+   ]
+  },
+  {
+   "id": "pytest-dev__pytest-6202",
+   "repo": "pytest-dev/pytest",
+   "commit": "3a668ea6ff24b0c8f00498c3144c63bac561d925",
+   "query": "'.['  replaced with '[' in the headline shown of the test report",
+   "regions": [
+    {
+     "path": "src/_pytest/python.py",
+     "start": 288,
+     "end": 289
+    }
+   ]
+  },
+  {
+   "id": "pytest-dev__pytest-7205",
+   "repo": "pytest-dev/pytest",
+   "commit": "5e7f1ab4bf58e473e5d7f878eb2b499d7deabd29",
+   "query": "BytesWarning when using --setup-show with bytes parameter",
+   "regions": [
+    {
+     "path": "src/_pytest/setuponly.py",
+     "start": 1,
+     "end": 1
+    },
+    {
+     "path": "src/_pytest/setuponly.py",
+     "start": 69,
+     "end": 69
+    }
+   ]
+  },
+  {
+   "id": "pytest-dev__pytest-5787",
+   "repo": "pytest-dev/pytest",
+   "commit": "955e54221008aba577ecbaefa15679f6777d3bf8",
+   "query": "exception serialization should include chained exceptions",
+   "regions": [
+    {
+     "path": "src/_pytest/reports.py",
+     "start": 5,
+     "end": 5
+    },
+    {
+     "path": "src/_pytest/reports.py",
+     "start": 163,
+     "end": 202
+    },
+    {
+     "path": "src/_pytest/reports.py",
+     "start": 214,
+     "end": 262
+    },
+    {
+     "path": "src/_pytest/reports.py",
+     "start": 426,
+     "end": 426
+    }
+   ]
+  },
+  {
+   "id": "pytest-dev__pytest-7490",
+   "repo": "pytest-dev/pytest",
+   "commit": "7f7a36478abe7dd1fa993b115d22606aa0e35e88",
+   "query": "Pytest 6: Dynamically adding xfail marker in test no longer ignores failure",
+   "regions": [
+    {
+     "path": "src/_pytest/skipping.py",
+     "start": 234,
+     "end": 235
+    },
+    {
+     "path": "src/_pytest/skipping.py",
+     "start": 236,
+     "end": 236
+    },
+    {
+     "path": "src/_pytest/skipping.py",
+     "start": 238,
+     "end": 238
+    },
+    {
+     "path": "src/_pytest/skipping.py",
+     "start": 241,
+     "end": 244
+    },
+    {
+     "path": "src/_pytest/skipping.py",
+     "start": 253,
+     "end": 255
+    },
+    {
+     "path": "src/_pytest/skipping.py",
+     "start": 258,
+     "end": 258
+    }
+   ]
+  },
+  {
+   "id": "pytest-dev__pytest-7571",
+   "repo": "pytest-dev/pytest",
+   "commit": "422685d0bdc110547535036c1ff398b5e1c44145",
+   "query": "caplog fixture doesn't restore log level after test",
+   "regions": [
+    {
+     "path": "src/_pytest/logging.py",
+     "start": 347,
+     "end": 347
+    },
+    {
+     "path": "src/_pytest/logging.py",
+     "start": 355,
+     "end": 355
+    },
+    {
+     "path": "src/_pytest/logging.py",
+     "start": 436,
+     "end": 436
+    }
+   ]
+  },
+  {
+   "id": "scikit-learn__scikit-learn-25747",
+   "repo": "scikit-learn/scikit-learn",
+   "commit": "2c867b8f822eb7a684f0d5c4359e4426e1c9cfe0",
+   "query": "FeatureUnion not working when aggregating data and pandas transform output selected",
+   "regions": [
+    {
+     "path": "sklearn/utils/_set_output.py",
+     "start": 37,
+     "end": 37
+    },
+    {
+     "path": "sklearn/utils/_set_output.py",
+     "start": 58,
+     "end": 59
+    }
+   ]
+  },
+  {
+   "id": "scikit-learn__scikit-learn-11578",
+   "repo": "scikit-learn/scikit-learn",
+   "commit": "dd69361a0d9c6ccde0d2353b00b86e0e7541a3e3",
+   "query": "For probabilistic scorers, LogisticRegressionCV(multi_class='multinomial') uses OvR to calculate scores",
+   "regions": [
+    {
+     "path": "sklearn/linear_model/logistic.py",
+     "start": 925,
+     "end": 925
+    }
+   ]
+  },
+  {
+   "id": "scikit-learn__scikit-learn-13779",
+   "repo": "scikit-learn/scikit-learn",
+   "commit": "b34751b7ed02b2cfcc36037fb729d4360480a299",
+   "query": "Voting estimator will fail at fit if weights are passed and an estimator is None",
+   "regions": [
+    {
+     "path": "sklearn/ensemble/voting.py",
+     "start": 80,
+     "end": 80
+    }
+   ]
+  },
+  {
+   "id": "scikit-learn__scikit-learn-13135",
+   "repo": "scikit-learn/scikit-learn",
+   "commit": "a061ada48efccf0845acae17009553e01764452b",
+   "query": "KBinsDiscretizer: kmeans fails due to unsorted bin_edges",
+   "regions": [
+    {
+     "path": "sklearn/preprocessing/_discretization.py",
+     "start": 174,
+     "end": 174
+    }
+   ]
+  },
+  {
+   "id": "scikit-learn__scikit-learn-26194",
+   "repo": "scikit-learn/scikit-learn",
+   "commit": "e886ce4e1444c61b865e7839c9cff5464ee20ace",
+   "query": "Thresholds can exceed 1 in `roc_curve` while providing probability estimate",
+   "regions": [
+    {
+     "path": "sklearn/metrics/_ranking.py",
+     "start": 1019,
+     "end": 1019
+    },
+    {
+     "path": "sklearn/metrics/_ranking.py",
+     "start": 1022,
+     "end": 1022
+    },
+    {
+     "path": "sklearn/metrics/_ranking.py",
+     "start": 1038,
+     "end": 1038
+    },
+    {
+     "path": "sklearn/metrics/_ranking.py",
+     "start": 1059,
+     "end": 1059
+    },
+    {
+     "path": "sklearn/metrics/_ranking.py",
+     "start": 1086,
+     "end": 1086
+    }
+   ]
+  },
+  {
+   "id": "scikit-learn__scikit-learn-14496",
+   "repo": "scikit-learn/scikit-learn",
+   "commit": "d49a6f13af2f22228d430ac64ac2b518937800d0",
+   "query": "[BUG] Optics float min_samples NN instantiation",
+   "regions": [
+    {
+     "path": "sklearn/cluster/optics_.py",
+     "start": 47,
+     "end": 47
+    },
+    {
+     "path": "sklearn/cluster/optics_.py",
+     "start": 344,
+     "end": 344
+    },
+    {
+     "path": "sklearn/cluster/optics_.py",
+     "start": 440,
+     "end": 440
+    },
+    {
+     "path": "sklearn/cluster/optics_.py",
+     "start": 585,
+     "end": 585
+    },
+    {
+     "path": "sklearn/cluster/optics_.py",
+     "start": 622,
+     "end": 622
+    },
+    {
+     "path": "sklearn/cluster/optics_.py",
+     "start": 627,
+     "end": 627
+    },
+    {
+     "path": "sklearn/cluster/optics_.py",
+     "start": 756,
+     "end": 756
+    },
+    {
+     "path": "sklearn/cluster/optics_.py",
+     "start": 759,
+     "end": 760
+    },
+    {
+     "path": "sklearn/cluster/optics_.py",
+     "start": 762,
+     "end": 765
+    }
+   ]
+  },
+  {
+   "id": "scikit-learn__scikit-learn-14629",
+   "repo": "scikit-learn/scikit-learn",
+   "commit": "4aded39b5663d943f6a4809abacfa9cae3d7fb6a",
+   "query": "AttributeError with cross_val_predict(method='predict_proba') when using MultiOuputClassifier",
+   "regions": [
+    {
+     "path": "sklearn/multioutput.py",
+     "start": 327,
+     "end": 327
+    },
+    {
+     "path": "sklearn/multioutput.py",
+     "start": 423,
+     "end": 423
+    }
+   ]
+  },
+  {
+   "id": "scikit-learn__scikit-learn-14053",
+   "repo": "scikit-learn/scikit-learn",
+   "commit": "6ab8c86c383dd847a1be7103ad115f174fe23ffd",
+   "query": "IndexError: list index out of range in export_text when the tree only has one feature",
+   "regions": [
+    {
+     "path": "sklearn/tree/export.py",
+     "start": 893,
+     "end": 893
+    }
+   ]
+  },
+  {
+   "id": "scikit-learn__scikit-learn-14894",
+   "repo": "scikit-learn/scikit-learn",
+   "commit": "fdbaa58acbead5a254f2e6d597dc1ab3b947f4c6",
+   "query": "ZeroDivisionError in _sparse_fit for SVM with empty support_vectors_",
+   "regions": [
+    {
+     "path": "sklearn/svm/base.py",
+     "start": 290,
+     "end": 294
+    }
+   ]
+  },
+  {
+   "id": "scikit-learn__scikit-learn-25931",
+   "repo": "scikit-learn/scikit-learn",
+   "commit": "e3d1f9ac39e4bf0f31430e779acc50fb05fe1b64",
+   "query": "X does not have valid feature names, but IsolationForest was fitted with feature names",
+   "regions": [
+    {
+     "path": "sklearn/ensemble/_iforest.py",
+     "start": 347,
+     "end": 348
+    },
+    {
+     "path": "sklearn/ensemble/_iforest.py",
+     "start": 431,
+     "end": 434
+    },
+    {
+     "path": "sklearn/ensemble/_iforest.py",
+     "start": 438,
+     "end": 439
+    }
+   ]
+  },
+  {
+   "id": "scikit-learn__scikit-learn-13142",
+   "repo": "scikit-learn/scikit-learn",
+   "commit": "1c8668b0a021832386470ddf740d834e02c66f69",
+   "query": "GaussianMixture predict and fit_predict disagree when n_init>1",
+   "regions": [
+    {
+     "path": "sklearn/mixture/base.py",
+     "start": 260,
+     "end": 264
+    },
+    {
+     "path": "sklearn/mixture/base.py",
+     "start": 275,
+     "end": 275
+    }
+   ]
+  },
+  {
+   "id": "scikit-learn__scikit-learn-14710",
+   "repo": "scikit-learn/scikit-learn",
+   "commit": "4b6273b87442a4437d8b3873ea3022ae163f4fdf",
+   "query": "HistGradientBoostingClassifier does not work with string target when early stopping turned on",
+   "regions": [
+    {
+     "path": "sklearn/ensemble/_hist_gradient_boosting/gradient_boosting.py",
+     "start": 428,
+     "end": 428
+    },
+    {
+     "path": "sklearn/ensemble/_hist_gradient_boosting/gradient_boosting.py",
+     "start": 433,
+     "end": 433
+    }
+   ]
+  },
+  {
+   "id": "sphinx-doc__sphinx-9230",
+   "repo": "sphinx-doc/sphinx",
+   "commit": "567ff22716ac258b9edd2c1711d766b440ac0b11",
+   "query": "Doc rendering is incorrect when :param has datatype dict(str,str)",
+   "regions": [
+    {
+     "path": "sphinx/util/docfields.py",
+     "start": 301,
+     "end": 301
+    }
+   ]
+  },
+  {
+   "id": "sphinx-doc__sphinx-8056",
+   "repo": "sphinx-doc/sphinx",
+   "commit": "e188d56ed1248dead58f3f8018c0e9a3f99193f7",
+   "query": "Render error when combining multiple input parameters in docstring",
+   "regions": [
+    {
+     "path": "sphinx/ext/napoleon/docstring.py",
+     "start": 269,
+     "end": 270
+    },
+    {
+     "path": "sphinx/ext/napoleon/docstring.py",
+     "start": 275,
+     "end": 275
+    },
+    {
+     "path": "sphinx/ext/napoleon/docstring.py",
+     "start": 684,
+     "end": 684
+    },
+    {
+     "path": "sphinx/ext/napoleon/docstring.py",
+     "start": 685,
+     "end": 685
+    },
+    {
+     "path": "sphinx/ext/napoleon/docstring.py",
+     "start": 687,
+     "end": 687
+    }
+   ]
+  },
+  {
+   "id": "sphinx-doc__sphinx-8595",
+   "repo": "sphinx-doc/sphinx",
+   "commit": "b19bce971e82f2497d67fdacdeca8db08ae0ba56",
+   "query": "autodoc: empty __all__ attribute is ignored",
+   "regions": [
+    {
+     "path": "sphinx/ext/autodoc/__init__.py",
+     "start": 1077,
+     "end": 1077
+    }
+   ]
+  },
+  {
+   "id": "sphinx-doc__sphinx-10323",
+   "repo": "sphinx-doc/sphinx",
+   "commit": "31eba1a76dd485dc633cae48227b46879eda5df4",
+   "query": "Use of literalinclude prepend results in incorrect indent formatting for code eamples",
+   "regions": [
+    {
+     "path": "sphinx/directives/code.py",
+     "start": 226,
+     "end": 226
+    },
+    {
+     "path": "sphinx/directives/code.py",
+     "start": 228,
+     "end": 229
+    }
+   ]
+  },
+  {
+   "id": "sphinx-doc__sphinx-11445",
+   "repo": "sphinx-doc/sphinx",
+   "commit": "71db08c05197545944949d5aa76cd340e7143627",
+   "query": "Using rst_prolog removes top level headings containing a domain directive",
+   "regions": [
+    {
+     "path": "sphinx/util/rst.py",
+     "start": 12,
+     "end": 12
+    },
+    {
+     "path": "sphinx/util/rst.py",
+     "start": 15,
+     "end": 15
+    },
+    {
+     "path": "sphinx/util/rst.py",
+     "start": 20,
+     "end": 25
+    },
+    {
+     "path": "sphinx/util/rst.py",
+     "start": 28,
+     "end": 28
+    },
+    {
+     "path": "sphinx/util/rst.py",
+     "start": 83,
+     "end": 83
+    },
+    {
+     "path": "sphinx/util/rst.py",
+     "start": 93,
+     "end": 93
+    }
+   ]
+  },
+  {
+   "id": "sphinx-doc__sphinx-8621",
+   "repo": "sphinx-doc/sphinx",
+   "commit": "21698c14461d27933864d73e6fba568a154e83b3",
+   "query": "kbd role produces incorrect HTML when compound-key separators (-, + or ^) are used as keystrokes",
+   "regions": [
+    {
+     "path": "sphinx/builders/html/transforms.py",
+     "start": 40,
+     "end": 40
+    }
+   ]
+  },
+  {
+   "id": "sphinx-doc__sphinx-7454",
+   "repo": "sphinx-doc/sphinx",
+   "commit": "aca3f825f2e4a8817190f3c885a242a285aa0dba",
+   "query": "Inconsistent handling of None by `autodoc_typehints`",
+   "regions": [
+    {
+     "path": "sphinx/domains/python.py",
+     "start": 73,
+     "end": 73
+    },
+    {
+     "path": "sphinx/domains/python.py",
+     "start": 75,
+     "end": 75
+    }
+   ]
+  },
+  {
+   "id": "sphinx-doc__sphinx-9320",
+   "repo": "sphinx-doc/sphinx",
+   "commit": "e05cef574b8f23ab1b57f57e7da6dee509a4e230",
+   "query": "`sphinx-quickstart` with existing conf.py doesn't exit easily",
+   "regions": [
+    {
+     "path": "sphinx/cmd/quickstart.py",
+     "start": 97,
+     "end": 97
+    },
+    {
+     "path": "sphinx/cmd/quickstart.py",
+     "start": 226,
+     "end": 226
+    }
+   ]
+  },
+  {
+   "id": "sphinx-doc__sphinx-10673",
+   "repo": "sphinx-doc/sphinx",
+   "commit": "f35d2a6cc726f97d0e859ca7a0e1729f7da8a6c8",
+   "query": "toctree contains reference to nonexisting document 'genindex', 'modindex', 'search'",
+   "regions": [
+    {
+     "path": "sphinx/directives/other.py",
+     "start": 79,
+     "end": 79
+    },
+    {
+     "path": "sphinx/directives/other.py",
+     "start": 83,
+     "end": 83
+    },
+    {
+     "path": "sphinx/directives/other.py",
+     "start": 97,
+     "end": 97
+    },
+    {
+     "path": "sphinx/directives/other.py",
+     "start": 121,
+     "end": 121
+    },
+    {
+     "path": "sphinx/environment/adapters/toctree.py",
+     "start": 3,
+     "end": 3
+    },
+    {
+     "path": "sphinx/environment/adapters/toctree.py",
+     "start": 56,
+     "end": 56
+    },
+    {
+     "path": "sphinx/environment/adapters/toctree.py",
+     "start": 141,
+     "end": 141
+    },
+    {
+     "path": "sphinx/environment/collectors/toctree.py",
+     "start": 203,
+     "end": 203
+    },
+    {
+     "path": "sphinx/environment/collectors/toctree.py",
+     "start": 249,
+     "end": 249
+    },
+    {
+     "path": "sphinx/environment/collectors/toctree.py",
+     "start": 261,
+     "end": 261
+    }
+   ]
+  },
+  {
+   "id": "sphinx-doc__sphinx-7985",
+   "repo": "sphinx-doc/sphinx",
+   "commit": "f30284ef926ebaf04b176f21b421e2dffc679792",
+   "query": "linkcheck could also check local (internal) links",
+   "regions": [
+    {
+     "path": "sphinx/builders/linkcheck.py",
+     "start": 37,
+     "end": 37
+    },
+    {
+     "path": "sphinx/builders/linkcheck.py",
+     "start": 213,
+     "end": 213
+    },
+    {
+     "path": "sphinx/builders/linkcheck.py",
+     "start": 216,
+     "end": 216
+    }
+   ]
+  },
+  {
+   "id": "sphinx-doc__sphinx-9258",
+   "repo": "sphinx-doc/sphinx",
+   "commit": "06107f838c28ab6ca6bfc2cc208e15997fcb2146",
+   "query": "[RFE] Support union types specification using | (vertical bar/pipe)",
+   "regions": [
+    {
+     "path": "sphinx/domains/python.py",
+     "start": 307,
+     "end": 307
+    }
+   ]
+  },
+  {
+   "id": "sphinx-doc__sphinx-8269",
+   "repo": "sphinx-doc/sphinx",
+   "commit": "1e2ccd8f0eca0870cf6f8fce6934e2da8eba9b72",
+   "query": "Linkcheck should report HTTP errors instead of Anchor not found",
+   "regions": [
+    {
+     "path": "sphinx/builders/linkcheck.py",
+     "start": 168,
+     "end": 168
+    }
+   ]
+  },
+  {
+   "id": "sympy__sympy-18211",
+   "repo": "sympy/sympy",
+   "commit": "b4f1aa3540fe68d078d76e78ba59d022dd6df39f",
+   "query": "`solveset` raises `NotImplementedError` instead of returning `ConditionSet`",
+   "regions": [
+    {
+     "path": "sympy/core/relational.py",
+     "start": 391,
+     "end": 391
+    },
+    {
+     "path": "sympy/core/relational.py",
+     "start": 395,
+     "end": 395
+    }
+   ]
+  },
+  {
+   "id": "sympy__sympy-13031",
+   "repo": "sympy/sympy",
+   "commit": "2dfa7457f20ee187fbb09b5b6a1631da4458388c",
+   "query": "Behavior of Matrix hstack and vstack changed in sympy 1.1",
+   "regions": [
+    {
+     "path": "sympy/matrices/sparse.py",
+     "start": 988,
+     "end": 989
+    },
+    {
+     "path": "sympy/matrices/sparse.py",
+     "start": 1194,
+     "end": 1195
+    }
+   ]
+  },
+  {
+   "id": "sympy__sympy-13877",
+   "repo": "sympy/sympy",
+   "commit": "1659712001810f5fc563a443949f8e3bb38af4bd",
+   "query": "Matrix determinant raises Invalid NaN comparison with particular symbolic entries",
+   "regions": [
+    {
+     "path": "sympy/matrices/matrices.py",
+     "start": 7,
+     "end": 7
+    },
+    {
+     "path": "sympy/matrices/matrices.py",
+     "start": 23,
+     "end": 24
+    },
+    {
+     "path": "sympy/matrices/matrices.py",
+     "start": 40,
+     "end": 40
+    },
+    {
+     "path": "sympy/matrices/matrices.py",
+     "start": 176,
+     "end": 183
+    },
+    {
+     "path": "sympy/matrices/matrices.py",
+     "start": 193,
+     "end": 194
+    },
+    {
+     "path": "sympy/utilities/randtest.py",
+     "start": 16,
+     "end": 16
+    },
+    {
+     "path": "sympy/utilities/randtest.py",
+     "start": 21,
+     "end": 21
+    },
+    {
+     "path": "sympy/utilities/randtest.py",
+     "start": 26,
+     "end": 26
+    }
+   ]
+  },
+  {
+   "id": "sympy__sympy-15875",
+   "repo": "sympy/sympy",
+   "commit": "b506169ad727ee39cb3d60c8b3ff5e315d443d8e",
+   "query": "is_zero is incorrect on complex integer",
+   "regions": [
+    {
+     "path": "sympy/core/add.py",
+     "start": 557,
+     "end": 557
+    }
+   ]
+  },
+  {
+   "id": "sympy__sympy-16792",
+   "repo": "sympy/sympy",
+   "commit": "09786a173e7a0a488f46dd6000177c23e5d24eed",
+   "query": "autowrap with cython backend fails when array arguments do not appear in wrapped expr",
+   "regions": [
+    {
+     "path": "sympy/utilities/codegen.py",
+     "start": 697,
+     "end": 697
+    },
+    {
+     "path": "sympy/utilities/codegen.py",
+     "start": 706,
+     "end": 706
+    },
+    {
+     "path": "sympy/utilities/codegen.py",
+     "start": 708,
+     "end": 710
+    },
+    {
+     "path": "sympy/utilities/codegen.py",
+     "start": 742,
+     "end": 742
+    }
+   ]
+  },
+  {
+   "id": "sympy__sympy-19346",
+   "repo": "sympy/sympy",
+   "commit": "94fb720696f5f5d12bad8bc813699fd696afd2fb",
+   "query": "srepr not printing dict and set properly",
+   "regions": [
+    {
+     "path": "sympy/printing/repr.py",
+     "start": 146,
+     "end": 146
+    }
+   ]
+  },
+  {
+   "id": "sympy__sympy-12096",
+   "repo": "sympy/sympy",
+   "commit": "d7c3045115693e887bcd03599b7ca4650ac5f2cb",
+   "query": "evalf does not call _imp_ recursively",
+   "regions": [
+    {
+     "path": "sympy/core/function.py",
+     "start": 510,
+     "end": 510
+    }
+   ]
+  },
+  {
+   "id": "sympy__sympy-21847",
+   "repo": "sympy/sympy",
+   "commit": "d9b18c518d64d0ebe8e35a98c2fb519938b9b151",
+   "query": "itermonomials returns incorrect monomials when using min_degrees argument",
+   "regions": [
+    {
+     "path": "sympy/polys/monomials.py",
+     "start": 130,
+     "end": 130
+    },
+    {
+     "path": "sympy/polys/monomials.py",
+     "start": 142,
+     "end": 142
+    }
+   ]
+  },
+  {
+   "id": "sympy__sympy-20428",
+   "repo": "sympy/sympy",
+   "commit": "c0e85160406f9bf2bcaa2992138587668a1cd0bc",
+   "query": "Result from clear_denoms() prints like zero poly but behaves wierdly (due to unstripped DMP)",
+   "regions": [
+    {
+     "path": "sympy/polys/domains/expressiondomain.py",
+     "start": 123,
+     "end": 123
+    }
+   ]
+  },
+  {
+   "id": "sympy__sympy-18698",
+   "repo": "sympy/sympy",
+   "commit": "3dff1b98a78f28c953ae2140b69356b8391e399c",
+   "query": "sqf and sqf_list output is not consistant",
+   "regions": [
+    {
+     "path": "sympy/polys/polytools.py",
+     "start": 5,
+     "end": 5
+    },
+    {
+     "path": "sympy/polys/polytools.py",
+     "start": 5908,
+     "end": 5911
+    },
+    {
+     "path": "sympy/polys/polytools.py",
+     "start": 5951,
+     "end": 5951
+    }
+   ]
+  },
+  {
+   "id": "sympy__sympy-16886",
+   "repo": "sympy/sympy",
+   "commit": "c50643a49811e9fe2f4851adff4313ad46f7325e",
+   "query": "Morse encoding for \"1\" is not correct",
+   "regions": [
+    {
+     "path": "sympy/crypto/crypto.py",
+     "start": 1523,
+     "end": 1523
+    }
+   ]
+  },
+  {
+   "id": "sympy__sympy-20590",
+   "repo": "sympy/sympy",
+   "commit": "cffd4e0f86fefd4802349a9f9b19ed70934ea354",
+   "query": "Symbol instances have __dict__ since 1.7?",
+   "regions": [
+    {
+     "path": "sympy/core/_print_helpers.py",
+     "start": 19,
+     "end": 19
+    }
+   ]
+  }
+ ]
+}

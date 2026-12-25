@@ -44,10 +44,10 @@ const sha256 = (text: string | Buffer) => createHash("sha256").update(text).dige
  * Loads one split's queries as registry-shaped rows: section@1 is `regionHit1`,
  * file@1 is `fileHit1`, and the stratum is the phrasing style or `negative`.
  */
-export function loadDocsQueries(setsDir: string, workDir: string, split: Split): DocsQuery[] {
+export function loadDocsQueries(setsDir: string, workDir: string, split: Split, only?: readonly DocsCorpus[]): DocsQuery[] {
   const out: DocsQuery[] = [];
   for (const [corpus, { split: corpusSplit, root: rel }] of Object.entries(DOCS_CORPORA)) {
-    if (corpusSplit !== split) continue;
+    if (corpusSplit !== split || (only && !only.includes(corpus as DocsCorpus))) continue;
     const file = path.join(setsDir, corpus + ".json");
     if (!existsSync(file)) throw new Error("Missing docs query set: " + file);
     const set: LabelledSet = JSON.parse(readFileSync(file, "utf8"));

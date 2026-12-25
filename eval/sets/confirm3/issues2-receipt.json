@@ -1,0 +1,109 @@
+{
+  "confirmDigest": "d6d8dc475df1cf3d80b95400fa14dd787bfaf73be78b52431638c75f4a762dbf",
+  "registryDigest": "d6d8dc475df1cf3d80b95400fa14dd787bfaf73be78b52431638c75f4a762dbf",
+  "designId": "default,lf,sel,sel-jev",
+  "designDigest": "e20d4e43635d53e279925cc46769ade950ee2542b5a1117d4a04cb7e509b2feb",
+  "version": "0.3.0",
+  "models": [
+    "gemini-decision-2",
+    "jev-1.14.0"
+  ],
+  "repeats": 1,
+  "status": "completed",
+  "startedAt": "2026-12-25T03:59:04.359Z",
+  "completedAt": "2026-12-25T04:01:24.789Z",
+  "summary": {
+    "default": {
+      "fileHit1": {
+        "hits": 84,
+        "total": 112,
+        "rate": 0.75
+      },
+      "regionHit1": {
+        "hits": 48,
+        "total": 112,
+        "rate": 0.42857142857142855
+      },
+      "regionHit3": {
+        "hits": 59,
+        "total": 112,
+        "rate": 0.5267857142857143
+      },
+      "falseAbsence": {
+        "hits": 4,
+        "total": 112,
+        "rate": 0.03571428571428571
+      },
+      "meanCostUsd": 0.0005697916964285714
+    },
+    "lf": {
+      "fileHit1": {
+        "hits": 86,
+        "total": 112,
+        "rate": 0.7678571428571429
+      },
+      "regionHit1": {
+        "hits": 61,
+        "total": 112,
+        "rate": 0.5446428571428571
+      },
+      "regionHit3": {
+        "hits": 70,
+        "total": 112,
+        "rate": 0.625
+      },
+      "falseAbsence": {
+        "hits": 4,
+        "total": 112,
+        "rate": 0.03571428571428571
+      },
+      "meanCostUsd": 0.0008256827678571429
+    },
+    "sel": {
+      "fileHit1": {
+        "hits": 87,
+        "total": 112,
+        "rate": 0.7767857142857143
+      },
+      "regionHit1": {
+        "hits": 60,
+        "total": 112,
+        "rate": 0.5357142857142857
+      },
+      "regionHit3": {
+        "hits": 69,
+        "total": 112,
+        "rate": 0.6160714285714286
+      },
+      "falseAbsence": {
+        "hits": 4,
+        "total": 112,
+        "rate": 0.03571428571428571
+      },
+      "meanCostUsd": 0.0007553506249999998
+    },
+    "sel-jev": {
+      "fileHit1": {
+        "hits": 86,
+        "total": 112,
+        "rate": 0.7678571428571429
+      },
+      "regionHit1": {
+        "hits": 57,
+        "total": 112,
+        "rate": 0.5089285714285714
+      },
+      "regionHit3": {
+        "hits": 69,
+        "total": 112,
+        "rate": 0.6160714285714286
+      },
+      "falseAbsence": {
+        "hits": 4,
+        "total": 112,
+        "rate": 0.03571428571428571
+      },
+      "meanCostUsd": 0.0006995173749999999
+    }
+  }
+}
