@@ -464,6 +464,7 @@ export async function collectJudgmentTable(
         for (const group of groups.values()) {
           const first = group[0]!;
           const { phase, applied, evidence } = first.state;
+          if (phase === "skim") throw new Error("The judgment table does not cover second looks");
           const whole = phase === "map" || first.request.state.cacheablePrefix;
           const capacity = whole ? Number.MAX_SAFE_INTEGER :
             phase === "route" ? regime.routeSize : regime.verdictSize;

@@ -25,6 +25,8 @@ Every returned location is a real file and line span in the tree. Provider error
 
 ## Measured performance
 
+**v0.3.0 default (`dcs-u20-f2r6-look-widej6`)** adds a second look inside the best files when the first verdict is unconvincing. On 112 unseen GitHub issues (sealed, one look) it raised region@1 from 48 to 60 (`13W/1L`, two-sided p = 0.002) and file@1 from 84 to 87 over v0.2.0, at $0.00076 instead of $0.00057 per query. Vague issue titles trigger it about half the time; on ordinary development queries cost rises 3% on code and falls 2% on docs. `--design dcs-u20-f2r6-shared-widej6` keeps the cheaper v0.2.0 behavior. Latency of the second look is not yet measured.
+
 **v0.2.0 default (`dcs-u20-f2r6-shared-widej6`) vs v0.1.0 (`dcs-u20-f2r4-widej6`).** Answers are live decision-model calls; warm p50 is modeled as in Batch 3 (CLI start + measured warm local work + API latency fitted from the live calls). The confirmation sets were sealed, built after the design was chosen, and run once ([eval/LEDGER.md](eval/LEDGER.md), Frontier 2–4).
 
 | Set | Version | Region/section@1 | File@1 | Absence / False Abs | $/query | Warm p50 |

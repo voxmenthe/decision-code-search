@@ -12,7 +12,7 @@ import type {
   Answer, JudgePort, JudgeRequest, ModelPin, Question, RequestReceipt, StateUnit,
 } from "./judge.ts";
 import {
-  DEFAULT_REGION_SHAPE, definitionMap, formatCompactFileCard, formatDefinitionMapCard, formatProseCard,
+  DEFAULT_REGION_SHAPE, definitionMap, formatCompactFileCard, formatPassage, formatDefinitionMapCard, formatProseCard,
   formatRegionCard, formatStaticFileCard, selectCandidateRegions, sourceText, type LocalEvidence, type LocalizedRegion, type RankedFileScore,
 } from "./representations.ts";
 import type { ShortlistChannel } from "./shortlist.ts";
@@ -57,6 +57,19 @@ export interface DesignConfig {
     maxFiles: number;
     maxRegions?: number;
     cacheablePrefix?: boolean;
+    /** Skips the second verdict when no newly routed file reaches this menu probability. */
+    verdictFloor?: number;
+  };
+  /**
+   * Second look inside the best files when the best verdict is present but unconvincing: skim passages of
+   * their unjudged regions with one comparative question, then judge the picks in full.
+   */
+  secondLook?: {
+    triggerBelow: number; model: ModelPin; topFiles: number; maxSkim: number; maxRegions: number; chars: number;
+    /** Judge no pick when the skim's best share is below this: a diffuse menu found nothing. */
+    minShare: number;
+    /** Judge only picks with at least this share. */
+    pickFloor: number;
   };
   /** Prose handling: heading sections as regions and cards; `auto` judges docs as docs when the root is mostly prose. */
   docs?: { sections?: boolean; mode?: "auto" | "off" };
@@ -119,6 +132,8 @@ interface Context {
   existence?: number;
   yesnoMax?: number;
   escalated: boolean;
+  /** The second look has started; it runs at most once. */
+  looked?: boolean;
   /** The search root is a documentation corpus: judge answers to the question, not implementations. */
   docs: boolean;
 }
@@ -126,6 +141,7 @@ interface Context {
 export type PolicyState = Context & (
   | { phase: "route" }
   | { phase: "verdict"; regions: LocalizedRegion[] }
+  | { phase: "skim"; regions: LocalizedRegion[] }
   | { phase: "map"; definitions: (Pick<Chunk, "path" | "start" | "end"> & { signature: string })[] }
 );
 
@@ -161,7 +177,8 @@ function ask(
     id: "existence", kind: "yes",
     instructions: "Does any unit shown directly answer the query?",
   }];
-  const stage = !state.escalated ? state.phase : state.phase === "verdict" ? "escalate-verdict" : "escalate";
+  const stage = state.looked ? (state.phase === "skim" ? "skim" : "second-verdict")
+    : !state.escalated ? state.phase : state.phase === "verdict" ? "escalate-verdict" : "escalate";
   const prefix = cacheablePrefix ? { cacheablePrefix, cacheKey: state.evidence.repoCacheKey } : {};
   const request = { stage, model, state: { query: state.query, ...(task && { task }), units, ...prefix }, questions };
   return { kind: "ask", stage, request, state };
@@ -243,7 +260,7 @@ function routeFiles(ctx: Context, route: Route): PolicyStep {
 }
 
 function verdict(ctx: Context, files: RankedFile[]): PolicyStep {
-  const { design, query, evidence } = ctx;
+  const { design, evidence } = ctx;
   const config = design.verdict;
   if (!config) throw new Error("Two-stage design requires a verdict");
   const maxRegions = (ctx.escalated ? design.escalation?.maxRegions : undefined) ?? config.maxRegions;
@@ -257,7 +274,37 @@ function verdict(ctx: Context, files: RankedFile[]): PolicyStep {
   const regions = selectCandidateRegions(evidence.corpus, files, evidence, {
     topFiles, maxRegions: maxRegions + judged.size, shape, prose: design.docs?.sections,
   }).filter((r) => !judged.has(chunkId(r))).slice(0, maxRegions);
-  if (!regions.length) return finish(ctx);
+  return regions.length ? judgeRegions(ctx, regions) : finish(ctx);
+}
+
+/** Skims the unjudged regions of the best-judged files. */
+function secondLook(ctx: Context, look: NonNullable<DesignConfig["secondLook"]>): PolicyStep {
+  const { evidence, query } = ctx;
+  const next: Context = { ...ctx, looked: true };
+  const byPath = new Map(ctx.files.map((f) => [f.path, f]));
+  const paths = [...new Set([...ctx.candidates].sort((a, b) => b.score - a.score).map((c) => c.path))];
+  const files = paths.slice(0, look.topFiles).map((path) => byPath.get(path) ?? { path, score: 0, route: 0, probability: 0 });
+  const judged = (r: LocalizedRegion) => ctx.candidates.some((c) =>
+    c.path === r.path && Math.min(c.end, r.end) - Math.max(c.start, r.start) + 1 > (r.end - r.start + 1) / 2);
+  const regions = selectCandidateRegions(evidence.corpus, files, evidence, {
+    topFiles: look.topFiles, maxRegions: look.maxSkim + ctx.candidates.length, prose: ctx.design.docs?.sections,
+  }).filter((r) => files.some((f) => f.path === r.path) && !judged(r)).slice(0, look.maxSkim);
+  if (regions.length <= look.maxRegions) return regions.length ? judgeRegions(next, regions) : finish(next);
+  const named = [...new Set(regions.map((r) => r.path))];
+  const tag = (path: string) => String.fromCharCode(65 + named.indexOf(path));
+  const units = regions.map((region, i) => ({
+    key: `u${i}`, unitId: chunkId(region),
+    text: `${tag(region.path)}${region.start}: ${formatPassage(evidence.corpus.byPath.get(region.path)!, query, region, look.chars)}`,
+  }));
+  return ask({ ...next, phase: "skim", regions }, look.model, units, [{
+    id: "skim", kind: "choice", instructions: `Which unit most likely ${ctx.docs ? DOCS_GOAL : "contains the code that answers the query"}?`,
+    options: units.map(({ key }) => ({ key, text: key })),
+  }], undefined, undefined, `Units are passages led by file letter and line number. ${named.map((p) => `${tag(p)} = ${p}`).join(", ")}.`);
+}
+
+function judgeRegions(ctx: Context, regions: LocalizedRegion[]): PolicyStep {
+  const { design, query, evidence } = ctx;
+  const config = design.verdict!;
   const rubric = ctx.docs ? DOCS_RUBRIC : wantsUsages(query) ? USAGES : rubricFor(ctx.applied ?? "implementation");
   const levels = [
     "Unrelated behavior.", `${rubric.adjacent}.`,
@@ -357,6 +404,9 @@ function finish(ctx: Context): PolicyStep {
     };
     return extra.strategy === "one-shot-map" ? askMap(wide, route) : routeFiles(wide, route);
   }
+  const look = design.secondLook;
+  if (look && !ctx.looked && verdictDirect >= scoring.absenceBelow && verdictDirect < look.triggerBelow)
+    return secondLook(ctx, look);
   const signal = { verdictDirect, yesnoMax, existence }[scoring.absenceSignal];
   if (signal === undefined && candidates.length)
     throw new Error(`Design lacks ${scoring.absenceSignal} evidence`);
@@ -472,6 +522,8 @@ export function advancePolicy(
     ctx.files = ctx.escalated ? mergeFiles(ctx.files, files) : files;
     if (request.questions.some(q => q.id.startsWith("route:")))
       ctx.yesnoMax = Math.max(ctx.yesnoMax ?? 0, ...files.map((f) => f.route));
+    const floor = ctx.escalated ? ctx.design.escalation?.verdictFloor ?? 0 : 0;
+    if (files.every((f) => f.probability < floor)) return finish(ctx);
     return verdict(ctx, ctx.files);
   }
   if (state.phase === "map") {
@@ -492,6 +544,15 @@ export function advancePolicy(
     ctx.files = mergeFiles(ctx.files, files);
     ctx.candidates = mapped;
     return finish(ctx);
+  }
+
+  if (state.phase === "skim") {
+    const pick = answers.get("skim");
+    if (pick?.kind !== "choice") throw new Error("Missing skim answer");
+    const look = ctx.design.secondLook!;
+    const ranked = state.regions.map((region, i) => ({ region, p: pick.p[`u${i}`]! })).sort((a, b) => b.p - a.p);
+    if (ranked[0]!.p < look.minShare) return finish(ctx);
+    return judgeRegions(ctx, ranked.slice(0, look.maxRegions).filter(({ p }) => p >= look.pickFloor).map(({ region }) => region));
   }
 
   const judged = state.regions.map((region) => {
@@ -575,14 +636,27 @@ const v010Design = {
   },
 } as const satisfies DesignConfig;
 
-// Default since v0.2.0: v0.1.0 with a top-2/6-region verdict, and route and verdict instructions
+// v0.2.0 default, kept for comparison: v0.1.0 with a top-2/6-region verdict, and route and verdict instructions
 // stated once per request instead of in every question. Selected on dev and confirmed on fresh
 // code and docs sets (eval/LEDGER.md, Frontier 2-4).
-const defaultDesign = {
+const v020Design = {
   ...v010Design,
   id: "dcs-u20-f2r6-shared-widej6",
   route: { ...v010Design.route, questionText: "shared" },
   verdict: { ...v010Design.verdict, maxRegions: 6, questionText: "shared" },
+} as const satisfies DesignConfig;
+
+// Default since v0.3.0: v0.2.0 plus a second look inside the best files when the best verdict is
+// unconvincing, and no second verdict when a wide search finds no plausible file. Confirmed on 112
+// unseen issues (eval/LEDGER.md, Drex 2-6).
+const defaultDesign = {
+  ...v020Design,
+  id: "dcs-u20-f2r6-look-widej6",
+  escalation: { ...v020Design.escalation, verdictFloor: 0.3 },
+  secondLook: {
+    triggerBelow: 0.6, model: "gemini-decision-2", topFiles: 2, maxSkim: 48, maxRegions: 4, chars: 200,
+    minShare: 0.25, pickFloor: 0.05,
+  },
 } as const satisfies DesignConfig;
 
 const highAccuracyDesign = {
@@ -624,6 +698,7 @@ const oneShot = {
 export const PRESET_DESIGNS = {
   default: defaultDesign,
   [defaultDesign.id]: defaultDesign,
+  [v020Design.id]: v020Design,
   [v010Design.id]: v010Design,
   "high-accuracy": highAccuracyDesign,
   [highAccuracyDesign.id]: highAccuracyDesign,

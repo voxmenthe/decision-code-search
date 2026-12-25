@@ -212,6 +212,22 @@ export function formatProseCard(file: IndexedFile, query: string, maxChars = 230
   return `${file.path}: ${title} — ${lead.slice(0, 90)} | ${heads.join("; ")}`.slice(0, maxChars);
 }
 
+/** A span's owner and the few lines sharing the most query terms: enough to pick it, not to judge it. */
+export function formatPassage(file: IndexedFile, query: string, span: Span, maxChars: number): string {
+  const terms = new Set(tokenize(query));
+  const lines = sourceLines(file);
+  const owner = file.symbols.findLast((s) => s.line <= span.end && (s.end ?? file.lines) >= span.start);
+  const scored: { at: number; hits: number }[] = [];
+  for (let at = span.start; at <= Math.min(span.end, lines.length); at++) {
+    const text = lines[at - 1]!.trim();
+    if (text.length < 4 || at === owner?.line) continue;
+    scored.push({ at, hits: new Set(tokenize(text).filter((t) => terms.has(t))).size });
+  }
+  const picked = scored.sort((x, y) => y.hits - x.hits || x.at - y.at).slice(0, 3).sort((x, y) => x.at - y.at);
+  const head = owner ? `${owner.owner ? owner.owner + "." : ""}${owner.name}: ` : "";
+  return (head + picked.map(({ at }) => lines[at - 1]!.trim().slice(0, 110)).join(" | ")).slice(0, maxChars);
+}
+
 export function formatRegionCard(corpus: Corpus, span: Chunk, prose = false): string {
   const file = corpus.byPath.get(span.path);
   if (!file) throw new Error(`Unknown region: ${chunkId(span)}`);

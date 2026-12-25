@@ -1,4 +1,4 @@
-import { expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
 import { indexFileText } from "../src/corpus/cards.ts";
 import { computeInbound } from "../src/corpus/inbound.ts";
 import { buildLexicalIndex, retrieve } from "../src/corpus/retrieve.ts";
@@ -515,4 +515,66 @@ it("judges a mostly-prose root as docs: docs rubric and prose cards", async () =
   expect(requests[0]!.state.units[0]!.text).toMatch(/^guide\/cache\.md: Caching — /);
   expect(requests[1]!.questions[0]!.kind === "score" && requests[1]!.questions[0]!.levels[3]).toContain("directly answers the question");
   expect(requests[1]!.state.units[0]!.text).toContain("Section: Caching > Memory cache");
+});
+
+describe("second look and escalation floor", () => {
+  // One long file whose answer shares few query terms, so the first verdict never sees it.
+  const body = (line: string) => Array.from({ length: 40 }, (_, i) => `    ${line} + ${i}\n`).join("");
+  const filler = Array.from({ length: 14 }, (_, i) => `def retry_delay_case_${i}(attempt):\n${body("retry_delay = attempt")}`).join("\n");
+  const sources = { "timers.py": `${filler}\ndef answer(attempt):\n${body("wait = 2 ** attempt  # delay")}` };
+  const look: DesignConfig = { ...presetDesign("default"), id: "t", shortlist: { channel: "lexical", k: 20 } };
+  // `shares` are the skim's shares for the answer and then for other units.
+  const run = async (first: number, config = look, shares = [0.9, 0.06, 0.04]) => {
+    const { judge, requests } = stub((q, req) => {
+      const at = req.state.units.findIndex((u) => u.text.includes("answer"));
+      if (q.kind === "yes") return { kind: "yes", p: 0.9 };
+      if (q.kind === "choice") {
+        if (q.id !== "skim") return choose(q, "none");
+        const ranked = [`u${at}`, ...q.options.map((o) => o.key).filter((key) => key !== `u${at}`)];
+        return { ...choose(q, `u${at}`), p: Object.fromEntries(ranked.map((key, i) => [key, shares[i] ?? 0])) };
+      }
+      return score(req.stage === "second-verdict" && q.id.includes(req.state.units[at]?.unitId ?? "-") ? 0.95 : first);
+    });
+    const { output } = await runPolicy(config, query, evidence(sources), judge);
+    return { output, stages: requests.map((r) => r.stage), requests };
+  };
+
+  it("skims unjudged regions of the best file and ranks the pick first when the verdict is unconvincing", async () => {
+    const { output, stages, requests } = await run(0.4);
+    expect(stages).toEqual(["route", "verdict", "skim", "second-verdict"]);
+    expect(output.results[0]!.text).toContain("def answer");
+    const judged = new Set(requests[1]!.state.units.map((u) => u.unitId));
+    expect(requests[2]!.state.units.some((u) => judged.has(u.unitId))).toBe(false);
+    expect(requests[2]!.state.task).toContain("A = timers.py");
+    expect(requests[2]!.state.units.every((u) => /^A\d+: /.test(u.text))).toBe(true);
+  });
+
+  it("judges only picks above the pick floor, at most four", async () => {
+    const judged = async (shares: number[]) => (await run(0.4, look, shares)).requests[3]!.state.units.length;
+    expect(await judged([0.9, 0.06, 0.04])).toBe(2);
+    expect(await judged([0.3, 0.2, 0.2, 0.2, 0.1])).toBe(4);
+  });
+
+  it("judges nothing when the skim is diffuse", async () => {
+    expect((await run(0.4, look, [0.24, 0.2, 0.2])).stages).toEqual(["route", "verdict", "skim"]);
+    expect((await run(0.4, look, [0.25, 0.2, 0.2])).stages).toEqual(["route", "verdict", "skim", "second-verdict"]);
+  });
+
+  it.each([[0.6, "convincing"], [0.049, "absent"]])("does not run at directness %d (%s)", async (direct) => {
+    const { stages } = await run(direct, { ...look, escalation: { ...look.escalation!, enabled: false } });
+    expect(stages).toEqual(["route", "verdict"]);
+  });
+
+  it("skips the escalated verdict only when no wide-search file reaches the floor", async () => {
+    const files = Object.fromEntries(Array.from({ length: 24 }, (_, i) => [`m${i}.py`, `def retry_delay_${i}(attempt):\n    return attempt\n`]));
+    const stagesWhen = async (p: number) => {
+      const { judge, requests } = stub((q) => q.kind === "yes" ? { kind: "yes", p: 0.1 } : q.kind === "score" ? score(0.01)
+        : { ...choose(q, "none"), p: Object.fromEntries(q.options.map((o, i) => [o.key, i === 1 ? p : i === 0 ? 1 - p : 0])) });
+      const { output } = await runPolicy(look, query, { ...evidence(files) }, judge);
+      expect(output).toMatchObject({ absent: true, escalated: true });
+      return requests.map((r) => r.stage);
+    };
+    expect(await stagesWhen(0.29)).toEqual(["route", "verdict", "escalate"]);
+    expect(await stagesWhen(0.3)).toEqual(["route", "verdict", "escalate", "escalate-verdict"]);
+  });
 });

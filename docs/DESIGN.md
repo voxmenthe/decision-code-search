@@ -19,6 +19,10 @@ query + root
     3. Escalate (only if verdictDirect < 0.15):
          44 remaining union@64 files ─▶ jev-1.14.0 (choice16)
          top 6 unjudged regions      ─▶ gemini-decision-2 (score4)
+         (skipped when no wide-search file reaches menu probability 0.3)
+    4. Second look (only if 0.05 ≤ verdictDirect < 0.6), inside the 2 best files:
+         skim up to 48 unjudged regions ─▶ gemini-decision-2 (one choice)
+         judge up to 4 picks with ≥ 5% share, none if the best has < 25% ─▶ gemini-decision-2 (score4)
         │
         ▼
   Ranking, absence (< 0.05), `also:`, `used by` (with matching line), answer cache
@@ -35,7 +39,8 @@ query + root
    - Batch 1 calibration established that `gemini-decision-2` (`$0.10/M`) achieves 100% `gold@1` / `1.000` AUC across all tested state sizes with 100% bit-exact determinism, and prefers per-unit `yesno` for routing and `score4` for verdicts. On compact 20-card / 4-region states, live Gemini calls complete in `~160–175 ms` each (`~325 ms` total median API time), making `dcs` faster on warm p50 (`551–559 ms`) than `csj 1.2.0` (`597–608 ms`).
    - `jev-1.14.0` (`$0.042/M`) outperformed `jev-1.13.0` on routing (`choice16` 90% vs 85%) at identical price and latency, and provides fast, cheap wide-pool escalation over the remaining 44 `union@64` files when Round 1 finds no direct match (`verdictDirect < 0.15`). Swapping `jev-1.13.0 → jev-1.14.0` inside `csj` alone did not beat `csj 1.2.0` (`66/96` vs `68/96` reg@1).
    - `gpt-6-luna` was blocked on an invalid `OPENAI_API_KEY` (HTTP 401) during Batch 1 and was not evaluated; its codec remains implemented and tested in `src/providers/luna.ts`.
-4. **Shipped preset (`dcs-u20-f2r6-shared-widej6`, alias `default`, since v0.2.0).**
+4. **Second look (`dcs-u20-f2r6-look-widej6`, alias `default`, since v0.3.0).** Most remaining misses had the right large file and never judged the gold function, with a middling best score. On 112 unseen issues the second look raised region@1 from 48 to 60 (two-sided p = 0.002) at +32% cost; on dev code, where it fires on 14% of queries, +3%. Judging the next regions by local rank instead of asking the skim question loses most of the gain. The selectivity is in the look, not the trigger: the first verdict's score, margin and escalation do not separate looks that help from looks that do not, but the skim's own shares do (ledger, Drex 5).
+   **v0.2.0 preset (`dcs-u20-f2r6-shared-widej6`), kept for comparison and as the cheaper option.**
    - v0.1.0's `dcs-u20-f2r4-widej6` won 6/9 folds in Batch 2c leave-one-repo-out CV and was the only candidate clearing all 8 live dev gates in Batch 3 (`79/96` reg@1, `128/142` file@1). It is kept as a preset for comparison.
    - v0.2.0 changes two things (`eval/LEDGER.md`, Frontier 2–4). **The verdict judges 6 regions over the top 2 files**, which recovers right-file misses where the gold function sat at local rank 3–6. **Route and verdict instructions are stated once per request** (`questionText: "shared"`): the state carries the task or score scale, and each question says only `Answer the task for u3.` or `Score u3.`. Question text was 41% of route tokens and 18% of verdict tokens; sharing it paid for the wider verdict, so cost is unchanged. Dev: `83/96` reg@1, `131/142` file@1, `0/142` false absences, `$0.000571`/query. A fresh sealed code set (+2 reg@1, `2W/0L`) and two unseen docs corpora (tie on `section@1`, +1 file@1, false absences 4 → 1) confirmed it.
    - `dcs-u20-f3r6-widej6` (`--design high-accuracy`, 3 files / 6 regions, full question text) scored `81/96` / `130/142` on dev at `$0.000639`; the v0.2.0 default dominates it.
